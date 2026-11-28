@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'mx0m5jdl';
+window.__BUILD = 'mx0ocgjg';
 (function () {
   function check() {
     try {
@@ -27074,7 +27074,7 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
       // sněhová čepice Medvědí hory
       { const top = D.mtTop ? D.mtTop.y : 200; ISLE.mtTopY = top;   // sníh se skutečnou hloubkou (stejnou má i fyzika): závěje, u serpentiny jen poprašek
         const NS = 150, Rr = 155, geo = new T.PlaneGeometry(Rr * 2, Rr * 2, NS, NS).rotateX(-Math.PI / 2), P = geo.attributes.position, col = new Float32Array(P.count * 4), uvA = geo.attributes.uv;
-        for (let k = 0; k < P.count; k++) { const x = ISLE_MT.x + P.getX(k), z = ISLE_MT.z + P.getZ(k), y = hAt(x, z), sd = isleSnowD(x, z, y), a = Math.max(0, Math.min(1, (y - (top - 62)) / 10)), sh = 0.93 + 0.07 * Math.sin(x * 0.21 + z * 0.17); P.setXYZ(k, x, y + sd + 0.04, z); uvA.setXY(k, x / 6, z / 6); col.set([0.95 * sh, 0.97 * sh, 1, a], k * 4); }
+        for (let k = 0; k < P.count; k++) { const x = ISLE_MT.x + P.getX(k), z = ISLE_MT.z + P.getZ(k), y = hAt(x, z), sd = isleSnowD(x, z, y), a0 = Math.max(0, Math.min(1, (y - isleSnowLine(x, z)) / 16)), rr = Math.hypot(P.getX(k), P.getZ(k)), a = a0 * a0 * (3 - 2 * a0) * Math.max(0, Math.min(1, (Rr - 4 - rr) / 22)), sh = 0.93 + 0.07 * Math.sin(x * 0.21 + z * 0.17); P.setXYZ(k, x, y + sd + 0.04, z); uvA.setXY(k, x / 6, z / 6); col.set([0.95 * sh, 0.97 * sh, 1, a], k * 4); }
         geo.setAttribute('color', new T.BufferAttribute(col, 4)); geo.computeVertexNormals();
         const sT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4f7fb'; g.fillRect(0, 0, w, h); for (let k = 0; k < 2600; k++) { const c = 225 + Math.random() * 30; g.fillStyle = `rgba(${c - 14},${c - 5},${c},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 2); } for (let k = 0; k < 160; k++) { g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); } });
         sT.wrapS = sT.wrapT = T.RepeatWrapping; sT.anisotropy = MAX_ANISO;
@@ -27082,7 +27082,7 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
         const cap = new T.Mesh(geo, new T.MeshStandardMaterial({ map: sT, normalMap: sN, normalScale: new T.Vector2(0.8, 0.8), vertexColors: true, transparent: true, alphaTest: 0.02, roughness: 0.62, metalness: 0 })); cap.receiveShadow = true; group.add(cap);
         // závěje, převisy a skály trčící ze sněhu (mimo serpentinu obtížný terén)
         const dr = [], rk = [], rS = mulberry32(77);
-        for (let t = 0; t < 3000 && (dr.length < 160 || rk.length < 70); t++) { const a = rS() * 6.283, r = rS() * 150, x = ISLE_MT.x + Math.sin(a) * r, z = ISLE_MT.z + Math.cos(a) * r, y = hAt(x, z); if (y < top - 50 || ISLE_SERP.near(x, z, 14) || roadDistAt(x, z) < 20) continue; if (rS() < 0.68) { if (dr.length < 160) dr.push([x, y + isleSnowD(x, z, y) - 0.25, z, 1.5 + rS() * 3.5, rS() * 6.28]); } else if (rk.length < 70) rk.push([x, y, z, 0.8 + rS() * 2.2, rS() * 6.28]); }
+        for (let t = 0; t < 3000 && (dr.length < 160 || rk.length < 70); t++) { const a = rS() * 6.283, r = rS() * 150, x = ISLE_MT.x + Math.sin(a) * r, z = ISLE_MT.z + Math.cos(a) * r, y = hAt(x, z); if (y < isleSnowLine(x, z) + 14 || ISLE_SERP.near(x, z, 14) || roadDistAt(x, z) < 20) continue; if (rS() < 0.68) { if (dr.length < 160) dr.push([x, y + isleSnowD(x, z, y) - 0.25, z, 1.5 + rS() * 3.5, rS() * 6.28]); } else if (rk.length < 70) rk.push([x, y, z, 0.8 + rS() * 2.2, rS() * 6.28]); }
         const dM = new T.InstancedMesh(new T.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.38, 0.7), new T.MeshStandardMaterial({ map: sT, normalMap: sN, color: '#f6f9ff', roughness: 0.6 }), Math.max(1, dr.length));
         dr.forEach(([x, y, z, s1, ry], k) => dM.setMatrixAt(k, m4.compose(vP.set(x, y, z), q.setFromEuler(e.set(0, ry, 0)), vS.set(s1, s1, s1)))); dM.count = dr.length; dM.receiveShadow = true; dM.castShadow = !qLowish(); dM.computeBoundingSphere(); group.add(dM);
         const rM = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0).scale(1, 0.75, 0.9), rockTexHook(Q().ttex && PHOTO.boulder_d ? photoTex('boulder_d', true, 1, 1) : null)(new T.MeshLambertMaterial({ color: '#7a756e', flatShading: true })), Math.max(1, rk.length));
@@ -27250,11 +27250,13 @@ function isleGrade(td, HG, GW, GH, gx0, gz0, CELL, D2, hAt) {
   }
   for (const kk of touched) { if (D2[kk] < (HW + 7) ** 2) continue; const t = Math.max(0, Math.min(1, (BD[kk] - 2) / 13)), w = t * t * (3 - 2 * t); HG[kk] = BH[kk] * (1 - w) + HG[kk] * w; }
 }
+// sněžná čára Medvědí hory: zvlněná (jazyky sněhu v roklích), ne vodorovný řez
+function isleSnowLine(x, z) { return (ISLE.mtTopY || 200) - 60 + 9 * Math.sin(x * 0.045 + z * 0.031) + 6 * Math.sin(z * 0.071 - x * 0.023) + 4 * Math.sin(Math.atan2(x - ISLE_MT.x, z - ISLE_MT.z) * 7); }
 // Medvědí hora: hloubka sněhu (m) podle výšky nad sněžnou čarou; vítr dělá závěje, u serpentiny jen poprašek (pluh)
 function isleSnowD(x, z, y) {
   const top = ISLE.mtTopY; if (!top) return 0;
-  const a = (y - (top - 62)) / 18; if (a <= 0) return 0;
-  let d = Math.min(1, a) * (0.3 + 0.6 * (0.5 + 0.5 * Math.sin(x * 0.09 + Math.sin(z * 0.05) * 2.2) * Math.cos(z * 0.11 - x * 0.04)));
+  const a = (y - isleSnowLine(x, z)) / 30; if (a <= 0) return 0;
+  let d = Math.min(1, a) * (0.22 + 0.4 * (0.5 + 0.5 * Math.sin(x * 0.09 + Math.sin(z * 0.05) * 2.2) * Math.cos(z * 0.11 - x * 0.04)));
   const q = ISLE_SERP.near(x, z, 14); if (q) { const u = Math.max(0, Math.min(1, (q[0] - 5) / 9)); d *= 0.06 + 0.94 * u * u; }
   return d;
 }
@@ -27587,7 +27589,11 @@ function isleProps() {
         if (k.startsWith('tree') && yr < (k === 'tree_palm' ? 0.72 : 0.34) && !(gg > r * 1.12 && gg > b)) c.set([0.22 + l * 0.12, 0.13 + l * 0.08, 0.06 + l * 0.04], j);   // kmen hnědý
         else if (aut) c.set(l > 0.55 ? [0.78, 0.36 + l * 0.1, 0.07] : [0.62, 0.15, 0.05], j);   // podzimní listí oranžové a červené
         else c.set(pine ? [0.04 + l * 0.07, 0.19 + l * 0.2, 0.07 + l * 0.05] : [0.09 + l * 0.13, 0.29 + l * 0.3, 0.05 + l * 0.06], j); }   // listí a jehličí zelené
-      g.setAttribute('color', new T.BufferAttribute(c, 3)); } else if (m.c) g.setAttribute('color', new T.BufferAttribute(Float32Array.from(m.c, (v) => Math.pow(v, 2.2)), 3));   // květiny, kameny, plot: původní barvy g.setIndex(m.i);
+      g.setAttribute('color', new T.BufferAttribute(c, 3));
+      { const P = m.p, N = new Float32Array(P.length), acc = new Map(), key = (j) => Math.round(P[j] * 200) + ',' + Math.round(P[j + 1] * 200) + ',' + Math.round(P[j + 2] * 200);   // hladké normály: koruny nejsou hranaté
+        for (let j = 0; j < P.length; j += 3) { const kk = key(j); let a = acc.get(kk); if (!a) acc.set(kk, (a = [0, 0, 0, 0])); a[0] += m.n[j]; a[1] += m.n[j + 1]; a[2] += m.n[j + 2]; a[3]++; }
+        for (let j = 0; j < P.length; j += 3) { const a = acc.get(key(j)), L = Math.hypot(a[0], a[1], a[2]); if (L < a[3] * 0.45) { N[j] = m.n[j]; N[j + 1] = m.n[j + 1]; N[j + 2] = m.n[j + 2]; } else { N[j] = a[0] / L; N[j + 1] = a[1] / L; N[j + 2] = a[2] / L; } }   // kde se plochy otáčejí proti sobě, zůstane původní normála (žádné černé skvrny)
+        g.setAttribute('normal', new T.BufferAttribute(N, 3)); } } else if (m.c) g.setAttribute('color', new T.BufferAttribute(Float32Array.from(m.c, (v) => Math.pow(v, 2.2)), 3));   // květiny, kameny, plot: původní barvy g.setIndex(m.i);
     const b = m.box; g.translate(-(b[0] + b[3]) / 2, -b[1], -(b[2] + b[5]) / 2);
     out[k] = { geo: g, mat: m.tex >= 0 ? matT[m.tex] : matC, w: b[3] - b[0], h: b[4] - b[1], d: b[5] - b[2] };
   }
