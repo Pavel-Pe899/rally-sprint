@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'mwzzrue4';
+window.__BUILD = 'mx0hfyy9';
 (function () {
   function check() {
     try {
@@ -9329,7 +9329,7 @@ CAR_TYPES.chiron = {
     rim: /^rim$/, cover: /^rim_accent$/, noShadow: /^wheel_|chrome|glass|headlight|taillight|strut|cable|caliper|exhaust|grill|vent|diffuser|mirror/ },
 };
 CAR_TYPES.g63 = {
-  name: 'Mercedes G 63 AMG', desc: 'legendární „géčko“, 4×4, těžké a silné', model: 'g63', power: 1.08, vmax: 0.95, rearBias: -0.06, grip: 0.97,
+  name: 'Mercedes G 63 AMG', desc: 'legendární „géčko“, 4×4, těžké a silné', model: 'g63', cam: 1.28, power: 1.08, vmax: 0.95, rearBias: -0.06, grip: 0.97,
   look: { metal: 0.3, rough: 0.3 },
   patches: [{ x0: 0.44, x1: 0.785, y0: 0.69, y1: 1.035, z: 2.075, d: 0.05, hole: [0.615, 0.89, 0.108] }],
   parts: { wheel: /Scene_-_Root|AMG_wheels|_wheel_/, caliper: /smallspecmap/, tire: /Scene_-_Root/, paint: /^bodypaint$/, head: /light/i, tail: /light/i, rim: /AMG_wheels_color/, noShadow: /light|glass|silver|chrome|_wheel_|radiator|grill/i },
@@ -12449,7 +12449,7 @@ function updateCamera(dt) {
   camS.yaw += wrapAngle(tYaw - camS.yaw) * (G.drift ? 1 - Math.exp(-dt * 3.4) : Math.min(1, dt * 4.2));
   const far = mode === 1;
   const wide = camera.aspect > 1.8;
-  const ck0 = carType().cam || 1, ck = G.rx ? 1 + (ck0 - 1) * 0.6 : ck0;   // vysoký monster truck: kamera dál a výš (v rallycrossu je menší)
+  const ck0 = Math.max(carType().cam || 1, G.free && G.free.truckOn ? 1.35 : 1), ck = G.rx ? 1 + (ck0 - 1) * 0.6 : ck0;   // vysoký monster truck: kamera dál a výš (v rallycrossu je menší)
   const dist = ((far ? 9.5 : wide ? 4.9 : 5.7) + speed * 0.026) * ck;
   const hgt = (far ? 3.4 : wide ? 1.8 : 2.05) * (1 + (ck - 1) * 1.6);
   const tx = car.x - Math.sin(camS.yaw) * dist, tz = car.z - Math.cos(camS.yaw) * dist, ty = car.y + hgt;
@@ -26080,7 +26080,7 @@ function freeGo() {
   if (stageReady(idx)) go(); else loadStage(idx, go);
 }
 function freeClear() {
-  bigMapClose(); if (G.free) { isleActEnd(G.free); if (G.free.boat) { G.free.boat = null; car3d.root.visible = true; } if (G.free.truckOn) { G.free.truckOn = false; car3d.root.visible = true; } } if (ISLE.roofPack) ISLE.roofPack.visible = false; if (ISLE.dress && ISLE.dress.truck && ISLE.dress.truck.g) scene.remove(ISLE.dress.truck.g); if (ISLE.jetG) ISLE.jetG.visible = false; if (RADIO.st) { RADIO.st = RADIO_ST.length - 1; radioToggle(); } const F = G.free; G.free = null; isleLifeClear(F);
+  bigMapClose(); if (G.free) { isleActEnd(G.free); if (G.free.boat) { G.free.boat = null; car3d.root.visible = true; } if (G.free.truckOn) { G.free.truckOn = false; car3d.root.visible = true; } } if (ISLE.roofPack) ISLE.roofPack.visible = false; if (ISLE.dress && ISLE.dress.truck && ISLE.dress.truck.g) scene.remove(ISLE.dress.truck.g); if (G.free && G.free.cityCars) for (const c of G.free.cityCars) scene.remove(c.g); if (ISLE.jetG) ISLE.jetG.visible = false; if (RADIO.st) { RADIO.st = RADIO_ST.length - 1; radioToggle(); } const F = G.free; G.free = null; isleLifeClear(F);
   const ID = ISLE.dress; if (ID && ID.mk) { for (const m of Object.values(ID.mk)) m.visible = false; ID.person.visible = false; }
   if (ISLE.mapEls) { for (const e of ISLE.mapEls) e.remove(); ISLE.mapEls = null; }
   document.body.classList.remove('freemode');
@@ -26138,7 +26138,7 @@ function isleCity(group, td, hAt, addObstacle, D) {
   // obytné domy: omítka, okna s parapety, balkony
   const rCells = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) rCells.push([c * 128 + 34, r * 128 + 26, 60, 78]);
   const resT = winTex((g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (let k = 0; k < 1500; k++) { const v2 = 228 + Math.random() * 27; g.fillStyle = `rgba(${v2},${v2},${v2 - 6},.4)`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); } for (const [x, y, ww, hh] of rCells) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x - 4, y - 4, ww + 8, hh + 8); g.fillStyle = '#2b3946'; g.fillRect(x, y, ww, hh); g.fillStyle = '#f2efe8'; g.fillRect(x + ww / 2 - 2, y, 4, hh); g.fillRect(x - 8, y + hh, ww + 16, 7); } for (let r = 0; r < 4; r++) { g.fillStyle = 'rgba(60,60,60,.35)'; g.fillRect(0, r * 128 + 112, w, 5); } });
-  const mGlass = tileUV(new T.MeshStandardMaterial({ map: glassT, emissiveMap: lit(gCells), emissive: '#ffe2a8', emissiveIntensity: 0, roughness: 0.22, metalness: 0.45 }), 12.8, 15.2, 'glass');
+  const mGlass = tileUV(new T.MeshStandardMaterial({ map: glassT, emissiveMap: lit(gCells), emissive: '#ffe2a8', emissiveIntensity: 0, roughness: 0.32, metalness: 0.08 }), 12.8, 15.2, 'glass');
   const mOff = tileUV(new T.MeshStandardMaterial({ map: offT, emissiveMap: lit(oCells), emissive: '#ffe2a8', emissiveIntensity: 0, roughness: 0.7 }), 14, 14, 'office');
   const mRes = tileUV(new T.MeshStandardMaterial({ map: resT, emissiveMap: lit(rCells), emissive: '#ffd890', emissiveIntensity: 0, roughness: 0.85 }), 11, 12.4, 'res');
   (D.winMats = D.winMats || []).push(mGlass, mOff, mRes);
@@ -26228,7 +26228,7 @@ function isleCity(group, td, hAt, addObstacle, D) {
     } else if (kind === 'parking') {   // parkoviště s auty z provozu a čarami
       const TT = trafficTypes(), keys = Object.keys(TT), lines = [];
       for (const row of [-14, 14]) for (let k = -7; k <= 7; k++) { const x = bx + k * 4.4, z = bz + row; lines.push([x - 2.2, yb + 0.03, z, 0.14, 0.02, 5.4]);
-        if (rnd() < 0.78) { const t = TT[keys[(rnd() * keys.length) | 0]], a = row > 0 ? Math.PI : 0, g = new T.Group(); g.add(new T.Mesh(t.body, t.mat)); for (const [wx, wy, wz] of t.wp) { const w = new T.Mesh(t.wheel, t.mat); w.position.set(wx, wy, wz); if (wx < 0) w.rotation.y = Math.PI; g.add(w); } g.position.set(x, yb + 0.02, z); g.rotation.y = a; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); group.add(g); addObstacle(x, z, 1.7, true); } }
+        if (rnd() < 0.78) { const t = TT[keys[(rnd() * keys.length) | 0]], a = row > 0 ? Math.PI : 0, g = new T.Group(); g.add(new T.Mesh(t.body, t.mat)); for (const [wx, wy, wz] of t.wp) { const w = new T.Mesh(t.wheel, t.mat); w.position.set(wx / TRAFFIC_SCALE, wy / TRAFFIC_SCALE, wz / TRAFFIC_SCALE); if (wx < 0) w.rotation.y = Math.PI; g.add(w); } g.scale.setScalar(TRAFFIC_SCALE); g.position.set(x, yb + 0.02, z); g.rotation.y = a; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); group.add(g); addObstacle(x, z, 1.7, true); } }
       inst(new T.BoxGeometry(1, 1, 1), paint, lines, false);
     }
   }
@@ -26238,8 +26238,70 @@ function isleCity(group, td, hAt, addObstacle, D) {
       const bb = new T.Mesh(new T.BoxGeometry(14, 4.4, 0.3), new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.25, roughness: 0.6 })); bb.position.set(o[0], o[1] + o[4] + 4.2, o[2] + o[5] / 2 - 1.5); group.add(bb);
       for (const sd of [-1, 1]) { const leg = new T.Mesh(new T.BoxGeometry(0.2, 2.4, 0.2), poleM); leg.position.set(o[0] + sd * 5.5, o[1] + o[4] + 1.2, o[2] + o[5] / 2 - 1.5); group.add(leg); }
       (D.neonMats = D.neonMats || []).push(bb.material); }); }
+  {   // ulice: zaparkovaná auta u obrubníku, zastávky autobusu, lavičky, koše, hydranty
+    const TT = trafficTypes(), keys = Object.keys(TT).filter((k) => !/police|ambulance|fire|tractor/.test(k)), byT = new Map(), stopsB = [], benches = [], bins = [], hyd = [];
+    for (let gi = -N; gi <= N; gi++) for (let gj = -N; gj < N; gj++) for (const ax of [0, 1]) for (const sd of [-1, 1]) for (let t = S / 2 + 9; t < B - S / 2 - 8; t += 6.5) {
+      if (rnd() > 0.15) continue; const a1 = C.x + gi * B, b1 = C.z + gj * B, off = sd * (S / 2 - 1.25), x = ax ? a1 + off : C.x + gj * B + t, z = ax ? b1 + t : C.z + gi * B + off;
+      if (!isleInCity(x, z, -2)) continue; const k = keys[(rnd() * keys.length) | 0]; if (!byT.has(k)) byT.set(k, []); byT.get(k).push([x, z, ax ? (sd > 0 ? 0 : Math.PI) : sd > 0 ? -Math.PI / 2 : Math.PI / 2]); addObstacle(x, z, 1.5, true); }
+    for (const [k, list] of byT) { const t = TT[k], bm = new T.InstancedMesh(t.body, t.mat, list.length), wm = new T.InstancedMesh(t.wheel, t.mat, list.length * 4);
+      list.forEach(([x, z, a], n) => { const qq = q.setFromEuler(e.set(0, a, 0)).clone(); bm.setMatrixAt(n, m4.compose(v.set(x, y0 + 0.03, z), qq, sc.setScalar(TRAFFIC_SCALE))); t.wp.forEach(([wx, wy, wz], j) => { const p = v.set(wx, wy, wz).applyQuaternion(qq); wm.setMatrixAt(n * 4 + j, m4.compose(p.set(x + p.x, y0 + 0.03 + p.y, z + p.z), q.setFromEuler(e.set(0, a + (wx < 0 ? Math.PI : 0), 0)), sc.setScalar(TRAFFIC_SCALE))); }); });
+      for (const im of [bm, wm]) { im.castShadow = !qLowish(); im.receiveShadow = true; im.computeBoundingSphere(); group.add(im); } }
+    for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) { const bx = C.x + (i + 0.5) * B, bz = C.z + (j + 0.5) * B, e2 = (B - S) / 2 - 1.8;
+      if ((i + j) % 2 === 0) stopsB.push([bx + 14, bz + e2, 0]);
+      for (const [x, z, a] of [[bx - 20, bz + e2, 0], [bx + e2, bz - 12, Math.PI / 2], [bx - e2, bz + 16, -Math.PI / 2], [bx + 6, bz - e2, Math.PI]]) benches.push([x, z, a]);
+      for (const [x, z] of [[bx - 30, bz + e2 + 0.4], [bx + e2 + 0.4, bz + 28], [bx + 30, bz - e2 - 0.4]]) bins.push([x, z]);
+      hyd.push([bx - e2 - 0.5, bz - 30]); }
+    const glassM = new T.MeshStandardMaterial({ color: '#bfe3ff', transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false }), grey = stdM('#5d646c', { metalness: 0.5, roughness: 0.4 }), wood = stdM('#8a5f3a', { roughness: 0.8 });
+    inst(new T.BoxGeometry(4, 0.12, 1.7).translate(0, 2.55, 0), grey, stopsB.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a])); inst(new T.BoxGeometry(4, 2.4, 0.06).translate(0, 1.25, 0.8), glassM, stopsB.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a]), false);
+    inst(new T.BoxGeometry(0.1, 2.55, 0.1).translate(1.95, 1.27, 0.8), grey, stopsB.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a]), false); inst(new T.BoxGeometry(1.2, 1.6, 0.08).translate(-2.3, 1.3, 0.7), stdM('#ffffff', { emissive: '#ffe9a8', emissiveIntensity: 0.4 }), stopsB.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a]), false);
+    for (const [x, z] of stopsB) addObstacle(x, z, 1.2, true);
+    inst(new T.BoxGeometry(1.8, 0.08, 0.5).translate(0, 0.45, 0), wood, benches.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a]), false); inst(new T.BoxGeometry(1.8, 0.45, 0.06).translate(0, 0.72, -0.24), wood, benches.map(([x, z, a]) => [x, yb, z, 1, 1, 1, a]), false);
+    inst(new T.CylinderGeometry(0.28, 0.24, 0.9, 10).translate(0, 0.45, 0), stdM('#2f7d4a', { roughness: 0.6 }), bins.map(([x, z]) => [x, yb, z, 1, 1, 1, 0]), false);
+    inst(new T.CylinderGeometry(0.16, 0.2, 0.8, 8).translate(0, 0.4, 0), stdM('#d0302a', { roughness: 0.5 }), hyd.map(([x, z]) => [x, yb, z, 1, 1, 1, 0]), false);
+    D.cityX = { parked: [...byT.values()].reduce((a, l) => a + l.length, 0), busStops: stopsB.length, benches: benches.length };
+  }
   D.places.push({ n: '🏙 ' + C.name, x: C.x, z: C.z, r: H + 40 });
   D.city = { towers: towers.length, offices: offs.length, homes: ress.length, lamps: lamps.length, lights: tls.length, zebra: zeb.length, trees: strees.length, tallest };
+}
+// Velkoměsto žije: auta jezdí po ulicích (pravý pruh), na křižovatkách odbočují, na červenou stojí, před hráčem brzdí;
+function isleCityTick(dt, F) {
+  const D = ISLE.dress, C = ISLE_CITY; if (!D || !D.city) return;
+  let L = F.cityCars;
+  if (!L) {
+    L = F.cityCars = []; const TT = trafficTypes(), keys = Object.keys(TT).filter((k) => !/police|ambulance|fire|tractor/.test(k));
+    for (let k = 0; k < 14; k++) {
+      const t = TT[keys[k % keys.length]], g = new T.Group(), m = new T.Group(); m.scale.setScalar(TRAFFIC_SCALE); g.add(m); m.add(new T.Mesh(t.body, t.mat));
+      const ws = t.wp.map(([x, y, z]) => { const w = new T.Mesh(t.wheel, t.mat); w.position.set(x / TRAFFIC_SCALE, y / TRAFFIC_SCALE, z / TRAFFIC_SCALE); w.userData.left = x < 0; m.add(w); return w; });
+      g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g);
+      const ax = k % 2, line = ((k * 3) % (2 * C.N + 1)) - C.N, dir = k % 4 < 2 ? 1 : -1, pos = -C.half + ((k * 97) % (2 * C.half));
+      L.push({ g, ws, ax, line, dir, pos, v: 9, h: 0, spin: 0, half: t.half || 2.2 });
+    }
+  }
+  const ph = Math.floor(performance.now() / 7000) % 2, green = ph ? 1 : 0;   // osa x zelená v sudé fázi (stejný rytmus jako světla semaforů)
+  for (const c of L) {
+    // pozice: ulice c.line (index 7 ulic), pohyb po ose (ax 0 = podél x, 1 = podél z), pravý pruh 2,6 m od osy
+    const lineC = (c.ax ? C.x : C.z) + c.line * C.B, fx = c.ax ? 0 : c.dir, fz = c.ax ? c.dir : 0;
+    const along = (c.ax ? C.z : C.x) + c.pos, rx = -fz, rz = fx;
+    const x = (c.ax ? lineC : along) + rx * 2.6, z = (c.ax ? along : lineC) + rz * 2.6;
+    // nejbližší křižovatka před autem
+    const rel = c.pos / C.B, nextI = c.dir > 0 ? Math.floor(rel + 1e-6) + 1 : Math.ceil(rel - 1e-6) - 1, dI = (nextI * C.B - c.pos) * c.dir;
+    let vt = 11;
+    if (dI < C.S / 2 + 9 && dI > C.S / 2 + 1 && (c.ax ? 1 : 0) !== green && Math.abs(nextI) < C.N) vt = Math.max(0, (dI - C.S / 2 - 2.5) * 1.2);   // červená: zastaví před přechodem
+    const hx = car.x - x, hz = car.z - z, fwd = hx * fx + hz * fz, lat = Math.abs(hx * rx + hz * rz);
+    if (fwd > 0 && fwd < 14 && lat < 3.2) vt = Math.min(vt, Math.max(0, (fwd - 6) * 1.1));   // hráč před autem
+    c.v += clamp(vt - c.v, -9 * dt, 3 * dt); const step = c.v * dt, prev = c.pos; c.pos += c.dir * step;
+    // přejezd středu křižovatky: rovně, nebo odbočení (na kraji města vždy dovnitř)
+    if (Math.floor(prev / C.B) !== Math.floor(c.pos / C.B) || Math.abs(c.pos) > C.half) {
+      const I = Math.round(c.pos / C.B); if (Math.abs(I) <= C.N && Math.abs(c.pos - I * C.B) < 4) {
+        const edge = Math.abs(I) === C.N && Math.sign(I) === c.dir;
+        if (edge || Math.random() < 0.35) { const oldLine = c.line; c.ax = 1 - c.ax; c.line = I; c.pos = oldLine * C.B; c.dir = Math.abs(oldLine) === C.N ? -Math.sign(oldLine) : Math.random() < 0.5 ? 1 : -1; }
+      }
+    }
+    const ht = Math.atan2(c.ax ? 0 : c.dir, c.ax ? c.dir : 0); c.h += wrapAngle(ht - c.h) * Math.min(1, dt * 6);
+    const dx = car.x - x, dz = car.z - z, d = Math.hypot(dx, dz);
+    if (d < 2.8 && d > 0.01) { const nx = dx / d, nz = dz / d; car.x += nx * (2.8 - d); car.z += nz * (2.8 - d); const vn = car.vx * nx + car.vz * nz; if (vn < 0) { car.vx -= nx * vn * 1.2; car.vz -= nz * vn * 1.2; } c.v = 0; }
+    c.g.position.set(x, C.y + 0.03, z); c.g.rotation.set(0, c.h, 0); c.spin += step / 0.4; for (const w of c.ws) w.rotation.set(w.userData.left ? -c.spin : c.spin, w.userData.left ? Math.PI : 0, 0);
+  }
 }
 function isleWhere(x, z) {
   const D = ISLE.dress, r = Math.hypot(x, z);
@@ -26503,12 +26565,13 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
     const mD = pD ? new T.MeshStandardMaterial({ map: pD, normalMap: photoTex(PHOTO.gravel_n ? 'gravel_n' : 'dirt_n', false, 2, 4), normalScale: new T.Vector2(1.4, 1.4), roughness: 0.96, ...po }) : new T.MeshStandardMaterial({ map: texD, roughness: 1, ...po });
     if (pJ) { mJ.map = pJ; mJ.normalMap = photoTex('asphalt_n', false, 2, 2); mJ.color.set(tintR); }
     const gM = photoTex('gravel_d', true, 1, 1), mS = new T.MeshStandardMaterial({ map: gM, normalMap: photoTex('gravel_n', false, 1, 1), color: gM ? '#bdb6a6' : '#8f897c', roughness: 0.95 });
-    const posts = [], signs = [];
+    const posts = [], signs = [], stops = [];
+    { const hT = isleAsphTex(); if (hT) { const c = hT.clone(); c.repeat.set(2, 2.3); c.needsUpdate = true; var hMap = c; } }
     const texH = canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#45484d'; g.fillRect(0, 0, w, h); for (let k = 0; k < 1600; k++) { const v = (56 + Math.random() * 40) | 0; g.fillStyle = `rgba(${v},${v},${v + 4},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
       g.fillStyle = '#5c7a3a'; g.fillRect(w / 2 - 5, 0, 10, h); g.fillStyle = '#f2f2f2'; for (const x of [6, w / 2 - 9, w / 2 + 7, w - 8]) g.fillRect(x, 0, 2.5, h); for (const x of [w * 0.27, w * 0.73]) for (let y = 0; y < h; y += 64) g.fillRect(x - 1.2, y, 2.5, 30); });
     texH.wrapS = texH.wrapT = T.RepeatWrapping;
     const pH = phC('asphalt_d', 512, 1024, 6, 6, (g, w, h) => { g.fillStyle = 'rgba(30,32,36,.22)'; g.fillRect(0, 0, w, h); g.fillStyle = '#5c7a3a'; g.fillRect(w / 2 - 20, 0, 40, h); g.fillStyle = '#f2f2f2'; for (const x of [24, w / 2 - 36, w / 2 + 26, w - 34]) g.fillRect(x, 0, 10, h); for (const x of [w * 0.27, w * 0.73]) for (let y = 0; y < h; y += 256) g.fillRect(x - 5, y, 10, 120); });
-    const mH = pH ? new T.MeshStandardMaterial({ map: pH, normalMap: photoTex('asphalt_n', false, 6, 6), color: tintR, roughness: 0.85, ...po }) : new T.MeshStandardMaterial({ map: texH, roughness: 0.85, ...po });
+    const mH = hMap ? new T.MeshStandardMaterial({ map: hMap, normalMap: photoTex('asphalt_n', false, 6, 13.8), color: tintR, roughness: 0.86, ...po }) : pH ? new T.MeshStandardMaterial({ map: pH, normalMap: photoTex('asphalt_n', false, 6, 6), color: tintR, roughness: 0.85, ...po }) : new T.MeshStandardMaterial({ map: texH, roughness: 0.85, ...po });
     for (const b of BR) {
       if (b.city) continue;   // ulice velkoměsta staví isleCity (asfalt celého města)
       // body po 2 m, napříč 5 bodů: pás kopíruje trojúhelníky terénu a nikde se nepropadá (dřív jen 2 body napříč → „rozbitá“ cesta)
@@ -26526,6 +26589,7 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
       }
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
       const m = new T.Mesh(geo, b.kind === 'dirt' ? mD : b.kind === 'hwy' ? mH : mA); m.receiveShadow = true; group.add(m);
+      stops.done = 0;
       if (b.kind !== 'dirt') {   // krajnice: hrana vozovky, štěrkový pás a přechod do trávy (silnice má tloušťku, není jen namalovaná)
         const sp = [], su = [], si = []; let vv = 0, signed = false;
         for (let k = 0; k < n; k++) {
@@ -26535,7 +26599,8 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
           for (const sd of [-1, 1]) for (const [o, dy] of [[0, -0.005], [0.04, -0.05], [0.7, 0.03], [1.6, -0.04]]) { const x = P[k][0] + nx * sd * (half + o), z = P[k][1] + nz * sd * (half + o), y = (o === 0 ? Math.max(hAt(x, z), hAt(x + 1, z), hAt(x - 1, z), hAt(x, z + 1), hAt(x, z - 1)) + 0.06 : hAt(x, z)) + dy; sp.push(x, y, z); su.push(o / 1.6, vv / 3); }
           if (k) for (let c2 = 0; c2 < 2; c2++) for (let j = 0; j < 3; j++) { const q0 = (k - 1) * 8 + c2 * 4 + j, q1 = q0 + 8; if (c2) si.push(q0, q1, q0 + 1, q0 + 1, q1, q1 + 1); else si.push(q0, q0 + 1, q1, q0 + 1, q1 + 1, q1); }
           if (b.kind === 'asph' && k % 13 === 6 && vv > 20) for (const sd of [-1, 1]) posts.push([P[k][0] + nx * sd * (half + 1.0), P[k][1] + nz * sd * (half + 1.0)]);
-          if (b.kind === 'asph' && b.i >= 0 && !signed && vv > 11) { signed = true; signs.push([P[k][0] + nx * (half + 1.5), P[k][1] + nz * (half + 1.5), Math.atan2(-tx, -tz)]); }
+          if (b.kind === 'asph' && b.i >= 0 && !signed && vv > 11) { signed = true; signs.push([P[k][0] + nx * (half + 1.5), P[k][1] + nz * (half + 1.5), Math.atan2(-tx, -tz), b.name]); }
+          if (b.kind === 'asph' && b.i >= 0 && !stops.done && vv > 6.5) { stops.done = 1; stops.push([P[k][0] - nx * half * 0.45, P[k][1] - nz * half * 0.45, Math.atan2(tx, tz), half]); }
         }
         const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(su, 2)); sg.setIndex(si); sg.computeVertexNormals();
         const sm = new T.Mesh(sg, mS); sm.receiveShadow = true; group.add(sm);
@@ -26546,9 +26611,20 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
       const pg = new T.InstancedMesh(new T.BoxGeometry(0.14, 1.0, 0.14).translate(0, 0.5, 0), stdM('#f4f4f0', { roughness: 0.6 }), posts.length), rg2 = new T.InstancedMesh(new T.BoxGeometry(0.16, 0.12, 0.16).translate(0, 0.86, 0), stdM('#ff8a1a', { emissive: '#ff6a00', emissiveIntensity: 0.25 }), posts.length);
       posts.forEach(([x, z], k) => { m4.makeTranslation(x, hAt(x, z), z); pg.setMatrixAt(k, m4); rg2.setMatrixAt(k, m4); }); for (const im of [pg, rg2]) { im.castShadow = true; im.computeBoundingSphere(); group.add(im); } D.posts = posts.length;
     }
-    for (const [x, z, a] of signs) {   // značka „Dej přednost“ u ústí odbočky
+    if (stops.length) { const sm2 = new T.InstancedMesh(new T.BoxGeometry(1, 0.02, 0.45), stdM('#f4f4f0', { roughness: 0.7 }), stops.length);   // stopčáry na odbočkách
+      stops.forEach(([x, z, a, hf], k) => sm2.setMatrixAt(k, m4.compose(vP.set(x, Math.max(hAt(x, z), hAt(x + 1, z), hAt(x - 1, z), hAt(x, z + 1), hAt(x, z - 1)) + 0.075, z), q.setFromEuler(e.set(0, a, 0)), vS.set(hf * 0.95, 1, 1)))); sm2.computeBoundingSphere(); group.add(sm2); }
+    {   // přechody pro chodce na hlavní silnici v městečkách (před a za středem)
+      const zb = [], span0 = td.finishIdx - td.startIdx, ds = td.ds || 2;
+      for (const c of [td.startIdx + Math.round(90 / ds), ...ISLE_TOWNS.map((t) => Math.round(td.startIdx + span0 * t.f))]) for (const off of [-45, 45]) { const i = clamp(c + Math.round(off / ds), 1, td.n - 2); for (let s2 = -hw + 0.9; s2 <= hw - 0.8; s2 += 1.3) zb.push([X[i] + NX[i] * s2, Y[i] + 0.05, Z[i] + NZ[i] * s2, td.HD[i]]); }
+      const zm = new T.InstancedMesh(new T.BoxGeometry(0.62, 0.02, 3.2), stdM('#f4f4f0', { roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), Math.max(1, zb.length));
+      zb.forEach(([x, y, z, a], k) => zm.setMatrixAt(k, m4.compose(vP.set(x, y, z), q.setFromEuler(e.set(0, a, 0)), vS.set(1, 1, 1)))); zm.count = zb.length; zm.computeBoundingSphere(); group.add(zm); D.zebras = zb.length;
+    }
+    for (const [x, z, a, nm] of signs) {   // značka „Dej přednost“ u ústí odbočky, pod ní zelená tabule s cílem cesty
       const gS = new T.Group(), pole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.3, 6).translate(0, 1.15, 0), stdM('#8c9096', { metalness: 0.5 })), tri = new T.Mesh(new T.CircleGeometry(0.62, 3).rotateZ(-Math.PI / 2).translate(0, 2.2, 0.06), stdM('#d01f2a')), tin = new T.Mesh(new T.CircleGeometry(0.42, 3).rotateZ(-Math.PI / 2).translate(0, 2.2, 0.07), stdM('#ffffff'));
-      gS.add(pole, tri, tin); gS.position.set(x, hAt(x, z), z); gS.rotation.y = a; group.add(gS); addObstacle(x, z, 0.25, true);
+      gS.add(pole, tri, tin);
+      if (nm) { const tx2 = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#0f6b3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#ffffff'; g.font = 'bold 30px sans-serif'; g.textBaseline = 'middle'; g.fillText('➜ ' + nm, 12, h / 2 + 2, w - 22); });
+        const bd = new T.Mesh(new T.PlaneGeometry(1.9, 0.48), new T.MeshStandardMaterial({ map: tx2, roughness: 0.6, side: T.DoubleSide })); bd.position.set(0, 1.35, 0.07); gS.add(bd); }
+      gS.position.set(x, hAt(x, z), z); gS.rotation.y = a; group.add(gS); addObstacle(x, z, 0.25, true);
     }
     D.branches = BR.length; D.signs = signs.length;
     const vin = BR.find((b) => b.name.startsWith('Vinice')), kemp = BR.find((b) => b.name.startsWith('Kemp'));
@@ -26864,7 +26940,7 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
         const poleM = stdM('#8d949b', { metalness: 0.6, roughness: 0.4 });
         for (let k = 1; k < N; k++) { const p = pts[k], gy = hAt(p.x, p.z), hh = p.y - gy, pole = new T.Group(); pole.add(new T.Mesh(new T.CylinderGeometry(0.35, 0.75, hh, 8).translate(0, hh / 2, 0), poleM), new T.Mesh(new T.BoxGeometry(4.5, 0.4, 0.5).translate(0, hh, 0), poleM)); pole.position.set(p.x, gy, p.z); pole.rotation.y = ang + Math.PI / 2; group.add(sh(pole)); addObstacle(p.x, p.z, 0.9, true); }
         for (const k of [0, N]) { const sx = pts[k].x + Math.cos(ang) * 8, sz = pts[k].z - Math.sin(ang) * 8; put(grp(bx(10, 9, 8, '#7a5a3a'), bx(11, 0.8, 9, '#4a3324', null, 9)), sx, sz, ang); addObstacle(sx, sz, 5, true); }
-        const curve = new T.CatmullRomCurve3(pts, false, 'centripetal'), cabs = []; group.add(new T.Mesh(new T.TubeGeometry(curve, N * 12, 0.09, 5, false), stdM('#2a2a2a', { metalness: 0.6 })));
+        const curve = new T.CatmullRomCurve3(pts, false, 'centripetal'), cabs = []; group.add(new T.Mesh(new T.TubeGeometry(curve, N * 12, 0.2, 6, false), stdM('#1c1c1c', { metalness: 0.5, roughness: 0.4 })));
         for (let k = 0; k < 4; k++) { const c = grp(bx(2.2, 2.2, 2.4, k % 2 ? '#d1342f' : '#f2c230', null, -3.6), bx(2.3, 0.25, 2.5, '#2a2a2a', null, -1.45), cyl(0.06, 0.06, 1.5, '#333333', 6, -1.5)); group.add(sh(c)); cabs.push({ c, f: k / 4 }); }
         anim.push((dt) => { for (const o of cabs) { o.f = (o.f + dt * 0.012) % 1; const f = o.f < 0.5 ? o.f * 2 : 2 - o.f * 2; o.c.position.copy(curve.getPointAt(f)); o.c.rotation.y = ang; } });
         D.places.push({ n: '🚡 Lanovka', x: A[0], z: A[1], r: 40 }); } }
@@ -27118,17 +27194,17 @@ function isleBranches(td, hAt) {
     b.len = lenOf(b.pts); b.end = b.pts[b.pts.length - 1]; b.poi = 'mt'; b.serp = true; b.foot = p0;
   }
   // polní cesty na kopce (rovnou nahoru, dají se vyjet)
-  const hillB = ISLE_HILLS.map((o) => { const bi = nearIdx(o.x, o.z), b = branch(o.n, 'dirt', bi, sideTo(bi, o.x, o.z), 0, 0.3, [o.x, o.z]); b.poi = 'hill'; return b; });
+  const hillB = ISLE_HILLS.map((o) => { const bi = nearIdx(o.x, o.z), b = branch(o.n, 'asph', bi, sideTo(bi, o.x, o.z), 0, 0.3, [o.x, o.z]); b.poi = 'hill'; return b; });
   // lesní a polní cesty mezi vesnicemi, kopci a úpatím hory (jako šumavské lesní cesty)
-  const conn = (name, p0, p1, bend) => { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), nx = -(p1[1] - p0[1]) / L, nz = (p1[0] - p0[0]) / L, c = [(p0[0] + p1[0]) / 2 + nx * bend * L, (p0[1] + p1[1]) / 2 + nz * bend * L], pts = bez(p0, c, p1); out.push({ name, kind: 'dirt', i: -1, conn: true, pts, len: lenOf(pts), w: 3.8, end: p1 }); };
+  const conn = (name, p0, p1, bend, kind = 'dirt') => { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), nx = -(p1[1] - p0[1]) / L, nz = (p1[0] - p0[0]) / L, c = [(p0[0] + p1[0]) / 2 + nx * bend * L, (p0[1] + p1[1]) / 2 + nz * bend * L], pts = bez(p0, c, p1); out.push({ name, kind, i: -1, conn: true, pts, len: lenOf(pts), w: kind === 'asph' ? 6.4 : 3.8, end: p1 }); };
   const castle = out.find((b) => b.poi === 'castle'), mtB = out.find((b) => b.serp);
-  conn('Lesní cesta Pod Horou', vA.end, mtB.foot, 0.18);
-  if (castle) conn('Polňačka Na Pasekách', castle.end, hillB[0].end, -0.15);
-  conn('Lesní cesta U Smrků', vB.end, hillB[1].end, 0.2);
+  conn('Silnice Pod Horou', vA.end, mtB.foot, 0.18, 'asph');
+  if (castle) conn('Silnice Na Pasekách', castle.end, hillB[0].end, -0.15, 'asph');
+  conn('Silnice U Smrků', vB.end, hillB[1].end, 0.2, 'asph');
   const vin = out.find((b) => b.name === 'Vinice U Lisu'); if (vin) conn('Polní cesta k vinici', hillB[1].end, vin.end, -0.12);
-  conn('Hřebenovka', hillB[0].end, [X[td.startIdx] * 0.05, Z[td.startIdx] * 0.05], 0.12);
+  conn('Hřebenovka', hillB[0].end, [X[td.startIdx] * 0.05, Z[td.startIdx] * 0.05], 0.12, 'asph');
   { const T0 = ISLE_TUN, oA = [T0.A[0] - T0.ux * 44, T0.A[1] - T0.uz * 44], oB = [T0.B[0] + T0.ux * 44, T0.B[1] + T0.uz * 44], bi = nearIdx(oA[0], oA[1]);
-    branch('Tunel Medvědí hora', 'asph', bi, sideTo(bi, oA[0], oA[1]), 0, 0.1, oA).poi = 'tun'; conn('Tunel – severní výjezd', vA.end, oB, 0.1); }
+    branch('Tunel Medvědí hora', 'asph', bi, sideTo(bi, oA[0], oA[1]), 0, 0.1, oA).poi = 'tun'; conn('Tunel – severní výjezd', vA.end, oB, 0.1, 'asph'); }
   { const H2 = ISLE_HWY, pts = H2.X.map((x, k) => [x, H2.Z[k]]); out.push({ name: 'Dálnice D1', kind: 'hwy', i: -1, conn: true, pts, len: lenOf(pts), w: 17, end: pts[pts.length - 1] }); }
   {   // velkoměsto: 7 + 7 ulic v mřížce (křižovatky po 96 m), bulvár od startu a přivaděč od vyhlídky
     const C = ISLE_CITY, H = C.half, line = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = Math.ceil(L / 4), pts = []; for (let j = 0; j <= m; j++) pts.push([x0 + ((x1 - x0) * j) / m, z0 + ((z1 - z0) * j) / m]); return pts; };
@@ -27140,7 +27216,7 @@ function isleBranches(td, hAt) {
   for (const p of ISLE_PADS) {   // letiště, vojenský prostor, park, přístav; do lomu polní cesta od Kozího hřbetu
     if (!p.n) continue;
     if (p.id === 'quarry') { conn('Cesta do lomu', hillB[1].end, [p.x, p.z], 0.1); continue; }
-    const bi = nearIdx(p.x, p.z); branch(p.n, p.id === 'port' ? 'dirt' : 'asph', bi, sideTo(bi, p.x, p.z), 0, 0.1, [p.x, p.z]).poi = 'pad';
+    const bi = nearIdx(p.x, p.z); branch(p.n, 'asph', bi, sideTo(bi, p.x, p.z), 0, 0.1, [p.x, p.z]).poi = 'pad';
   }
   const G2 = new Map();   // mřížka 16 m pro rychlé „je tu cesta?“
   for (const b of out) b.pts.forEach((p, j) => { const key = Math.floor(p[0] / 16) + ',' + Math.floor(p[1] / 16); let a = G2.get(key); if (!a) G2.set(key, (a = [])); a.push([p[0], p[1], b.w / 2, b, j]); });
@@ -27405,7 +27481,7 @@ function jobStart(F, kind, from) {
 }
 function jobTick(dt, F) {
   const D = ISLE.dress; if (!D || !D.sites || !F.jobs) return;
-  isleTruckTick(dt, F);
+  isleTruckTick(dt, F); isleCityTick(dt, F);
   const spd = Math.hypot(car.vx, car.vz), near = (p, r) => Math.hypot(car.x - p.x, car.z - p.z) < r;
   if (D.person.visible) D.person.userData.arm.rotation.z = 2.6 + Math.sin(performance.now() / 160) * 0.35;
   const J = F.job;
