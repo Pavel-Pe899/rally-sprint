@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'mx0vm1z6';
+window.__BUILD = 'mx1q8lay';
 (function () {
   function check() {
     try {
@@ -26842,7 +26842,8 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
       for (let k = 0; k < 6; k++) { const a = rnd() * 6.28, d = 60 + rnd() * 35, x = I.x + Math.sin(a) * d, z = I.z + Math.cos(a) * d; if (Math.hypot(x - FR.iPier[0], z - FR.iPier[1]) < 20) continue; const pm = grpE(new T.Mesh(new T.CylinderGeometry(0.2, 0.3, 7, 6).translate(0, 3.5, 0), stdM('#8b6f4e')), new T.Mesh(new T.ConeGeometry(3, 1.3, 7, 1, true).translate(0, 7, 0), stdM('#3f8a3a', { side: T.DoubleSide }))); pm.position.set(x, hAt(x, z), z); pm.rotation.z = 0.15; group.add(sh(pm)); addObstacle(x, z, 0.4, true); }
       D.places.push({ n: '🏝 Ostrůvek Vraků', x: I.x, z: I.z, r: 130 });
       const wood = stdM('#8a6a48', { roughness: 0.9 }), pier = (cx, cz, a, L, w) => { const m = new T.Mesh(new T.BoxGeometry(w, 0.6, L).translate(0, -0.3, 0), wood); m.position.set(cx, 2.4, cz); m.rotation.y = a; group.add(sh(m)); const pl = new T.InstancedMesh(new T.CylinderGeometry(0.25, 0.25, 9, 6).translate(0, -4.5, 0), stdM('#5e4630'), Math.floor(L / 6) * 2); let k = 0; for (let s2 = -L / 2 + 2; s2 < L / 2 && k < pl.count - 1; s2 += 6) for (const sd of [-1, 1]) { pl.setMatrixAt(k++, m4.makeTranslation(cx + Math.sin(a) * s2 + Math.cos(a) * sd * (w / 2 - 0.3), 2.1, cz + Math.cos(a) * s2 - Math.sin(a) * sd * (w / 2 - 0.3))); } pl.count = k; pl.computeBoundingSphere(); group.add(pl); ISLE.decks.push({ id: 'pier', x: cx, z: cz, sa: Math.sin(a), ca: Math.cos(a), hl: L / 2, hw: w / 2, y0: 2.4, y1: 2.4 }); };
-      pier(FR.pierMid[0], FR.pierMid[1], Math.atan2(FR.ux, FR.uz), 74, 9);   // delší molo až k hluboké vodě pier(FR.iPier[0] + FR.iu[0] * 3, FR.iPier[1] + FR.iu[1] * 3, Math.atan2(FR.iu[0], FR.iu[1]), 34, 9);
+      pier(FR.ux * 952, FR.uz * 952, Math.atan2(FR.ux, FR.uz), 94, 9);   // molo začíná na ploše přístavu (najede se na něj ze silnice) a vede až k hluboké vodě
+      pier(FR.iPier[0] + FR.iu[0] * 3, FR.iPier[1] + FR.iu[1] * 3, Math.atan2(FR.iu[0], FR.iu[1]), 34, 9);
       // trajekt: paluba nese auto, jezdí tam a zpět (stání v přístavu, plavba, stání u ostrůvku)
       const fg = new T.Group(); fg.add(new T.Mesh(new T.BoxGeometry(13, 3.4, 28).translate(0, -1.7, 0), stdM('#1f3b5a', { roughness: 0.6 })), new T.Mesh(new T.BoxGeometry(12.2, 0.1, 27).translate(0, 0.02, 0), stdM('#6b6f73', { roughness: 0.9 })), new T.Mesh(new T.BoxGeometry(0.4, 1.1, 27).translate(-6.3, 0.55, 0), stdM('#e8e8e8')), new T.Mesh(new T.BoxGeometry(3.4, 4.2, 8).translate(5, 2.1, 2), stdM('#f2f2f2')));
       { const tx = canvasTex(256, 64, (gg, w, h) => { gg.fillStyle = '#c0392b'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#fff'; gg.font = 'bold 34px sans-serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('⛴ TRAJEKT', w / 2, h / 2 + 2); }), sg = new T.Mesh(new T.PlaneGeometry(6, 1.5), new T.MeshStandardMaterial({ map: tx })); sg.position.set(3.25, 3.2, 2); sg.rotation.y = -Math.PI / 2; fg.add(sg); }
@@ -26910,13 +26911,16 @@ function isleDress(group, td, hAt, roadDistAt, addObstacle) {
 
     // --- kontejnerový přístav: kontejnery, jeřáby, nákladní loď, skokánek
     { const p = pad('port'), y = p.y, cols = ['#c0392b', '#2e6fb7', '#2f8f4e', '#e67e22', '#7f8c8d', '#8e44ad', '#d4ac0d'], cont = [];
-      for (let u = -70; u <= 50; u += 14) for (let v = -14; v <= 14; v += 3.2) { if (rnd() < 0.25) continue; const hN = 1 + ((rnd() * 3) | 0); for (let k = 0; k < hN; k++) cont.push([u, v, k]); }
+      for (let u = -70; u <= 50; u += 14) for (let v = -14; v <= 14; v += 3.2) { if (rnd() < 0.25 || u === 0) continue; /* u = 0: volný pruh od silnice k molu trajektu */ const hN = 1 + ((rnd() * 3) | 0); for (let k = 0; k < hN; k++) cont.push([u, v, k]); }
       const im = new T.InstancedMesh(new T.BoxGeometry(12, 2.6, 2.5).translate(0, 1.3, 0), stdM('#ffffff', { roughness: 0.6, metalness: 0.3 }), cont.length);
       cont.forEach(([u, v, k], i) => { const [x, z] = isleAt(p, u, v); im.setMatrixAt(i, m4.compose(vP.set(x, y + k * 2.62, z), q.setFromEuler(e.set(0, p.a + Math.PI / 2, 0)), vS.set(1, 1, 1))); im.setColorAt(i, new T.Color(cols[(rnd() * cols.length) | 0])); if (!k) addObstacle(x, z, 2.6, true); });
       im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); group.add(im);
       for (const u of [-100, -60]) { const [cx, cz] = isleAt(p, u, -62), o = '#e8862a'; put(grp(bx(1.2, 30, 1.2, o), bx(1.2, 30, 1.2, o).translateX(16), bx(1.2, 30, 1.2, o).translateZ(6), bx(1.2, 30, 1.2, o).translateX(16).translateZ(6), bx(58, 1.4, 1.8, o, null, 30).translateX(27).translateZ(3), bx(3, 3, 3, '#333333', null, 27).translateX(48).translateZ(3)), cx, cz, p.a + Math.PI); }   // jeřáby na nábřeží, výložník nad lodí
       { const [sx, sz] = isleAt(p, -80, -118); put(grp(bx(80, 7, 16, '#1f3b5a'), bx(80, 1, 16, '#9e2b25', null, 7), bx(12, 9, 14, '#f2f2f2', null, 8).translateX(-30), bx(14, 2.6, 12, '#c0392b', null, 8).translateX(-6), bx(14, 2.6, 12, '#2e6fb7', null, 8).translateX(10), bx(14, 2.6, 12, '#d4ac0d', null, 10.6).translateX(10)), sx, sz, p.a - Math.PI / 2).position.y = -2.5; }   // nákladní loď kotví ve vodě u nábřeží (dřív stála na souši), mimo molo trajektu
       { const [rx, rz] = isleAt(p, 62, 0); ramp(rx, rz, p.a, 16, 6, 3.6); }
+      { const [lx, lz] = isleAt(p, 0, -6), lane = new T.Mesh(new T.PlaneGeometry(26, 9).rotateX(-Math.PI / 2), stdM('#3b3e44', { roughness: 0.85 })); lane.position.set(lx, y + 0.05, lz); lane.rotation.y = p.a; lane.receiveShadow = true; group.add(lane);   // příjezd na molo trajektu
+        const ar = new T.InstancedMesh(new T.PlaneGeometry(1.2, 4).rotateX(-Math.PI / 2), stdM('#f2f2f2'), 3); for (let k = 0; k < 3; k++) { const [ax, az] = isleAt(p, 0, 6 - k * 8); ar.setMatrixAt(k, m4.compose(vP.set(ax, y + 0.07, az), q.setFromEuler(e.set(0, p.a + Math.PI / 2, 0)), vS.set(1, 1, 1))); } group.add(ar);
+        const [sx, sz] = isleAt(p, 7, -12); put(grp(bx(0.25, 3.2, 0.25, '#555555'), bx(3.4, 1.1, 0.15, '#1d5fa8', null, 3.2)), sx, sz, p.a + Math.PI / 2); }   // modrá cedule u příjezdu
       D.places.push({ n: '⚓ Kontejnerový přístav', x: p.x, z: p.z, r: 120 }); }
 
     // --- farma: pole, statek, stodola, silo, balíky slámy, kombajn, traktor a krávy
@@ -27977,7 +27981,7 @@ function radioDrum(c, t, kind) { if (kind === 'k') { const o = c.createOscillato
   const n = c.createBufferSource(), b = c.createBuffer(1, 2205, 22050), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length); n.buffer = b; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = kind === 'h' ? 7000 : 1500; const g = c.createGain(); g.gain.value = kind === 'h' ? 0.08 : 0.25; n.connect(f); f.connect(g); g.connect(RADIO.g); n.start(t); }
 function radioTick(dt) {
   const S = RADIO_ST[RADIO.st]; if (!S || !saved.sound || G.paused) return;
-  const c = audioCtx(); if (!c) return; if (!RADIO.g) { RADIO.g = c.createGain(); RADIO.g.gain.value = 0.11; RADIO.g.connect(c.destination); }
+  const c = audioCtx(); if (!c) return; if (!RADIO.g) { RADIO.g = c.createGain(); RADIO.g.gain.value = 0.48; RADIO.g.connect(c.destination); }   /* dřív 0,11: přes motor nebylo slyšet */
   if (RADIO.next < c.currentTime) RADIO.next = c.currentTime + 0.05;
   const st16 = 60 / S.bpm / 4;
   while (RADIO.next < c.currentTime + 0.25) { const t = RADIO.next, k = RADIO.step % 16, ch = S.ch[Math.floor(RADIO.step / 16) % S.ch.length];
@@ -27990,7 +27994,7 @@ function radioTick(dt) {
     const tips = ['Na letišti se dá rozjet až na konec dráhy, kde čeká skokánek.', 'V zábavním parku se točí ruské kolo i v noci.', 'Na Medvědí hoře leží sníh a vede tam lanovka.', 'Myčka u autosalonu umyje auto zadarmo.', 'Vojenský prostor je uzavřený, vjezd se nevyplácí.', 'O půlnoci bude nad přístavem ohňostroj.'];
     const txt = `${S.n.replace(/^\S+ /, '')}. Na ostrově ${wx}, je ${(F && F.clock || '').replace(/^\S+ /, '')}.${wl} ${tips[(Math.random() * tips.length) | 0]}`; if (saved.voice && Voice.on) Voice.say(txt); else toast('📻 ' + txt, 4); }
 }
-function radioToggle() { RADIO.st = (RADIO.st + 1) % RADIO_ST.length; const S = RADIO_ST[RADIO.st]; toast(S ? S.n : '📻 Rádio vypnuto', 1.4); RADIO.newsT = 6; if (RADIO.g && !S) { try { RADIO.g.disconnect(); } catch (e) { /* nic */ } RADIO.g = null; } const b = $('bRadio'); if (b) b.setAttribute('aria-pressed', String(!!S)); }
+function radioToggle() { audioWake(); RADIO.st = (RADIO.st + 1) % RADIO_ST.length; const S = RADIO_ST[RADIO.st]; toast(S ? (saved.sound ? S.n : S.n + ' · 🔇 zapni zvuk, ať rádio slyšíš') : '📻 Rádio vypnuto', saved.sound ? 1.4 : 2.4); RADIO.newsT = 6; if (RADIO.g && !S) { try { RADIO.g.disconnect(); } catch (e) { /* nic */ } RADIO.g = null; } const b = $('bRadio'); if (b) b.setAttribute('aria-pressed', String(!!S)); }
 // počasí na ostrově: každých pár minut jasno, déšť, bouřka s blesky nebo mlha
 function isleWeather(dt, F, D) {
   const A = D.act; if (!A || !A.rain) return;
