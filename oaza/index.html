@@ -185,8 +185,8 @@ function makePerlin(seed){
 }
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const SIM_P={
-  desert:{g:9.81,dt:0.1,fric:0.5,fricShallow:0.05,Ke:0.0075,Ki:0.028,Kc:0.9,Ks:0.35,Kd:0.7,minSin:0.035,talusDry:0.75,talusWet:0.42,kT:0.12,springRate:1.15,rockDig:0.45,moistDecay:0.085,cohLoss:0.35},
-  sea:{g:9.81,dt:0.08,fric:0.04,fricShallow:0.022,Ke:0.004,Ki:0.02,Kc:0.4,Ks:0.1,Kd:0.7,minSin:0.035,talusDry:0.75,talusWet:0.42,kT:0.12,springRate:1.4,rockDig:0.45,moistDecay:0.085,cohLoss:0.3,
+  desert:{g:9.81,dt:0.1,fric:0.5,fricShallow:0.05,Ke:0.0075,Ki:0.04,Kc:0.9,Ks:0.2,Kd:0.35,minSin:0.035,talusDry:0.95,talusWet:1.0,kT:0.12,springRate:1.15,rockDig:0.45,moistDecay:0.085,cohLoss:0.35,levee:0.5},
+  sea:{g:9.81,dt:0.08,fric:0.04,fricShallow:0.022,Ke:0.004,Ki:0.02,Kc:0.4,Ks:0.1,Kd:0.5,minSin:0.035,talusDry:0.85,talusWet:0.8,kT:0.12,springRate:1.4,rockDig:0.45,moistDecay:0.085,cohLoss:0.3,levee:0.5,
     tideA:0.28,tideT:420,wA1:0.5,wT1:7.5,wA2:0.22,wT2:4.6}
 };
 
@@ -197,7 +197,7 @@ class Sim{
     this.R=F();this.S=F();this.H=F();this.D=F();
     this.FL=F();this.FR=F();this.FT=F();this.FB=F();
     this.U=F();this.V=F();this.SED=F();this.FOAM=F();this.CS=F();this.CF=F();
-    this.FW=F();this.CW=F();this.COH=F();
+    this.FW=F();this.CW=F();this.COH=F();this.HARD=new Uint8Array(NN);
     this.M=F();this.P=F();this.P2=F();this.G=F();this.WET=F();this.VN=F();
     this.SB=F();this.ST=new Int32Array(NN);this.strokeId=1;
     this.wCnt=new Int32Array(NT2);this.fCnt=new Int32Array(NT2);this.wForce=new Uint8Array(NT2);this.wetAct=new Uint8Array(NT2);this.wlist=new Int32Array(NT2);this.nWet=0;
@@ -208,7 +208,7 @@ class Sim{
     this.p=Object.assign({},SIM_P.desert);
   }
   clearAll(){for(const k of ['R','S','H','D','FL','FR','FT','FB','U','V','SED','FOAM','CS','CF','FW','CW','COH','M','P','P2','G','WET','VN','SB'])this[k].fill(0);
-    this.yMax=this.N-2;this.ST.fill(0);this.wCnt.fill(0);this.fCnt.fill(0);this.wetAct.fill(0);this.wForce.fill(0);this.thAct.fill(0);this.vAct.fill(0);this.dirty.fill(255);this.springs=[];this.boulders=[];this.time=0;}
+    this.yMax=this.N-2;this.ST.fill(0);this.HARD.fill(0);this.wCnt.fill(0);this.fCnt.fill(0);this.wetAct.fill(0);this.wForce.fill(0);this.thAct.fill(0);this.vAct.fill(0);this.dirty.fill(255);this.springs=[];this.boulders=[];this.time=0;}
   tileOf(i){const N=this.N;return ((((i/N)|0)>>4)*this.NT)+((i%N)>>4);}
   generate(seed,mode){
     this.mode=mode||'desert';this.salt=this.mode==='sea';this.seed=seed;this.p=Object.assign({},SIM_P[this.mode]);
@@ -258,9 +258,9 @@ class Sim{
     for(let y=Math.floor(cy-rr);y<=cy+rr;y++)for(let x=Math.floor(cx-rr);x<=cx+rr;x++){
       if(x<1||y<1||x>N-2||y>N-2)continue;const i=y*N+x,d=Math.hypot(x-cx,y-cy);if(d>rr)continue;
       let T=R[i]+S[i];const b=smooth(pondR*1.2,rr,d);T=avg+(T-avg)*b;
-      T=T-1.9*(1-smooth(pondR*0.25,pondR*1.05,d))+0.45*Math.exp(-Math.pow((d-pondR*1.15)/2.2,2));
+      T=T-1.9*(1-smooth(pondR*0.25,pondR*1.05,d))+0.22*Math.exp(-Math.pow((d-pondR*1.15)/2.2,2));
       let rk=Math.min(R[i],T-2.2*(1-smooth(pondR*1.6,rr,d)));
-      if(d<pondR)rk=Math.min(rk,T-0.6);else if(d<pondR*1.45)rk=Math.min(T-0.05,Math.max(rk,level-0.5));
+      if(d<pondR){rk=Math.min(rk,T-0.15);this.HARD[i]=1;}else if(d<pondR*1.45)rk=Math.min(T-0.05,Math.max(rk,level-0.5));
       R[i]=Math.max(0.2,rk);S[i]=Math.max(0,T-R[i]);H[i]=R[i]+S[i];
     }
     this.markArea(cx-rr,cy-rr,cx+rr,cy+rr,2,30);
@@ -375,7 +375,7 @@ class Sim{
     this.curSea=L;
   }
   step(){
-    const N=this.N,NT=this.NT,{H,D,S,M,G,FL,FR,FT,FB,U,V,SED,FOAM,CS,CF,FW,CW,COH,wCnt,thAct,dirty}=this,p=this.p,dt=p.dt,dtg=dt*p.g,salt=this.salt;
+    const N=this.N,NT=this.NT,{H,D,S,M,G,FL,FR,FT,FB,U,V,SED,FOAM,CS,CF,FW,CW,COH,HARD,wCnt,thAct,dirty}=this,p=this.p,dt=p.dt,dtg=dt*p.g,salt=this.salt;
     this.time+=dt;
     const sr=p.springRate*dt;
     for(const sp of this.springs){const lvl=sp.level;for(const i of sp.cells){const w=H[i]+D[i];if(w<lvl){const a=Math.min(lvl-w,sr);D[i]+=a;FW[i]+=a;}}}
@@ -434,8 +434,8 @@ class Sim{
             const gx=(H[i+1]-H[i-1])*0.5,gy=(H[i+N]-H[i-N])*0.5,t2=gx*gx+gy*gy;
             let sa=Math.sqrt(t2/(1+t2));if(sa<minSin)sa=minSin;
             const cap=Kc*sa*sp*(d2<0.8?d2:0.8);
-            if(cap>sed){let e=(cap-sed)*Ks*(1-0.7*G[i])*(1-0.65*COH[i]);if(e>S[i])e=S[i];S[i]-=e;H[i]-=e;sed+=e;}
-            else{const dp=(sed-cap)*Kd;S[i]+=dp;H[i]+=dp;sed-=dp;}
+            if(cap>sed){if(!HARD[i]){let e=(cap-sed)*Ks*(1-0.7*G[i])*(1-0.65*COH[i]);if(e>S[i])e=S[i];S[i]-=e;H[i]-=e;sed+=e;}}
+            else{const dp=(sed-cap)*Kd*(sp<0.12?1:sp>0.55?0.04:1-0.96*(sp-0.12)/0.43);S[i]+=dp;H[i]+=dp;sed-=dp;}
             if(sp>2.3&&d2>0.07){const fT=Math.min(1,(sp-2.3)*0.3)*Math.min(1,(d2-0.07)*6),fc=foam/d2;if(fT>fc)foam+=(fT-fc)*0.4*d2;}
           {const rise=(d2-d1)/dt;if(rise>0.12&&d2<1.6){const fT=Math.min(1,(rise-0.12)*1.6)*(1.6-d2)/1.6,fc=foam/d2;if(fT>fc)foam+=(fT-fc)*0.5*d2;}}
             if(d2>0.03&&COH[i]>0){const c2=COH[i]-cl*(0.5+sp);COH[i]=c2>0?c2:0;}
@@ -536,7 +536,7 @@ class Sim{
     }
   }
   newStroke(){return ++this.strokeId;}
-  brush(cx,cy,rad,amt,mode,sid,limit){
+  brush(cx,cy,rad,amt,mode,sid,limit,dirx,diry){
     const N=this.N,{R,S,H,COH,SB,ST}=this,p=this.p;
     const x0=Math.max(2,Math.floor(cx-rad)),x1=Math.min(N-3,Math.ceil(cx+rad)),y0=Math.max(2,Math.floor(cy-rad)),y1=Math.min(this.yMax-2,N-3,Math.ceil(cy+rad));
     const ir2=1/(rad*rad);let moved=0,rock=0;
@@ -553,7 +553,19 @@ class Sim{
     }
     this.markArea(x0,y0,x1,y1,2,40);
     this.lastRock=rock;
+    if(mode<0&&moved>0&&p.levee>0)this.berm(cx,cy,rad,moved*p.levee,dirx||0,diry||0);
     return moved;
+  }
+  berm(cx,cy,rad,vol,dx,dy){
+    // the dug sand piles up just beside the trench (mostly on its sides), never into water
+    const N=this.N,{R,S,H,D}=this,r0=rad*1.02,r1=rad+1.8,mid=(r0+r1)/2,half=(r1-r0)/2,L=Math.hypot(dx,dy);
+    const x0=Math.max(2,Math.floor(cx-r1)),x1=Math.min(N-3,Math.ceil(cx+r1)),y0=Math.max(2,Math.floor(cy-r1)),y1=Math.min(this.yMax-3,N-3,Math.ceil(cy+r1));
+    const cells=[];let sw=0;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ox=x-cx,oy=y-cy,d=Math.hypot(ox,oy);if(d<r0||d>r1)continue;const i=y*N+x;if(D[i]>0.02)continue;
+      let w=1-Math.abs(d-mid)/half;if(L>1e-6)w*=0.12+0.88*Math.abs(ox*dy-oy*dx)/(L*d);if(w<=0)continue;cells.push(i,w);sw+=w;}
+    if(sw<=0)return;
+    for(let k=0;k<cells.length;k+=2){const i=cells[k];S[i]+=vol*cells[k+1]/sw;H[i]=R[i]+S[i];}
+    this.markArea(x0,y0,x1,y1,2,40);
   }
   flatten(cx,cz,rad,k){
     const N=this.N,{R,S,H,COH}=this;const x0=Math.max(2,Math.floor(cx-rad)),x1=Math.min(N-3,Math.ceil(cx+rad)),y0=Math.max(2,Math.floor(cz-rad)),y1=Math.min(N-3,Math.ceil(cz+rad));
@@ -849,9 +861,9 @@ vec2 seaGrad(vec2 p){float c1=uW1.x*cos(uW1.y*uSea.y+uW1.z*p.y-p.x*.018),c2=uW2.
 const terrainVS=HEAD+`
 layout(location=0) in vec2 aP;
 uniform float uSkirt;
-out vec3 vPos;out vec3 vN;out float vSh,vAO,vD,vG,vWet,vSand,vTS;
+out vec3 vPos;out vec3 vN;out float vSh,vAO,vD,vG,vWet,vSand,vTS,vNearW;
 void main(){
-  if(uSkirt>.5){bool sea=uSkirt>1.5;vPos=vec3(aP.x,sea?uSea.x-7.:uEdgeH,aP.y);vN=vec3(0,1,0);vSh=1.;vAO=1.;vD=sea?7.:0.;vG=0.;vWet=sea?1.:0.;vSand=1.;vTS=0.;}
+  if(uSkirt>.5){bool sea=uSkirt>1.5;vPos=vec3(aP.x,sea?uSea.x-7.:uEdgeH,aP.y);vN=vec3(0,1,0);vSh=1.;vAO=1.;vD=sea?7.:0.;vG=0.;vWet=sea?1.:0.;vSand=1.;vTS=0.;vNearW=0.;}
   else{
     ivec2 c=ivec2(aP);float h=Hc(c);
     float hl=Hc(c-ivec2(1,0)),hr=Hc(c+ivec2(1,0)),hd=Hc(c-ivec2(0,1)),hu=Hc(c+ivec2(0,1));
@@ -861,11 +873,12 @@ void main(){
     vAO=clamp(1.-(avg-h)*.2,.55,1.06);
     vD=texelFetch(tD,c,0).r;vG=texelFetch(tG,c,0).r;vWet=texelFetch(tWet,c,0).r;
     vSand=smoothstep(.04,.4,texelFetch(tS,c,0).r);vTS=texelFetch(tTS,c,0).r;
+    float nw=max(max(Dc(c+ivec2(1,0)),Dc(c-ivec2(1,0))),max(Dc(c+ivec2(0,1)),Dc(c-ivec2(0,1))));vNearW=smoothstep(.006,.05,nw)*(1.-smoothstep(.01,.08,vD));
   }
   gl_Position=uVP*vec4(vPos,1.);
 }`;
 const terrainFS=HEAD+`
-in vec3 vPos;in vec3 vN;in float vSh,vAO,vD,vG,vWet,vSand,vTS;
+in vec3 vPos;in vec3 vN;in float vSh,vAO,vD,vG,vWet,vSand,vTS,vNearW;
 out vec4 o;
 float caust(vec2 p,float t){float a=vnoise(p*.6+vec2(t*.23,t*.13));float b=vnoise(p*1.02+vec2(-t*.17,t*.21)+5.);return pow(clamp(1.-abs(a-b)*4.5,0.,1.),3.);}
 void main(){
@@ -909,13 +922,29 @@ void main(){
   grass=mix(grass,vec3(.36,.52,.19),smoothstep(.55,.9,vnoise(wp*.13+4.)));
   grass=mix(grass,vec3(.74,.70,.38),smoothstep(.75,.3,vG)*.6);
   grass*=.93+.14*fine*fineK;
+  grass*=.95+.09*(.5+.5*sin(dot(wp,vec2(.33,.21))-uTime*1.5+vnoise(wp*.1)*4.));
   col=mix(col,grass,gm);
   float uw=smoothstep(.005,.1,vD);
   col=mix(col,col*vec3(.92,.96,.98)+.04,uw);
   float ndl=max(dot(n,uSun),0.);
   float sh=vSh*(1.-vTS*.6);
   vec3 lit=col*(vec3(1.,.92,.80)*1.05*ndl*sh+mix(vec3(.46,.38,.32),vec3(.52,.60,.70),n.y*.5+.5)*.66)*vAO;
-  if(uw>0.)lit+=vec3(.85,1.,.95)*caust(wp,uTime)*uw*exp(-vD*1.2)*.3*vSh;
+  if(uw>0.)lit+=vec3(.85,1.,.95)*caust(wp,uTime)*uw*exp(-vD*1.2)*.19*vSh;
+  vec3 V=normalize(uEye-vPos),hv=normalize(uSun+V);
+  float wk=clamp(vWet,0.,1.)*(1.-uw);
+  lit+=vec3(1.,.97,.9)*pow(max(dot(n,hv),0.),70.)*wk*vSh*.35;
+  if(vNearW>.01){
+    float lp=uTime*1.25+fbm(wp*.18)*6.2832,reach=.5+.5*sin(lp),w=clamp(vWet,0.,1.),fr=1.-reach*.55;
+    float film=smoothstep(fr-.1,fr,w)*vNearW;
+    lit=mix(lit,lit*vec3(.78,.86,.9),film*.5);
+    lit+=vec3(1.)*pow(max(dot(n,hv),0.),140.)*film*.7*vSh;
+    float edge=(1.-smoothstep(0.,.08,abs(w-fr)))*vNearW;
+    float bub=smoothstep(.4,.8,vnoise(wp*7.+uTime*.5));
+    lit=mix(lit,vec3(.97,.98,.97)*(.85+.15*vSh),edge*(.3+.45*bub)*.8);
+  }
+  float spK=(1.-smoothstep(.06,.22,fw))*sandy*(1.-vG)*(1.-uw);
+  if(spK>0.){vec2 sg=floor(wp*9.);float sr=hash12(sg);if(sr>.988){float tw=pow(max(dot(reflect(-uSun,n),V),0.),4.)*(.5+.5*sin(uTime*3.+sr*60.));lit+=vec3(1.,.95,.85)*tw*.55*spK*vSh;}}
+  lit*=vec3(1.03,1.,.97);lit=mix(lit,lit*vec3(.9,.96,1.07),(1.-sh)*.55);
   if(uBrush.w>0.){float bd=length(wp-uBrush.xy);float ring=1.-smoothstep(.1,.34,abs(bd-uBrush.z));lit=mix(lit,vec3(1.),ring*.85);lit=mix(lit,lit*1.06+.02,step(bd,uBrush.z)*.6);}
   o=vec4(fogIt(lit,vPos),1.);
 }`;
@@ -979,18 +1008,24 @@ void main(){
   vec3 V=normalize(uEye-vPos);
   float fres=.025+.975*pow(1.-max(dot(n,V),0.),5.);
   float ndl=max(dot(n,uSun),0.);
-  vec3 ins=vec3(.10,.50,.56)*(1.-exp(-d*.75));
+  vec3 ins=mix(vec3(.13,.58,.55),vec3(.08,.47,.56),smoothstep(.2,1.2,d))*(1.-exp(-d*.75));
   if(uSea.z>.5)ins=mix(ins,vec3(.06,.36,.52)*(1.-exp(-d*.6)),smoothstep(1.,4.,d));
   ins=mix(ins,vec3(.50,.40,.28)*(1.-exp(-d*1.6)),mud);
-  vec3 col=ins*(.62+.5*ndl*vSh)+vec3(.80,.92,.97)*fres*.6;
+  vec3 rv=reflect(-V,n);vec3 sky=mix(vec3(.84,.93,.97),vec3(.56,.76,.93),clamp(rv.y,0.,1.));
+  vec3 col=ins*(.62+.5*ndl*vSh)+sky*fres*.62;
   vec3 hv=normalize(uSun+V);
   col+=vec3(1.,.96,.88)*pow(max(dot(n,hv),0.),200.)*2.4*vSh;
-  float shore=smoothstep(.05,.6,vEdge)*(1.-smoothstep(.03,.15,d))*.8;
+  vec2 gq=wp*5.+vec2(uTime*.9,uTime*.6);
+  vec3 ng=normalize(n+vec3(vnoise(gq)-.5,0.,vnoise(gq.yx*1.7-uTime*.5)-.5)*.42);
+  float glit=pow(max(dot(ng,hv),0.),2200.)*3.*vSh*smoothstep(.15,.6,d)*step(.55,vnoise(wp*1.3+uTime*.2));
+  float lp=uTime*1.25+fbm(wp*.18)*6.2832,lapW=.05+.08*(.5+.5*sin(lp));
+  float shore=smoothstep(.05,.6,vEdge)*(1.-smoothstep(lapW*.35,lapW,d))*.85;
   float fast=smoothstep(3.,5.5,spd)*smoothstep(.06,.25,d);
   float fa=clamp(min(vFoam,1.)*.75+shore*.55+fast*.35,0.,1.);
   float fn=(vnoise(p0*2.5)*w0+vnoise(p1*2.5)*(1.-w0))*.6+vnoise(wp*4.3-vel*uTime*.35)*.4;
   float foam=smoothstep(.66-fa*.5,.78-fa*.5,fn)*min(1.,fa*2.2);
-  col=col*(1.-foam)+vec3(.98,.99,1.)*(.8+.2*vSh)*foam;
+  foam*=.72+.28*smoothstep(.35,.75,vnoise(wp*9.+vel*uTime*.4));
+  col=col*(1.-foam)+vec3(.98,.99,1.)*(.8+.2*vSh)*foam+vec3(1.,.97,.9)*glit*(1.-foam);
   float f=1.-exp(-max(0.,length(vPos-uEye)-uFogS)*uFogD);
   col=mix(col,uFog*foam,f);
   o=vec4(col*edgeA,foam*edgeA);
@@ -1040,6 +1075,7 @@ void main(){
   float leaf=step(aCol.r+.04,aCol.g);
   vCol=mix(c,vec3(.62,.47,.27)*(.85+.3*fract(aI1.z*3.7)),wilt*leaf);
   float ish=aI1.w;vSh=mix(ish,1.,clamp(aPos.y*s*.12,0.,.6)*(1.-ish));
+  if(uKind<.5||(uKind>4.5&&uKind<5.5)||uKind>6.5)vCol*=mix(.7,1.,smoothstep(0.,1.3,aPos.y*s));
   gl_Position=uVP*vec4(vPos,1.);
 }`;
 const propFS=HEAD+`
@@ -1410,8 +1446,9 @@ function applyBrush(rdt){
     const hold=(mode0<0?5:3.6)*rdt*Math.sqrt(r/3.1);
     if(stroke.last){const dx=p[0]-stroke.last[0],dz=p[2]-stroke.last[2],L=Math.hypot(dx,dz);
       if(L>0.05&&L<r*6){const step=r*0.3,n=Math.max(1,Math.ceil(L/step)),A=(mode0<0?0.3:0.22)*Math.sqrt(r/3.1)*(L/n)/step;
-        for(let k=1;k<=n;k++)moved+=sim.brush(stroke.last[0]+dx*k/n,stroke.last[2]+dz*k/n,r,A,mode0,stroke.sid,lim);}}
-    moved+=sim.brush(p[0],p[2],r,hold,mode0,stroke.sid,lim);
+        for(let k=1;k<=n;k++)moved+=sim.brush(stroke.last[0]+dx*k/n,stroke.last[2]+dz*k/n,r,A,mode0,stroke.sid,lim,dx,dz);
+        stroke.dir=[dx,dz];}}
+    moved+=sim.brush(p[0],p[2],r,hold,mode0,stroke.sid,lim,stroke.dir?stroke.dir[0]:0,stroke.dir?stroke.dir[1]:0);
   }
   stroke.last=p;
   if(moved>0.01){burst(p[0],p[2],tool==='raise'?'raise':onRock?'stone':'sand',Math.min(6,1+(moved*2)|0));sndDig(tool,Math.min(1,moved));}
