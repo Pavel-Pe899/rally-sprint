@@ -152,7 +152,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div class="ov" id="help" hidden>
   <div class="card">
     <h1>Oáza</h1>
-    <p id="helpDesert">Z malého jezírka teče nekonečná voda. Vykopej řeky a proměň poušť v zelenou krajinu. V lesích se časem samy objeví zvířata a domky.</p>
+    <p id="helpDesert">Ze skály padá vodopád do malého jezírka s nekonečnou vodou. Vykopej řeky a proměň poušť v zelenou krajinu. V lesích se časem samy objeví zvířata a domky.</p>
     <p id="helpSea" hidden>Vlny omývají pláž a odnášejí písek. Stav bábovky a hráze, zvedej kameny ve vodě (schovávají se pod nimi krabi) a z jezírka nahoře přiveď řeku do moře.</p>
     <ul>
       <li><span class="i"><svg viewBox="0 0 24 24"><path d="M15 3.5l5.5 5.5M17.7 6.2l-7.5 7.5"/><path d="M10.6 13.4l-2-2-4.2 4.2c-1.2 1.2-1.2 3.2 0 4.4s3.2 1.2 4.4 0z" fill="currentColor"/></svg></span>Táhni prstem – kopeš koryto. Hloubku zvolíš vpravo dole.</li>
@@ -203,17 +203,17 @@ class Sim{
     this.wCnt=new Int32Array(NT2);this.fCnt=new Int32Array(NT2);this.wForce=new Uint8Array(NT2);this.wetAct=new Uint8Array(NT2);this.wlist=new Int32Array(NT2);this.nWet=0;
     this.thAct=new Uint8Array(NT2);this.vAct=new Uint8Array(NT2);this.dirty=new Uint8Array(NT2);
     this.tlist=new Int32Array(NT2);this.vlist=new Int32Array(NT2);this.nAct=0;this.nVeg=0;
-    this.springs=[];this.boulders=[];this.mode='desert';this.salt=false;this.time=0;this.yMax=N-2;
+    this.springs=[];this.boulders=[];this.falls=[];this.gen=2;this.mode='desert';this.salt=false;this.time=0;this.yMax=N-2;
     this.green=0;this.greenCells=0;this.wetCells=0;this.flow=0;this.seaLevel=0;
     this.p=Object.assign({},SIM_P.desert);
   }
   clearAll(){for(const k of ['R','S','H','D','FL','FR','FT','FB','U','V','SED','FOAM','CS','CF','FW','CW','COH','M','P','P2','G','WET','VN','SB'])this[k].fill(0);
-    this.yMax=this.N-2;this.ST.fill(0);this.HARD.fill(0);this.wCnt.fill(0);this.fCnt.fill(0);this.wetAct.fill(0);this.wForce.fill(0);this.thAct.fill(0);this.vAct.fill(0);this.dirty.fill(255);this.springs=[];this.boulders=[];this.time=0;}
+    this.yMax=this.N-2;this.ST.fill(0);this.HARD.fill(0);this.wCnt.fill(0);this.fCnt.fill(0);this.wetAct.fill(0);this.wForce.fill(0);this.thAct.fill(0);this.vAct.fill(0);this.dirty.fill(255);this.springs=[];this.boulders=[];this.falls=[];this.time=0;}
   tileOf(i){const N=this.N;return ((((i/N)|0)>>4)*this.NT)+((i%N)>>4);}
-  generate(seed,mode){
-    this.mode=mode||'desert';this.salt=this.mode==='sea';this.seed=seed;this.p=Object.assign({},SIM_P[this.mode]);
+  generate(seed,mode,gen){
+    this.mode=mode||'desert';this.salt=this.mode==='sea';this.seed=seed;this.p=Object.assign({},SIM_P[this.mode]);this.gen=this.salt?1:(gen||2);
     this.clearAll();
-    if(this.salt)this.genSea(seed);else this.genDesert(seed);
+    if(this.salt)this.genSea(seed);else if(this.gen>=2)this.genDesert2(seed);else this.genDesert(seed);
     for(let i=0;i<this.NN;i++){if(this.R[i]<0.2){const T=this.R[i]+this.S[i];this.R[i]=0.2;this.S[i]=Math.max(0,T-0.2);}}
     const N=this.N,{R,S,H}=this;
     // blend outer band to constant rim height (seamless with the outer plane); sea mode keeps the south edge open
@@ -236,6 +236,8 @@ class Sim{
     if(this.salt){const L=this.seaLevel;for(let y=0;y<N;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(y>this.coastY[x]-6&&H[i]<L){this.D[i]=L-H[i];}}}
     for(let i=0;i<this.NN;i++)if(this.D[i]>0.006)this.WET[i]=1;
     this.refreshActivity();this.dirty.fill(255);
+    // let the waterfall start running before the player arrives
+    if(!this.salt&&this.gen>=2){for(let k=0;k<160;k++)this.step();this.dirty.fill(255);}
   }
   countWet(){const N=this.N,NT=this.NT;this.wCnt.fill(0);this.fCnt.fill(0);for(let i=0;i<this.NN;i++){const d=this.D[i];if(d>0){const t=((((i/N)|0)>>4)*NT)+((i%N)>>4);this.wCnt[t]++;if(this.FW[i]>d*0.5)this.fCnt[t]++;}}}
   refreshActivity(){
@@ -249,6 +251,7 @@ class Sim{
     for(const i of cells)this.wForce[this.tileOf(i)]=1;
     return sp;
   }
+  capCells(sp){if(!sp._cap){const N=this.N,r=sp.r*0.85,o=[];for(let y=Math.floor(sp.y-r);y<=sp.y+r;y++)for(let x=Math.floor(sp.x-r);x<=sp.x+r;x++){if(x<2||y<2||x>N-3||y>N-3)continue;if(Math.hypot(x-sp.x,y-sp.y)<=r)o.push(y*N+x);}sp._cap=o;}return sp._cap;}
   carvePond(cx,cy,pondR){
     // pond bowl + rim + rock sill on an existing surface; returns the water level
     const N=this.N,{R,S,H}=this;let avg=0,c=0;
@@ -304,6 +307,87 @@ class Sim{
     for(let k=0;k<nB*3&&this.boulders.length<nB;k++){const x=12+rnd()*(N-24),y=12+rnd()*(N-24);if(Math.hypot(x-c,y-c)<26)continue;
       const i=(y|0)*N+(x|0);const nearRock=S[i]<0.6||S[i+3]<0.3||S[i-3]<0.3||S[i+3*N]<0.3||S[i-3*N]<0.3;if(!nearRock&&rnd()>0.35)continue;
       const cl=1+(rnd()<0.4?(2+rnd()*3)|0:0);for(let j=0;j<cl;j++)this.boulders.push({x:x+(rnd()-0.5)*6*(j>0),y:y+(rnd()-0.5)*6*(j>0),s:0.7+rnd()*rnd()*2.6,v:(rnd()*3)|0,rot:rnd()*6.283});}
+  }
+  genDesert2(seed){
+    // oasis in the (N,N) corner: a rock massif with a stream on top that drops as a waterfall into the starting pond
+    const N=this.N,c=(N-1)/2,{R,S,M}=this,U=256;
+    const n1=makePerlin(seed),n2=makePerlin(seed+11),n3=makePerlin(seed+23),n4=makePerlin(seed+37),n5=makePerlin(seed+53);
+    const fbm=(f,x,y,o)=>{let s=0,a=1,t=0;for(let k=0;k<o;k++){s+=f(x,y)*a;t+=a;x=x*2.03+17.1;y=y*2.03+9.7;a*=0.5;}return s/t;};
+    const jv=Math.max(-1,Math.min(1,n5(0.37,0.71)*2));
+    const px=N-1-90+jv*9,py=N-1-90-jv*9;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const i=y*N+x,nx=x/U,ny=y/U,dx=(x-c)/N,dy=(y-c)/N,e=Math.max(Math.abs(dx),Math.abs(dy));
+      const rpc=Math.hypot(x-px,y-py),rp=rpc/N;
+      let base=1.0+19*Math.exp(-(rp*rp)/(0.72*0.72))*(1-0.8*smooth(0.36,0.49,e))+fbm(n1,nx*2.6,ny*2.6,4)*2.6+6.0*smooth(0.40,0.5,e);
+      const wx=nx*13+fbm(n2,nx*3,ny*3,2)*2.2,wy=ny*4.5+fbm(n3,nx*2,ny*2,2);
+      let dn=1-Math.abs(n2(wx,wy));dn=dn*dn*dn;
+      const dmask=smooth(25,62,rpc)*(0.55+0.45*smooth(-0.2,0.4,fbm(n3,nx*3+4,ny*3+2,2)));
+      const dunes=dn*3.0*dmask+fbm(n2,nx*18,ny*18,2)*0.25;
+      const mm=fbm(n4,nx*2.3+3.7,ny*2.3+1.3,4)+0.01;
+      const zone=smooth(60,105,rpc)*(1-smooth(0.41,0.47,e));
+      const mMask=smooth(0.06,0.20,mm)*zone;
+      let rid=1-Math.abs(fbm(n3,nx*6+11,ny*6+7,4)*1.6);rid=Math.max(0,rid);rid=rid*rid;
+      const mesaN=fbm(n1,nx*4.5+40,ny*4.5+13,3);
+      const mesa=smooth(0.16,0.22,mm+mesaN*0.25)*zone;
+      const terr=Math.floor((mm+mesaN*0.3)*9)/9;
+      const mtn=mMask*(2+8*rid)+mesa*(7+9*smooth(0.15,0.5,terr));
+      const sd=2.4+1.4*fbm(n1,nx*6+20,ny*6+20,2);
+      R[i]=base-sd+mtn;
+      S[i]=Math.max(0,(sd+dunes)*(1-smooth(0.4,1.6,mtn)))+Math.max(0,fbm(n2,nx*7+3,ny*7+8,3)+0.05)*2.2*smooth(1,3,mtn);
+    }
+    // rock butte behind the pond (towards the corner): its face is 3 m behind the pond centre,
+    // with a horseshoe alcove (radius Ra) around the pond where the waterfall drops
+    const dcx=Math.SQRT1_2,dcy=Math.SQRT1_2,Rm0=32,Cx=px+dcx*(Rm0+3),Cy=py+dcy*(Rm0+3),th0=Math.atan2(py-Cy,px-Cx);
+    const Ra=6.6,Lc=15,chW=2.0,bR=4.3;
+    const bX=px+dcx*(Ra+Lc),bY=py+dcy*(Ra+Lc);
+    const rnd=mulberry32(seed*7+3);
+    const nSp=Math.round(46*(N/256)*(N/256)/4);
+    for(let k=0;k<nSp;k++){const x=20+rnd()*(N-40),y=20+rnd()*(N-40);if(Math.hypot(x-px,y-py)<85||Math.hypot(x-Cx,y-Cy)<Rm0+14)continue;this.spire(x,y,2.2+rnd()*3.6,3.5+rnd()*7,rnd);}
+    // flat oasis floor + pond
+    let plateau=0,cnt=0;for(let y=Math.floor(py-9);y<=py+9;y++)for(let x=Math.floor(px-9);x<=px+9;x++){if(Math.hypot(x-px,y-py)<8){plateau+=R[y*N+x]+S[y*N+x];cnt++;}}plateau/=cnt;
+    const flatR=14;
+    for(let y=Math.floor(py-flatR*1.4);y<=py+flatR*1.4;y++)for(let x=Math.floor(px-flatR*1.4);x<=px+flatR*1.4;x++){if(x<1||y<1||x>N-2||y>N-2)continue;
+      const i=y*N+x,d=Math.hypot(x-px,y-py);if(d>flatR*1.4)continue;const b=smooth(flatR*0.55,flatR*1.3,d),T=R[i]+S[i],Tn=plateau+(T-plateau)*b;R[i]=Math.min(R[i],Tn-2.2);S[i]=Tn-R[i];}
+    const lvl=this.carvePond(px,py,7.5);this.pondLevel=lvl;this.pondX=px;this.pondY=py;this.pondR=7.5;
+    // the rock butte
+    const top0=lvl+15.5;
+    for(let y=Math.max(1,Math.floor(Cy-Rm0-9));y<=Math.min(N-2,Cy+Rm0+9);y++)for(let x=Math.max(1,Math.floor(Cx-Rm0-9));x<=Math.min(N-2,Cx+Rm0+9);x++){
+      const i=y*N+x,dc=Math.hypot(x-Cx,y-Cy);if(dc>Rm0+8)continue;
+      let dth=Math.abs(Math.atan2(y-Cy,x-Cx)-th0);if(dth>Math.PI)dth=2*Math.PI-dth;const th=Math.atan2(y-Cy,x-Cx),wob=smooth(0.05,0.3,dth);
+      const Rm=Rm0+(7.5*n3(Math.cos(th)*1.1+5.3,Math.sin(th)*1.1+1.7)+2.6*n1(Math.cos(th)*3.2+2,Math.sin(th)*3.2+3.3))*wob;
+      const shelf=smooth(0.0,0.35,n4(Math.cos(th)*1.6+8.1,Math.sin(th)*1.6+2.2))*wob;
+      const dp=Math.hypot(x-px,y-py);
+      const f=Math.min(smooth(Rm,Rm-1.6,dc),smooth(Ra,Ra+1.6,dp));if(f<=0)continue;
+      const T=R[i]+S[i],Tm=top0+2.5*smooth(0,26,Rm-dc)+fbm(n2,x*0.05+9,y*0.05+4,3)*1.3-5.5*shelf*smooth(Rm-8.6,Rm-7,dc);
+      const Tn=T+(Tm-T)*f;if(Tn<=T)continue;
+      const inner=Math.min(Rm-dc,dp-Ra);
+      const sd=(f>=1&&inner>4)?Math.max(0,0.12+0.55*fbm(n4,x*0.09+1,y*0.09+7,2))*smooth(4,8,inner):0;
+      R[i]=Tn-sd;S[i]=sd;
+    }
+    // stream on the plateau: spring basin -> rock channel -> lip above the pond
+    const F0=top0-1.6,Fb=F0+0.7,Lu=Fb+0.45,floorAt=s=>F0+0.7*Math.min(1,Math.max(0,s/Lc));
+    const ext=Ra+Lc+bR+6,xa=Math.max(1,Math.floor(Math.min(px,bX)-ext*0.3-6)),xb=Math.min(N-2,Math.ceil(Math.max(px,bX)+8)),ya=Math.max(1,Math.floor(Math.min(py,bY)-ext*0.3-6)),yb=Math.min(N-2,Math.ceil(Math.max(py,bY)+8));
+    const geo=(x,y)=>{const rx=x-px,ry=y-py;return [rx*dcx+ry*dcy-Ra,Math.abs(rx*dcy-ry*dcx),Math.hypot(x-bX,y-bY),Math.hypot(rx,ry)];};
+    for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const i=y*N+x,[s,l,db,dp]=geo(x,y);
+      // banks high enough that the stream cannot spill over the plateau
+      if(dp>Ra+1.6&&(((s>-0.6&&s<Lc+1&&l<chW+3.4))||db<bR+3.4)){const T=R[i]+S[i];if(T<Lu+0.6)R[i]+=Lu+0.6-T;}}
+    for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const i=y*N+x,[s,l,db]=geo(x,y);const T=R[i]+S[i];let tgt=1e9,wet=false;
+      if(s>-0.6&&s<Lc+1&&l<chW+1.5){const fl=floorAt(s);tgt=fl+(T-fl)*smooth(chW,chW+1.5,l);if(l<chW+0.5)wet=true;}
+      if(db<bR+1.5){const fl=Fb-0.8*(1-smooth(bR*0.35,bR,db)),t2=fl+(T-fl)*smooth(bR,bR+1.5,db);if(t2<tgt)tgt=t2;if(db<bR+0.5)wet=true;}
+      if(tgt<T){R[i]=Math.max(0.2,tgt);S[i]=0;}
+      if(wet)M[i]=1;}
+    const spL=this.makeSpring(px,py,7.5,lvl);spL.cap=true;
+    this.makeSpring(bX,bY,bR,Lu);
+    // the real brink: first point along the stream axis (from the pond) that reaches the channel floor
+    let lipD=Ra;for(let k=0;k<=60;k++){const dd=Ra-1+k*0.1,x=Math.round(px+dcx*dd),y=Math.round(py+dcy*dd);if(R[y*N+x]+S[y*N+x]>=F0-0.05){lipD=dd;break;}}
+    const lx=px+dcx*lipD,ly=py+dcy*lipD;
+    this.falls=[{lx,ly,top:F0,bx:lx-dcx*2.1,by:ly-dcy*2.1,bot:lvl,dx:-dcx,dy:-dcy,w:chW*2}];
+    // boulders: near cliffs and scattered, never in the pond or the stream
+    const okB=(x,y)=>{if(Math.hypot(x-px,y-py)<26)return false;const [s,l,db]=geo(x,y);return !((s>-3&&s<Lc+bR+3&&l<chW+4)||db<bR+4);};
+    const nB=Math.round(170*(N/256)*(N/256)/4);
+    for(let k=0;k<nB*3&&this.boulders.length<nB;k++){const x=12+rnd()*(N-24),y=12+rnd()*(N-24);if(!okB(x,y))continue;
+      const i=(y|0)*N+(x|0);const nearRock=S[i]<0.6||S[i+3]<0.3||S[i-3]<0.3||S[i+3*N]<0.3||S[i-3*N]<0.3;if(!nearRock&&rnd()>0.35)continue;
+      const cl=1+(rnd()<0.4?(2+rnd()*3)|0:0);for(let j=0;j<cl;j++){const bx=x+(rnd()-0.5)*6*(j>0),by=y+(rnd()-0.5)*6*(j>0),bs=0.7+rnd()*rnd()*2.6,bv=(rnd()*3)|0,br=rnd()*6.283;if(okB(bx,by))this.boulders.push({x:bx,y:by,s:bs,v:bv,rot:br});}}
   }
   spire(x,y,rad,h,rnd){
     const N=this.N,{R,S}=this,r2=rad*1.7;
@@ -382,7 +466,8 @@ class Sim{
     const N=this.N,NT=this.NT,{H,D,S,M,G,FL,FR,FT,FB,U,V,SED,FOAM,CS,CF,FW,CW,COH,HARD,wCnt,thAct,dirty}=this,p=this.p,dt=p.dt,dtg=dt*p.g,salt=this.salt;
     this.time+=dt;
     const sr=p.springRate*dt;
-    for(const sp of this.springs){const lvl=sp.level;for(const i of sp.cells){const w=H[i]+D[i];if(w<lvl){const a=Math.min(lvl-w,sr);D[i]+=a;FW[i]+=a;}}}
+    for(const sp of this.springs){const lvl=sp.level;for(const i of sp.cells){const w=H[i]+D[i];if(w<lvl){const a=Math.min(lvl-w,sr);D[i]+=a;FW[i]+=a;}}
+      if(sp.cap)for(const i of this.capCells(sp)){const d=D[i];if(d>0){const ex=H[i]+d-lvl-0.02;if(ex>0){const a=Math.min(ex,sr*0.6,d);D[i]=d-a;if(FW[i]>D[i])FW[i]=D[i];}}}}
     if(salt)this.waves();
     // active tiles = wet tiles dilated by one + forced tiles
     const list=this.tlist,yMax=this.yMax;let n=0;
@@ -1017,7 +1102,7 @@ void main(){
 }`;
 const waterFS=HEAD+`
 in vec3 vPos;in vec3 vN;in float vD,vSh,vSed,vFoam,vEdge;in vec2 vVel;
-uniform float uPass,uSkirt;
+uniform float uPass,uSkirt;uniform vec4 uFZ;
 out vec4 o;
 float Hb(vec2 p){vec2 q=clamp(p,vec2(0),vec2(NF-1.001));ivec2 i=ivec2(floor(q));vec2 f=fract(q);
   return mix(mix(Hc(i),Hc(i+ivec2(1,0)),f.x),mix(Hc(i+ivec2(0,1)),Hc(i+ivec2(1,1)),f.x),f.y);}
@@ -1025,11 +1110,13 @@ void main(){
   if(vD<-.5){o=uPass<.5?vec4(1.):vec4(0.);return;}
   vec2 wp=vPos.xz;
   float d=uSkirt>.5?7.:min(vD+.06,vPos.y-Hb(wp));float edgeA=smoothstep(0.,.03,d);
+  if(uFZ.z>uFZ.w&&length(wp-uFZ.xy)<4.8&&vPos.y>uFZ.w+2.&&vPos.y<uFZ.z-.2){o=uPass<.5?vec4(1.):vec4(0.);return;}
   float mud=clamp(vSed*1.3,0.,.6);
   if(uPass<.5){
     if(edgeA<=0.){o=vec4(1.);return;}
     vec3 T=exp(-d*vec3(2.1,.36,.27));
     T=mix(T,vec3(.80,.70,.54),mud*(1.-exp(-d*2.5)));
+    T=mix(T,vec3(.9,.95,.96),smoothstep(.6,.3,normalize(vN).y));
     o=vec4(mix(vec3(1.),T,edgeA),1.);return;
   }
   if(edgeA<=0.){o=vec4(0.);return;}
@@ -1066,9 +1153,15 @@ void main(){
   float foam=smoothstep(.66-fa*.5,.78-fa*.5,fn)*min(1.,fa*2.2);
   foam*=.72+.28*smoothstep(.35,.75,vnoise(wp*9.+vel*uTime*.4));
   col=col*(1.-foam)+vec3(.98,.99,1.)*(.8+.2*vSh)*foam+vec3(1.,.97,.9)*glit*(1.-foam);
+  float fall=smoothstep(.6,.3,normalize(vN).y),wa=0.;
+  if(fall>.001){vec2 gd=normalize(vN.xz+vec2(1e-4));float lat=dot(wp,vec2(-gd.y,gd.x));
+    float st=vnoise(vec2(lat*1.9,vPos.y*.42+uTime*2.6))*.55+vnoise(vec2(lat*4.3+3.1,vPos.y*.9+uTime*4.4))*.45;
+    float wf=smoothstep(.3,.75,st);vec3 fc=mix(vec3(.72,.85,.89),vec3(1.),wf)*(.82+.18*ndl*vSh);
+    wa=fall*(.62+.33*wf);col=col*(1.-wa)+fc*wa;}
+  float al=foam+wa*(1.-foam);
   float f=1.-exp(-max(0.,length(vPos-uEye)-uFogS)*uFogD);
-  col=mix(col,uFog*foam,f);
-  o=vec4(col*edgeA,foam*edgeA);
+  col=mix(col,uFog*al,f);
+  o=vec4(col*edgeA,al*edgeA);
 }`;
 const propVS=HEAD+`
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNrm;layout(location=2) in vec4 aCol;
@@ -1135,9 +1228,32 @@ const partVS=HEAD+`
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aC;uniform float uPS;out vec4 vC;
 void main(){gl_Position=uVP*vec4(aP.xyz,1.);gl_PointSize=clamp(aP.w*uPS/gl_Position.w,1.,48.);vC=aC;}`;
 const partFS=HEAD+`
-in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float l=1.-.35*r+.15*(-q.x-q.y);o=vec4(vC.rgb*l*vC.a,vC.a);}`;
-let P_T,P_W,P_P,P_X;
-try{P_T=program(terrainVS,terrainFS);P_W=program(waterVS,waterFS);P_P=program(propVS,propFS);P_X=program(partVS,partFS);}
+in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;
+  if(vC.a<0.){float m=exp(-r*2.6)*(1.-r)*-vC.a;o=vec4(vC.rgb*m,m);return;}
+  float l=1.-.35*r+.15*(-q.x-q.y);o=vec4(vC.rgb*l*vC.a,vC.a);}`;
+// waterfall ribbon: a curved sheet thrown out from the lip, with streaks running down
+const fallVS=HEAD+`
+layout(location=0) in vec2 aUV;uniform vec4 uF0,uF1;out vec2 vUV;out vec3 vPos;out vec3 vNw;
+void main(){float u=aUV.x,t=aUV.y,H=uF0.z-uF0.w;vec2 d=uF1.xy,e=vec2(-d.y,d.x);
+  float ot=.2+1.6*sqrt(t)+.3*t,o1=.8/sqrt(max(t,.004))+.3;
+  vec2 xz=uF0.xy+d*ot+e*u*uF1.z*(1.+.35*t);
+  vPos=vec3(xz.x,uF0.z-H*t,xz.y);vNw=normalize(vec3(d.x*H,o1,d.y*H));vUV=aUV;gl_Position=uVP*vec4(vPos,1.);}`;
+const fallFS=HEAD+`
+in vec2 vUV;in vec3 vPos;in vec3 vNw;uniform vec4 uF0,uF1;out vec4 o;
+void main(){float u=vUV.x,t=vUV.y;vec3 n=normalize(vNw);if(!gl_FrontFacing)n=-n;
+  float x=u*uF1.z*(1.+.35*t),H=uF0.z-uF0.w,y=t*H;
+  float s1=vnoise(vec2(x*2.8,y*.16-uTime*1.15)),s2=vnoise(vec2(x*7.+5.,y*.34-uTime*2.3)),s3=vnoise(vec2(x*1.1+2.,y*.07-uTime*.55));
+  float st=s1*.5+s2*.28+s3*.22;
+  float edge=smoothstep(.5,.34,abs(u)+(s3-.5)*.16);
+  float bot=1.-smoothstep(.94,1.,t),base=mix(.45,.8,smoothstep(.4,.9,t));
+  float a=uF1.w*edge*bot*(base+(1.-base)*smoothstep(.3,.7,st))*mix(.7,1.,smoothstep(0.,.12,t));
+  float ndl=max(dot(n,uSun),0.);
+  vec3 c=mix(vec3(.62,.78,.84),vec3(1.),smoothstep(.32,.72,st))*(.74+.34*ndl)*mix(.9,1.04,t);
+  c+=vec3(.25)*(1.-smoothstep(0.,.07,t));
+  float f=1.-exp(-max(0.,length(vPos-uEye)-uFogS)*uFogD);c=mix(c,uFog,f);
+  o=vec4(c*a,a);}`;
+let P_T,P_W,P_P,P_X,P_F;
+try{P_T=program(terrainVS,terrainFS);P_W=program(waterVS,waterFS);P_P=program(propVS,propFS);P_X=program(partVS,partFS);P_F=program(fallVS,fallFS);}
 catch(e){fail('Grafiku se nepodařilo spustit: '+String(e.message||e).slice(0,160));throw e;}
 for(const P of [P_T,P_W,P_P,P_X]){gl.useProgram(P.p);TEXN.forEach(n=>{if(P.u[n])gl.uniform1i(P.u[n],tex[n].u);});}
 
@@ -1520,10 +1636,32 @@ function applyBrush(rdt){
   if(moved>0.01){burst(p[0],p[2],tool==='raise'?'raise':onRock?'stone':'sand',Math.min(6,1+(moved*2)|0));sndDig(tool,Math.min(1,moved));}
   if(onRock&&mode0<0&&tool==='dig'&&!rockHint){rockHint=true;toast('Skála jde ztuha – drž prst déle a hora půjde dolů.',3800);}
 }
+function fallsTick(dt){
+  if(!sim.falls||!sim.falls.length||!ready)return;
+  for(const f of sim.falls){
+    let q=0;for(let y=Math.floor(f.ly-3);y<=f.ly+3;y++)for(let x=Math.floor(f.lx-3);x<=f.lx+3;x++){const i=y*N+x;if(sim.H[i]>f.bot+4)q+=sim.D[i];}
+    const ff=Math.min(1,Math.max(0,(q-0.04)/0.35));f.flow=ff;f.vis=(f.vis||0)+(ff-(f.vis||0))*Math.min(1,dt*1.5);if(ff<=0)continue;
+    f.acc=(f.acc||0)+dt*16*ff;
+    while(f.acc>=1&&parts.length<MAXP-40){f.acc-=1;const lat=(rng()-0.5)*f.w*1.4,fw=rng()*2.5,life=1.6+rng()*1.6;
+      parts.push({x:f.bx-f.dy*lat+f.dx*fw,y:f.bot+0.3+rng()*1.4,z:f.by+f.dx*lat+f.dy*fw,vx:f.dx*(0.5+rng()*1.3)+(rng()-0.5)*0.7,vy:0.7+rng()*1.5,vz:f.dy*(0.5+rng()*1.3)+(rng()-0.5)*0.7,
+        g:-0.25,drag:0.5,gr:1.2,life,l0:life,s:1.3+rng()*1.3,soft:1,a:0.3,c:[0.95,0.98,1.0]});}
+    if(rng()<dt*9*ff&&parts.length<MAXP-40){for(let k=0;k<3;k++){const lat=(rng()-0.5)*f.w,a=rng()*6.283,sp=1+rng()*2.5;
+      const life=0.5+rng()*0.3;parts.push({x:f.bx-f.dy*lat,y:f.bot+0.1,z:f.by+f.dx*lat,vx:Math.cos(a)*sp+f.dx,vy:3+rng()*3.5,vz:Math.sin(a)*sp+f.dy,life,l0:life,s:0.35+rng()*0.25,soft:1,a:0.8,c:[0.95,0.98,1.0]});}}
+  }
+}
+const fallVAO=gl.createVertexArray();let fallN=0;
+{gl.bindVertexArray(fallVAO);const v=[],NU=6,NT=18;const P=(i,j)=>[i/NU-0.5,Math.pow(j/NT,1.5)];
+  for(let j=0;j<NT;j++)for(let i=0;i<NU;i++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);v.push(...a,...b,...c,...a,...c,...d);}
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);fallN=v.length/2;gl.bindVertexArray(null);}
+function drawFalls(){
+  if(!sim.falls||!sim.falls.length)return;
+  gl.useProgram(P_F.p);setCommon(P_F);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(fallVAO);
+  for(const f of sim.falls){if(!(f.vis>0.01))continue;gl.uniform4f(P_F.u.uF0,f.lx,f.ly,f.top+0.16,f.bot-0.3);gl.uniform4f(P_F.u.uF1,f.dx,f.dy,f.w,f.vis);gl.drawArrays(gl.TRIANGLES,0,fallN);}
+}
 function partTick(dt){
   let n=0;
-  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.vy-=22*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const g=hAt(p.x,p.z);if(p.y<g){p.y=g;p.vx*=0.3;p.vz*=0.3;p.vy=0;p.life=Math.min(p.life,0.15);}if(p.life<=0)parts.splice(i,1);}
-  for(const p of parts){const o=n*8;partData[o]=p.x;partData[o+1]=p.y;partData[o+2]=p.z;partData[o+3]=p.s;partData[o+4]=p.c[0];partData[o+5]=p.c[1];partData[o+6]=p.c[2];partData[o+7]=Math.min(1,p.life/0.25);n++;}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.vy-=(p.g!==undefined?p.g:22)*dt;if(p.drag){const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;p.vz*=k;}if(p.gr)p.s+=p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const g=hAt(p.x,p.z);if(p.y<g){p.y=g;p.vx*=0.3;p.vz*=0.3;p.vy=0;p.life=Math.min(p.life,0.15);}if(p.life<=0)parts.splice(i,1);}
+  for(const p of parts){const o=n*8;partData[o]=p.x;partData[o+1]=p.y;partData[o+2]=p.z;partData[o+3]=p.s;partData[o+4]=p.c[0];partData[o+5]=p.c[1];partData[o+6]=p.c[2];partData[o+7]=p.soft?-Math.min(1,p.life/0.7)*Math.min(1,(p.l0-p.life)/0.4)*p.a:Math.min(1,p.life/0.25);n++;}
   if(n){gl.bindBuffer(gl.ARRAY_BUFFER,partBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,partData,0,n*8);}
   return n;
 }
@@ -1534,7 +1672,7 @@ function seedOasis(sp,count,quick){
   if(!quick)for(let k=0;k<70;k++){for(let p=0;p<4;p++)sim.vegetation(0.5,p,4);}
   let placed=0;
   for(let a=0;a<80&&placed<count;a++){const ang=rng()*6.283,r=sp.r*1.35+rng()*3.5,x=sp.x+Math.cos(ang)*r,z=sp.y+Math.sin(ang)*r,i=cellOf(x,z);
-    if(sim.D[i]>0.003||!canPlace(x|0,z|0,2))continue;addTree(x,z,placed<count-2?0:2,0.9+0.3*rng(),rng()*6.283,rng(),sim.H[i],-100);placed++;}
+    if(sim.D[i]>0.003||!canPlace(x|0,z|0,2)||Math.abs(sim.H[i]-sp.level)>3)continue;addTree(x,z,placed<count-2?0:2,0.9+0.3*rng(),rng()*6.283,rng(),sim.H[i],-100);placed++;}
 }
 function defaultDist(){const a=cw/ch;return a<1?Math.min(240,62/(2*Math.tan(FOV/2)*a)):95;}
 function resetEntities(){trees=[];castles=[];houses=[];animals=[];flocks=[];occ.fill(0);parts.length=0;treesDirty=true;counters={tree:false,house:false,animal:false};milestones.clear();springsGiven=0;rockHint=false;}
@@ -1543,7 +1681,9 @@ function newWorld(m,seed){
   for(const b of sim.boulders)b.off=b.top-b.g;
   seedOasis(sim.springs[0],7);
   cam.yaw=0;cam.dist=defaultDist();
-  if(m==='sea'){const x=sim.pondX;cam.tx=x;cam.tz=sim.coastY[x|0]-8;}else{cam.tx=sim.pondX;cam.tz=sim.pondY+4;}
+  if(m==='sea'){const x=sim.pondX;cam.tx=x;cam.tz=sim.coastY[x|0]-8;}
+  else if(sim.falls.length){cam.yaw=-2.356;cam.dist=defaultDist()*0.8;cam.tx=sim.pondX-Math.SQRT1_2*5;cam.tz=sim.pondY-Math.SQRT1_2*5;}
+  else{cam.tx=sim.pondX;cam.tz=sim.pondY+4;}
 }
 function q16(a,scale){const o=new Uint16Array(a.length);for(let i=0;i<a.length;i++){const v=Math.round(a[i]*scale);o[i]=v<0?0:v>65535?65535:v;}return o;}
 function q8(a){const o=new Uint8Array(a.length);for(let i=0;i<a.length;i++){const v=Math.round(a[i]*255);o[i]=v<0?0:v>255?255:v;}return o;}
@@ -1551,7 +1691,7 @@ let saving=false;
 async function saveGame(){
   if(!mode||!ready||saving)return;saving=true;
   try{const fwq=new Uint8Array(NN);if(sim.salt)for(let i=0;i<NN;i++){const d=sim.D[i];fwq[i]=d>0?Math.round(Math.min(1,sim.FW[i]/d)*255):0;}
-    const o={v:3,mode,seed:sim.seed,time:sim.time,springs:sim.springs.map(s=>({x:s.x,y:s.y,r:s.r,level:s.level})),springsGiven,
+    const o={v:3,gen:sim.gen,mode,seed:sim.seed,time:sim.time,springs:sim.springs.map(s=>({x:s.x,y:s.y,r:s.r,level:s.level,cap:s.cap?1:0})),springsGiven,
       R:q16(sim.R,1000),S:q16(sim.S,1000),D:q16(sim.D,2000),G:q8(sim.G),M:q8(sim.M),P:q8(sim.P),W:q8(sim.WET),C:q8(sim.COH),FW:fwq,
       boulders:sim.boulders.filter(b=>!b.lift).map(b=>[b.x,b.y,b.s,b.v,b.rot,b.top,b.off||0,b.g]),
       trees:trees.filter(t=>!t.died).map(t=>[t.x,t.z,t.type,t.s,t.rot,t.seed,t.h0]),
@@ -1562,13 +1702,13 @@ async function saveGame(){
   saving=false;
 }
 function loadInto(o){
-  mode=o.mode;sim.generate(o.seed,o.mode);resetEntities();
+  mode=o.mode;sim.generate(o.seed,o.mode,o.gen||1);resetEntities();
   const d16=(src,scale,out)=>{for(let i=0;i<NN;i++)out[i]=src[i]/scale;},d8=(src,out)=>{for(let i=0;i<NN;i++)out[i]=src[i]/255;};
   d16(o.R,1000,sim.R);d16(o.S,1000,sim.S);d16(o.D,2000,sim.D);d8(o.G,sim.G);d8(o.M,sim.M);d8(o.P,sim.P);d8(o.W,sim.WET);d8(o.C,sim.COH);
   for(let i=0;i<NN;i++){sim.H[i]=sim.R[i]+sim.S[i];sim.FW[i]=sim.salt?sim.D[i]*o.FW[i]/255:sim.D[i];}
   sim.time=o.time||0;sim.springs=[];sim.wForce.fill(0);
   if(sim.salt)for(let ty=(sim.yMax-11)>>4;ty<=sim.yMax>>4;ty++)for(let tx=0;tx<sim.NT;tx++)sim.wForce[ty*sim.NT+tx]=1;
-  for(const s of o.springs)sim.makeSpring(s.x,s.y,s.r,s.level);
+  for(const s of o.springs){const sp=sim.makeSpring(s.x,s.y,s.r,s.level);if(s.cap)sp.cap=true;}
   springsGiven=o.springsGiven||0;
   sim.boulders=o.boulders.map(a=>({x:a[0],y:a[1],s:a[2],v:a[3],rot:a[4],top:a[5],off:a[6],g:a[7]!==undefined?a[7]:a[5]-a[6]}));
   for(const a of o.trees)addTree(a[0],a[1],a[2],a[3],a[4],a[5],a[6],-100);
@@ -1590,6 +1730,7 @@ async function startMode(m,fresh){
   loading.hidden=true;ready=true;
   let seen=false;try{seen=localStorage.getItem('oaza-seen-'+m)==='1';localStorage.setItem('oaza-seen-'+m,'1');}catch(e){}
   if(!seen)showHelp();else if(ok)toast(m==='sea'?'Vítej zpátky na pláži!':'Vítej zpět v oáze!',2600);
+  if(ok&&m==='desert'&&sim.gen<2){try{if(localStorage.getItem('oaza-falls-hint')!=='1'){localStorage.setItem('oaza-falls-hint','1');setTimeout(()=>toast('Nová poušť má oázu pod vodopádem ve skále. Zkus Menu → Nová mapa.',7000),2900);}}catch(e){}}
   else toast(m==='sea'?'Vyber Bábovku a ťukni do písku. Ťuknutím na kámen ho zvedneš – třeba pod ním bude krab.':'Táhni prstem od jezírka a vykopej koryto – voda poteče sama.',6500);
   if(fresh)saveGame();
 }
@@ -1609,8 +1750,10 @@ window.addEventListener('resize',resize);resize();
 
 // ================= main loop =================
 let last=performance.now(),acc=0,frameNo=0,vegPart=0,treeT=0,houseT=0,uiT=0,fpsAcc=0,fpsN=0,perfT=0,saveT=0,staticT=0,tsT=0;
+let pendingDpr=0,lastDprUp=-1e9;
 function frame(now){
   requestAnimationFrame(frame);
+  if(pendingDpr){dprScale=pendingDpr;pendingDpr=0;resize();}
   let rdt=(now-last)/1000;last=now;if(!(rdt>0))rdt=0.016;rdt=Math.min(rdt,0.06);
   if(!ready){drawIdle();return;}
   gameTime+=rdt;frameNo++;
@@ -1624,7 +1767,7 @@ function frame(now){
   sim.vegetation(rdt*4*speed,vegPart,4);vegPart=(vegPart+1)&3;
   treeT+=rdt;if(treeT>0.2){treeTick(treeT*speed);treeT=0;}
   houseT+=rdt;if(houseT>1.0){houseTick(houseT*speed);boulderTick();checkSprings();houseT=0;}
-  castleTick();
+  castleTick();fallsTick(rdt);
   if(sim.boulders.some(b=>b.lift)){treesDirty=true;boulderTick();}
   spawnT+=rdt;if(spawnT>1.3){spawnTick();spawnT=0;}
   animalTick(rdt*Math.min(speed,2));
@@ -1650,13 +1793,15 @@ function frame(now){
   saveT+=rdt;if(saveT>45&&!stroke&&ptrs.size===0){saveT=0;saveGame();}
   fpsAcc+=rdt;fpsN++;perfT+=rdt;
   if(perfT>2.5){const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;perfT=0;
-    if(avg>0.024&&dprScale>1){dprScale=Math.max(1,dprScale-0.25);resize();}else if(avg<0.0175&&dprScale<Math.min(2,window.devicePixelRatio||1)){dprScale=Math.min(2,dprScale+0.25);resize();}}
+    if(avg>0.024&&dprScale>1)pendingDpr=Math.max(1,dprScale-0.25);
+    else if(avg<0.0125&&dprScale<Math.min(2,window.devicePixelRatio||1)&&gameTime-lastDprUp>30){pendingDpr=Math.min(2,dprScale+0.25);lastDprUp=gameTime;}}
   window.__oaza={simMs,fps:1/rdt,green:sim.green,trees:trees.length,animals:animals.length,flocks:flocks.length,houses:houses.length,wet:sim.wetCells,act:sim.nAct,dpr:dprScale,mode,time:gameTime,castles:castles.filter(c=>!c.died).length};
 }
 function setCommon(P){
   const u=P.u,p=sim.p;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uSun,sun);gl.uniform3f(u.uFog,0.93,0.83,0.69);
   gl.uniform1f(u.uTime,gameTime);gl.uniform1f(u.uFogD,0.0055);gl.uniform1f(u.uFogS,cam.dist*1.05);gl.uniform1f(u.uEdgeH,sim.edgeH);gl.uniform4fv(u.uBrush,brushVis);
   gl.uniform1f(u.uFrozenY,sim.yMax);
+  if(u.uFZ){const f=sim.falls&&sim.falls[0];if(f)gl.uniform4f(u.uFZ,f.lx,f.ly,f.top,f.bot);else gl.uniform4f(u.uFZ,0,0,0,1);}
   if(sim.salt){const w1=6.2832/p.wT1,w2=6.2832/p.wT2;gl.uniform4f(u.uSea,sim.curSea||sim.seaLevel,sim.time,1,0);gl.uniform4f(u.uW1,p.wA1,w1,w1/Math.sqrt(9.81*5),0);gl.uniform4f(u.uW2,p.wA2,w2,w2/Math.sqrt(9.81*5),0);}
   else gl.uniform4f(u.uSea,0,0,0,0);
 }
@@ -1685,6 +1830,7 @@ function draw(np){
     if(sim.salt){gl.uniform1f(P_W.u.uSkirt,1);gl.bindVertexArray(oceanNear.vao);gl.drawArrays(gl.TRIANGLES,0,oceanNear.n);gl.bindVertexArray(oceanFar.vao);gl.drawArrays(gl.TRIANGLES,0,oceanFar.n);}
   }
   gl.disable(gl.POLYGON_OFFSET_FILL);
+  drawFalls();
   if(np){gl.useProgram(P_X.p);setCommon(P_X);gl.uniform1f(P_X.u.uPS,canvas.height*0.9);gl.bindVertexArray(partVAO);gl.drawArrays(gl.POINTS,0,np);}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
 }
