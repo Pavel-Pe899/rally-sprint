@@ -3267,9 +3267,14 @@ function photoShow(b){const d=new Date(),p=v=>String(v).padStart(2,'0');
   photoFile=new File([b],'oaza-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg',{type:'image/jpeg'});
   if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(b);$('#photoImg').src=photoURL;$('#photoNote').textContent='';
   let cs=false;try{cs=!!(navigator.canShare&&navigator.canShare({files:[photoFile]}));}catch(e){}
-  $('#photoShare').hidden=!cs||isIOS;photoPrev.hidden=false;}
+  $('#photoShare').hidden=!cs||isIOS||!!dlNS||inFrame;photoPrev.hidden=false;}
 function photoShare(){navigator.share({files:[photoFile],title:'Oáza'}).catch(()=>{});}
+// inside the Claude app the page may not download by itself: the viewer's own save (with a confirmation) is used there
+let dlNS=null;const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{dlNS=d;}).catch(()=>{});}catch(e){}
 $('#photoSave').addEventListener('click',()=>{if(!photoFile)return;
+  if(dlNS){$('#photoNote').textContent='';dlNS.save({filename:photoFile.name,data:photoFile}).then(r=>{if(r&&r.status==='saved')$('#photoNote').textContent='Fotka je uložená.';})
+    .catch(er=>{const c=er&&er.code;$('#photoNote').textContent=c==='declined'?'':c==='host_unavailable'?'Tady fotku uložit nejde – otevři hru v prohlížeči.':c==='rate_limited'?'Chvilku počkej a zkus to znovu.':'Fotku se nepodařilo uložit.';});return;}
   let cs=false;try{cs=!!(navigator.canShare&&navigator.canShare({files:[photoFile]}));}catch(e){}
   if(isIOS&&cs){photoShare();return;}   // on iPhone the share sheet has "Uložit obrázek"
   const a=document.createElement('a');a.href=photoURL;a.download=photoFile.name;document.body.appendChild(a);a.click();a.remove();
