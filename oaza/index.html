@@ -2436,12 +2436,12 @@ function bloomTick(){if(N2.bloomT<0){N2.bloomI=0;return;}const t=gameTime-N2.blo
 function mistTick(dt){
   const f=dayF,k=(f>0.5?0.5*smooth(0.975,1,f):f<0.035?0.5+0.5*smooth(0,0.035,f):1-smooth(0.07,0.16,f))*(1-weather.rain);
   N2.mistK+=(k-N2.mistK)*Math.min(1,dt*0.5);if(N2.mistK<0.03)return;
-  N2.mistAcc+=dt*10*N2.mistK;
+  N2.mistAcc+=dt*16*N2.mistK;
   while(N2.mistAcc>=1){N2.mistAcc-=1;if(parts.length>=MAXP-90)break;
-    for(let t=0;t<6;t++){const x=vbox[0]+rng()*(vbox[1]-vbox[0]),z=vbox[2]+rng()*(vbox[3]-vbox[2]),i=cellOf(x,z);if(sim.D[i]<0.06)continue;
-      const life=9+rng()*5;
-      parts.push({x,y:sim.H[i]+sim.D[i]+0.2+rng()*0.7,z,vx:0.22+rng()*0.2,vy:0.03,vz:0.12*(rng()-0.5),g:0,drag:0,gr:0.2,life,l0:life,fi:3,fo:3,
-        s:3.2+rng()*2.8,soft:1,a:0.13+0.12*N2.mistK,c:[0.93,0.95,0.97]});break;}}
+    for(let t=0;t<8;t++){const x=vbox[0]+rng()*(vbox[1]-vbox[0]),z=vbox[2]+rng()*(vbox[3]-vbox[2]),i=cellOf(x,z);if(sim.D[i]<0.06)continue;
+      const life=10+rng()*5;
+      parts.push({x,y:sim.H[i]+sim.D[i]+0.25+rng()*0.8,z,vx:0.22+rng()*0.2,vy:0.03,vz:0.12*(rng()-0.5),g:0,drag:0,gr:0.25,life,l0:life,fi:3,fo:3.5,
+        s:4+rng()*3.5,soft:1,a:0.2+0.16*N2.mistK,c:[0.95,0.96,0.98]});break;}}
 }
 
 // ---------- dust devils wandering over open sand ----------
