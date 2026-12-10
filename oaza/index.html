@@ -203,6 +203,104 @@ body.fp #toast{top:calc(env(safe-area-inset-top,0px) + 160px)}
 .sbuy:disabled{background:#eadfcd;color:#a8927f;box-shadow:none}
 @media (max-width:380px){.dock button{min-width:48px;font-size:10.5px;padding:6px 2px 5px}.dock button svg{width:22px;height:22px}.prog{flex-basis:210px}}
 @media (prefers-reduced-motion:reduce){#toast,.bar i{transition:none}#loading .sp2{animation:none}}
+/* ================= Liquid Glass =================
+   Everything you touch is glass over the living landscape: it blurs and brightens what is behind it, catches light on
+   its rim, and a soft highlight follows your finger. Panels are thicker, milkier glass; the buttons inside them are
+   glass too but borrow the panel's blur. At night the glass goes dark. "noglass" (a setting) keeps the shapes and
+   light but drops the live blur, for slower phones. */
+:root{--gl1:rgba(255,255,255,.40);--gl2:rgba(255,255,255,.16);--gblur:blur(18px) saturate(1.7) brightness(1.06);--gink:#2f2219;--gsub:#6f5848;
+  --grim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.32),inset 0 -14px 22px -16px rgba(255,255,255,.7),inset 0 12px 18px -16px rgba(255,255,255,.8);
+  --gsh:0 10px 30px rgba(45,25,10,.18),0 2px 7px rgba(45,25,10,.12)}
+body.nite{--gl1:rgba(56,62,98,.46);--gl2:rgba(28,32,60,.28);--gink:#f6efe1;--gsub:#c9c3d8;
+  --grim:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.14),inset 0 -14px 22px -16px rgba(150,170,255,.42),inset 0 12px 18px -16px rgba(255,255,255,.35);
+  --gsh:0 10px 30px rgba(0,0,12,.35),0 2px 7px rgba(0,0,12,.25)}
+body.noglass{--gblur:none;--gl1:rgba(255,253,248,.96);--gl2:rgba(250,244,234,.92)}
+body.noglass.nite{--gl1:rgba(52,58,92,.96);--gl2:rgba(38,42,70,.93)}
+
+.pill,.top .rnd,.mi,.big,.seg,.mode,.sbuy,#sellB,.ash,.shX,#toastBtn,.dock button,.seg button,.scard,.sellBox,.card,.tilt,#fpTools button{position:relative}
+.pill,.rnd,.dock,.pop,#toast,#nightB,.fpBtn,#fpTools button,#fpShopB,#photoHint,.tilt,#fpJoy,.card,.mi,.big,.seg,.mode,.sbuy,#sellB,.ash,.shX,#toastBtn,.blob,.gt{isolation:isolate}
+/* the glass itself */
+.pill,.rnd,.dock,.pop,#fpTools button,#photoHint,.tilt,.fpBtn.sm,#fpJoy{background:linear-gradient(180deg,var(--gl1),var(--gl2));-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:var(--grim),var(--gsh);color:var(--gink)}
+/* the bright rim: strongest where the light comes from (top left) and where it bounces out (bottom right) */
+.pill::before,.rnd::before,.dock::before,.pop::before,#toast::before,#nightB::before,.fpBtn::before,#fpTools button::before,#fpShopB::before,#photoHint::before,.tilt::before,#fpJoy::before,
+.card::before,.mi::before,.big::before,.mode::before,.sbuy::before,#sellB::before,.ash::before,.shX::before,#toastBtn::before,.blob::before,.seg::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:-1;
+  background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.22) 28%,rgba(255,255,255,0) 50%,rgba(255,255,255,.14) 72%,rgba(255,255,255,.78));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+/* the soft highlight that sits where your finger is (and swells while you press) */
+.pill::after,.rnd::after,.dock::after,.pop::after,#toast::after,#nightB::after,.fpBtn::after,#fpTools button::after,#fpShopB::after,
+.mi::after,.big::after,.mode::after,.sbuy::after,#sellB::after,.ash::after,.shX::after,#toastBtn::after,.blob::after,.dock button::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 95% at var(--mx,30%) var(--my,-15%),rgba(255,255,255,calc(.26 + var(--lp,0) * .42)),rgba(255,255,255,0) 60%)}
+.dock button::after{opacity:var(--lp,0)}
+.dock button,.seg button{z-index:1;transition:color .2s}
+.rnd,.dock,.pill{border:0}
+.rnd svg,.dock button{color:var(--gink)}
+.prog .row{color:var(--gsub)}.prog b,.cnts{color:var(--gink)}
+.bar{background:rgba(120,90,60,.16);box-shadow:inset 0 1px 2px rgba(80,50,20,.18)}
+body.nite .bar{background:rgba(255,255,255,.16)}
+/* the selected tool is a drop of tinted glass that slides between the tools */
+.dock button.on{background:transparent;color:#fff;box-shadow:none}
+.blob{position:absolute;left:0;top:0;width:0;height:0;border-radius:18px;pointer-events:none;z-index:0;opacity:0;transform-origin:50% 50%;
+  background:linear-gradient(180deg,rgba(52,214,202,.94),rgba(14,150,146,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 14px -8px rgba(190,255,250,.55),inset 0 8px 12px -10px rgba(255,255,255,.7),0 6px 16px rgba(14,130,126,.35),0 1px 3px rgba(0,60,60,.25)}
+.dock .sep{background:rgba(255,255,255,.55);box-shadow:1px 0 0 rgba(90,60,30,.12)}
+/* the dark glass of messages, the night-blue of "skip the night", amber digging, teal shop */
+#toast{background:linear-gradient(180deg,rgba(62,44,32,.74),rgba(40,28,20,.62));-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -12px 18px -14px rgba(255,220,180,.35),0 10px 30px rgba(30,15,5,.3)}
+#toast::before{opacity:.45}
+#nightB{background:linear-gradient(180deg,rgba(64,74,128,.78),rgba(34,40,78,.7));-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 18px -14px rgba(170,190,255,.5),0 10px 26px rgba(10,10,40,.35)}
+.fpBtn{background:linear-gradient(180deg,rgba(255,214,120,.95),rgba(245,166,58,.86));-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -12px 20px -12px rgba(255,245,200,.6),0 8px 22px rgba(150,80,10,.35),0 2px 4px rgba(120,60,10,.25)}
+.fpBtn.on{transform:none;filter:brightness(1.06)}
+#fpShopB,#sellB,.big,.ash,#toastBtn{background:linear-gradient(180deg,rgba(52,214,202,.96),rgba(14,150,146,.92));color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -10px 18px -10px rgba(190,255,250,.5),inset 0 8px 14px -12px rgba(255,255,255,.8),0 8px 20px rgba(14,130,126,.32),0 2px 4px rgba(0,60,60,.2)}
+#fpShopB{-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur)}
+#sellB:disabled{background:rgba(235,224,206,.8);color:#a8927f;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(90,60,30,.12)}
+#fpTools button.on{box-shadow:var(--grim),0 0 0 3px rgba(19,163,159,.9),var(--gsh);opacity:1}
+#fpJoy{border:0;opacity:.7}#fpJoy i{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62));box-shadow:inset 0 1px 0 #fff,inset 0 -6px 10px -6px rgba(255,255,255,.8),0 4px 12px rgba(0,0,0,.25)}
+#shotB{border:4px solid rgba(255,255,255,.95);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.96),rgba(255,255,255,.62) 62%);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 6px 22px rgba(0,0,0,.3)}
+.tilt,#photoHint{color:var(--gink)}
+/* panels: thick milky glass */
+.ov{background:rgba(58,36,20,.26)}
+.card{background:linear-gradient(180deg,rgba(255,252,246,.86),rgba(255,247,236,.76));-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -20px 30px -24px rgba(255,255,255,.9),0 24px 60px rgba(60,30,10,.3),0 3px 10px rgba(60,30,10,.12)}
+body.noglass .card{background:#fffaf1;-webkit-backdrop-filter:none;backdrop-filter:none}
+#err .card{background:#fffaf1}
+/* glass buttons inside panels */
+.mi{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.44));box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px -10px rgba(255,255,255,.9),0 1px 2px rgba(90,60,30,.14),0 4px 12px rgba(90,60,30,.08)}
+.mi.on{background:linear-gradient(180deg,rgba(225,248,242,.9),rgba(196,236,226,.7))}
+#newB{background:linear-gradient(180deg,rgba(252,226,216,.92),rgba(244,198,184,.74));color:#8a2f17}
+.big{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -12px 20px -12px rgba(190,255,250,.55),inset 0 10px 16px -14px rgba(255,255,255,.85),0 10px 24px rgba(14,130,126,.34),0 2px 5px rgba(0,60,60,.22)}
+.sbuy{background:linear-gradient(180deg,rgba(255,214,120,.97),rgba(245,166,58,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 14px -10px rgba(255,245,200,.7),0 4px 12px rgba(150,80,10,.25),0 1px 2px rgba(120,60,10,.2)}
+.sbuy:disabled{background:rgba(235,224,206,.8);color:#a8927f;box-shadow:inset 0 1px 0 #fff}
+.shX{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(90,60,30,.15)}
+.scard,.sellBox{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(240,226,204,.8),0 2px 10px rgba(90,60,30,.08)}
+.scard{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.66))}
+.ai .ae,.card li span.i,.chips i{background:rgba(243,230,207,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+/* a row of options is a glass groove with a tinted drop in it */
+.seg{gap:0;padding:4px;border-radius:16px;background:linear-gradient(180deg,rgba(120,90,60,.12),rgba(120,90,60,.06));box-shadow:inset 0 1px 3px rgba(90,60,30,.2),inset 0 -1px 0 rgba(255,255,255,.7)}
+.seg::before{opacity:.5}
+.seg button,.seg button.on{background:transparent}
+.seg button.on{color:#fff}
+.seg .blob{border-radius:12px}
+.pop .seg{background:linear-gradient(180deg,rgba(120,90,60,.16),rgba(120,90,60,.08))}
+/* the four maps in the lobby: tinted glass cards */
+.mode{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -12px 22px -16px rgba(255,255,255,.9),0 6px 18px rgba(90,60,30,.12),0 1px 3px rgba(90,60,30,.1)}
+.mode.d{background:linear-gradient(180deg,rgba(250,230,196,.94),rgba(242,214,170,.76))}.mode.s{background:linear-gradient(180deg,rgba(220,245,240,.94),rgba(190,232,224,.76))}
+.mode.l{background:linear-gradient(180deg,rgba(226,236,248,.94),rgba(200,218,240,.76))}.mode.f{background:linear-gradient(180deg,rgba(250,226,208,.94),rgba(240,204,180,.76))}
+.mode em{background:rgba(58,42,34,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.mode svg.art{box-shadow:0 2px 6px rgba(60,30,10,.18)}
+/* ================= snow globe switches (settings) ================= */
+.sets{display:grid;gap:8px;margin:2px 0 12px}
+.set{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4));box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(90,60,30,.12),0 4px 12px rgba(90,60,30,.06)}
+.set>span{flex:1;min-width:0;display:flex;flex-direction:column}.set b{font-size:16px;font-weight:900}.set small{font-size:12.5px;font-weight:700;color:#8c7462;line-height:1.25}
+.gt{position:relative;flex:none;width:112px;height:54px;padding:0;border:0;border-radius:27px;cursor:pointer;touch-action:none;
+  background:linear-gradient(180deg,#fbf1f3,#e6d6dd);box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -3px 5px rgba(120,80,110,.22),0 7px 16px rgba(90,50,80,.24),0 1px 2px rgba(90,50,80,.18)}
+.gtS{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:23px;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.gt::after{content:"";position:absolute;left:4px;top:4px;right:4px;bottom:4px;border-radius:23px;pointer-events:none;box-shadow:inset 0 2px 5px rgba(40,10,40,.45),inset 0 -1px 2px rgba(255,255,255,.35)}
+.gtK{position:absolute;left:0;top:1px;border-radius:50%;z-index:1;will-change:transform;pointer-events:none;box-shadow:0 7px 12px rgba(60,25,60,.35),0 2px 3px rgba(60,25,60,.25),inset 0 0 0 1px rgba(255,255,255,.5)}
+.gtK canvas{display:block;width:100%;height:100%;border-radius:50%}
+.gt:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.blob{transition:none}}
 </style>
 </head>
 <body>
@@ -283,10 +381,15 @@ body.fp #toast{top:calc(env(safe-area-inset-top,0px) + 160px)}
     <h2>Menu</h2>
     <div class="lbl">Rychlost času</div>
     <div class="seg"><button data-sp="1" class="on">1×</button><button data-sp="2">2×</button><button data-sp="3">3×</button></div>
-    <button class="mi" id="sndB">Zvuk: zapnutý</button>
+    <div class="lbl">Nastavení</div>
+    <div class="sets">
+      <div class="set"><span><b>Zvuk</b><small>Voda, vítr, ptáci a kopání</small></span><button class="gt" id="tSnd" aria-label="Zvuk"></button></div>
+      <div class="set"><span><b>Rozostřené okraje</b><small>Krajina jako zmenšenina</small></span><button class="gt" id="tDof" aria-label="Rozostřené okraje"></button></div>
+      <div class="set"><span><b>Průhledné sklo</b><small>Vypni, když hra na mobilu trhá</small></span><button class="gt" id="tGlass" aria-label="Průhledné sklo"></button></div>
+    </div>
     <button class="mi" id="photoB">Fotorežim</button>
     <button class="mi" id="helpB">Jak se hraje</button>
-    <button class="mi" id="modeB">Změnit krajinu (Poušť / Moře)</button>
+    <button class="mi" id="modeB">Změnit krajinu</button>
     <button class="mi" id="newB">Nová mapa</button>
     <button class="big" id="closeM">Pokračovat</button>
   </div>
@@ -1702,7 +1805,7 @@ float caveIn(vec3 p){vec2 r=p.xz-uCaveA.xy;float u=dot(r,uCaveA.zw),v=dot(r,vec2
 float caveDay(vec3 p,vec3 n){float u=dot(p.xz-uCaveA.xy,uCaveA.zw);return (.25+.75*max(-dot(n.xz,uCaveA.zw),0.))*(1.-smoothstep(1.,9.,u));}
 vec3 caveLamp(vec3 p,vec3 n){vec3 d=uCaveL.xyz-p;float r2=dot(d,d);vec3 L=vec3(1.,.7,.38)*uCaveL.w*(.3+.7*max(dot(n,d)*inversesqrt(r2),0.))/(1.+r2*.3);
   d=uCaveT.xyz-p;r2=dot(d,d);return L+vec3(1.,.58,.26)*uCaveT.w*(.3+.7*max(dot(n,d)*inversesqrt(r2),0.))/(1.+r2*.5);}
-vec3 fogIt(vec3 c,vec3 p){float f=1.-exp(-max(0.,length(p-uEye)-uFogS)*uFogD);return mix(c,uFog,f);}
+vec3 fogIt(vec3 c,vec3 p){float f=1.-exp(-max(0.,length(p-uEye)-uFogS)*uFogD);c=max(mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.12),0.);return mix(c,uFog,f);}
 float seaEta(vec2 p){return uW1.x*sin(uW1.y*uSea.y+uW1.z*p.y-p.x*.018)+uW2.x*sin(uW2.y*uSea.y+uW2.z*p.y+p.x*.043+1.3);}
 vec2 seaGrad(vec2 p){float c1=uW1.x*cos(uW1.y*uSea.y+uW1.z*p.y-p.x*.018),c2=uW2.x*cos(uW2.y*uSea.y+uW2.z*p.y+p.x*.043+1.3);return vec2(-.018*c1+.043*c2,uW1.z*c1+uW2.z*c2);}
 `;
@@ -1775,12 +1878,19 @@ void main(){
   if(vG>.005){
   float gn=fbm(wp*.35)*.7+vnoise(wp*1.9)*.3;
   float gm=smoothstep(.30,.62,vG+(gn-.5)*.62);
-  vec3 grass=mix(vec3(.47,.64,.25),vec3(.29,.49,.18),smoothstep(.25,.75,vnoise(wp*.6)));
-  grass=mix(grass,vec3(.36,.52,.19),smoothstep(.55,.9,vnoise(wp*.13+4.)));
+  vec3 grass=mix(vec3(.51,.71,.24),vec3(.31,.54,.17),smoothstep(.25,.75,vnoise(wp*.6)));
+  grass=mix(grass,vec3(.40,.60,.19),smoothstep(.55,.9,vnoise(wp*.13+4.)));
+  grass=mix(grass,vec3(.64,.78,.27),smoothstep(.62,.95,vnoise(wp*.21+1.7))*.55);
   grass=mix(grass,vec3(.74,.70,.38),smoothstep(.75,.3,vG)*.6);
   grass*=.93+.14*fine*fineK;
   grass*=.95+.09*(.5+.5*sin(dot(wp,vec2(.33,.21))-uTime*1.5+vnoise(wp*.1)*4.));
   col=mix(col,grass,gm);
+  float fm=gm*smoothstep(.5,.85,vG),pat=smoothstep(.3,.75,vnoise(wp*.085+9.1));
+  if(fm>.01){float fk=fineK*(1.-smoothstep(.09,.2,fw));vec2 fc=wp*1.25,fi=floor(fc),ff=fract(fc);
+    if(fk>0.&&hash12(fi+17.3)<.04+.34*pat){vec2 cc=vec2(hash12(fi+2.1),hash12(fi+6.7))*.6+.2;float m=(1.-smoothstep(.12,.21,length(ff-cc)))*fm*fk,pk=hash12(fi+13.9);
+      vec3 fcol=pk<.3?vec3(.68,.44,1.):pk<.5?vec3(1.,.58,.8):pk<.72?vec3(1.,.98,.94):pk<.86?vec3(.48,.64,1.):vec3(1.,.87,.32);
+      col=mix(col,fcol,m);}
+    col=mix(col,vec3(.86,.72,.95),fm*pat*.1*(1.-fk));}
   }
   if(uBloomI>0.){float bm=texture(tBl,wp*(1./512.)).r*uBloomI*sandy*(1.-vG)*(1.-smoothstep(.0,.04,vD))*(1.-smoothstep(.2,.6,vWet));
     if(bm>.01){float hue=smoothstep(.3,.7,vnoise(wp*.045+2.3));vec3 tint=mix(vec3(1.,.8,.26),vec3(.96,.5,.74),hue);
@@ -1924,7 +2034,7 @@ float Dbil(vec2 p){vec2 q=clamp(p,vec2(0),vec2(NF-1.001));ivec2 i=ivec2(floor(q)
   return mix(mix(Dc(i),Dc(i+ivec2(1,0)),f.x),mix(Dc(i+ivec2(0,1)),Dc(i+ivec2(1,1)),f.x),f.y);}
 vec3 pal(float s,int set){int k=int(floor(fract(s)*3.999));
   if(set==0)return k==0?vec3(.55,.28,.72):k==1?vec3(.86,.2,.2):k==2?vec3(.25,.72,.3):vec3(.2,.45,.9);
-  if(set==1)return k==0?vec3(.78,.33,.22):k==1?vec3(.58,.36,.24):k==2?vec3(.40,.47,.58):vec3(.38,.52,.33);
+  if(set==1)return k==0?vec3(.84,.30,.20):k==1?vec3(.90,.44,.24):k==2?vec3(.72,.25,.21):vec3(.80,.36,.26);
   if(set==2)return k==0?vec3(1.,.96,.9):k==1?vec3(1.,.82,.25):k==2?vec3(.98,.55,.65):vec3(.72,.62,1.);
   if(set==4)return k==0?vec3(1.,.98,.96):k==1?vec3(1.,.70,.82):k==2?vec3(.98,.84,.92):vec3(1.,.95,.8);
   if(set==5)return k==0?vec3(1.,.8,.16):k==1?vec3(1.,.5,.12):k==2?vec3(.34,.6,1.):vec3(.97,.96,.92);
@@ -2476,9 +2586,7 @@ $('#menuB').addEventListener('click',()=>{menu.hidden=!menu.hidden;brushP.hidden
 menu.addEventListener('click',e=>{if(e.target===menu)menu.hidden=true;});
 $('#closeM').addEventListener('click',()=>{menu.hidden=true;});
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));}));
-const sndB=$('#sndB');
-const setSnd=()=>{sndB.textContent=soundOn?'Zvuk: zapnutý':'Zvuk: vypnutý';sndB.classList.toggle('on',soundOn);if(master)master.gain.value=soundOn?0.9:0;try{localStorage.setItem('oaza-sound',soundOn?'1':'0');}catch(e){}};
-sndB.addEventListener('click',()=>{soundOn=!soundOn;initAudio();setSnd();});setSnd();
+const setSnd=()=>{if(master)master.gain.value=soundOn?0.9:0;try{localStorage.setItem('oaza-sound',soundOn?'1':'0');}catch(e){}};setSnd();   // (the switch is in ui.js)
 $('#helpB').addEventListener('click',()=>{menu.hidden=true;showHelp();});
 $('#play').addEventListener('click',()=>{help.hidden=true;initAudio();if(mode==='fp'){toast('Kopej písek a prodej ho v obchodě v jeskyni. Za peníze si kup lepší lopatu.',6000);return;}if(mode==='lake'){if(!milestones.has('lakeflow'))toast(LAKE_HINT,7000);return;}if(sim.wetCells<(sim.salt?30000:700))toast(mode==='sea'?'Vyber Bábovku a ťukni do písku. Ťuknutím na kámen ho zvedneš – třeba pod ním bude krab.':'Táhni prstem od jezírka a vykopej koryto – voda poteče sama.',6500);});
 function showHelp(){const fp=mode==='fp';$('#helpSea').hidden=mode!=='sea';$('#helpLake').hidden=mode!=='lake';$('#helpDesert').hidden=mode==='sea'||mode==='lake'||fp;$('#helpList').hidden=fp;$('#helpFP').hidden=!fp;help.hidden=false;}
@@ -4324,6 +4432,191 @@ function sndClink(){if(!sndOK())return;const t=ac.currentTime;[2600,3900].forEac
 function sndPour(v){if(!sndOK()||!noiseBuf)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.playbackRate.value=1.2;f.type='bandpass';f.frequency.value=1800;f.Q.value=0.7;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16*v,t+0.05);g.gain.linearRampToValueAtTime(0.12*v,t+0.5);g.gain.linearRampToValueAtTime(0,t+0.8);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5,0.85);}
 
+// ================= Liquid Glass UI =================
+// Glass buttons squish under your finger and wobble back on a spring; a soft highlight follows the finger;
+// the selected tool and the selected option are glass drops that slide (and stretch) between buttons.
+// In the menu, settings are "snow globe" switches: a little pixel landscape with a glass ball that you push across it.
+
+// ---- springs for pressing ----
+const UI_SPR=new Map();let uiRAF=0,uiLast=0;
+const UI_PRESS='button,.mode,.gt';
+function uiKick(){if(!uiRAF)uiRAF=requestAnimationFrame(uiAnim);}
+function uiPress(el,on){let s=UI_SPR.get(el);if(!s){s={x:0,v:0,t:0,amp:Math.min(1,80/Math.max(40,el.offsetWidth||80))};UI_SPR.set(el,s);}s.t=on?1:0;if(!on)s.v-=1.6;uiKick();}
+function uiSheen(el,e){const r=el.getBoundingClientRect();if(!r.width)return;el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');}
+let uiHeld=null;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(UI_PRESS);if(!el||el.disabled||el.classList.contains('gt'))return;uiHeld=el;uiSheen(el,e);uiPress(el,true);},true);
+document.addEventListener('pointermove',e=>{if(uiHeld)uiSheen(uiHeld,e);},true);
+const uiUp=()=>{if(uiHeld){uiPress(uiHeld,false);uiHeld=null;}};
+document.addEventListener('pointerup',uiUp,true);document.addEventListener('pointercancel',uiUp,true);
+
+// ---- sliding glass drops (the selected tool in the dock, the selected option in a row of options) ----
+const UI_BLOB=new Map();
+function uiBlobSync(box,instant){const on=box.querySelector(':scope>button.on');let s=UI_BLOB.get(box);
+  if(!s){const b=document.createElement('i');b.className='blob';box.prepend(b);s={el:b,x:0,w:0,y:0,h:0,vx:0,vw:0,tx:0,tw:0,ty:0,th:0,shown:false};UI_BLOB.set(box,s);}
+  if(!on||!box.offsetParent){s.el.style.opacity=0;s.shown=false;return;}
+  const r=on.getBoundingClientRect(),c=box.getBoundingClientRect();if(!r.width)return;
+  s.tx=r.left-c.left-box.clientLeft;s.tw=r.width;s.ty=r.top-c.top-box.clientTop;s.th=r.height;
+  if(instant||!s.shown){s.x=s.tx;s.w=s.tw;s.vx=s.vw=0;s.shown=true;}
+  s.el.style.opacity=1;s.el.style.top=s.ty+'px';s.el.style.height=s.th+'px';uiKick();}
+function uiBlobAll(instant){document.querySelectorAll('.dock,.seg').forEach(b=>uiBlobSync(b,instant));}
+new MutationObserver(ms=>{const boxes=new Set();for(const m of ms){const p=m.target.parentElement;if(p&&(p.classList.contains('dock')||p.classList.contains('seg')))boxes.add(p);}boxes.forEach(b=>uiBlobSync(b));})
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+// panels that open: put their drops in place at once
+{const mo=new MutationObserver(()=>requestAnimationFrame(()=>uiBlobAll(true)));for(const id of ['#menu','#brushP','#modes'])mo.observe($(id),{attributes:true,attributeFilter:['hidden']});}
+window.addEventListener('resize',()=>requestAnimationFrame(()=>uiBlobAll(true)));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>uiBlobAll(true));
+
+function uiAnim(now){uiRAF=0;const dt=Math.min(0.033,uiLast?(now-uiLast)/1000:0.016);uiLast=now;let busy=false;
+  for(const [el,s] of UI_SPR){const a=-520*(s.x-s.t)-24*s.v;s.v+=a*dt;s.x+=s.v*dt;
+    if(Math.abs(s.x-s.t)<0.002&&Math.abs(s.v)<0.02){s.x=s.t;s.v=0;}else busy=true;
+    const k=s.x*s.amp;el.style.scale=(1+0.05*k).toFixed(4)+' '+(1-0.04*k).toFixed(4);el.style.setProperty('--lp',Math.max(0,s.x).toFixed(3));
+    if(!busy&&s.t===0&&s.x===0){el.style.scale='';UI_SPR.delete(el);}}
+  for(const [,s] of UI_BLOB){if(!s.shown)continue;
+    const ax=-300*(s.x-s.tx)-26*s.vx,aw=-300*(s.w-s.tw)-26*s.vw;s.vx+=ax*dt;s.x+=s.vx*dt;s.vw+=aw*dt;s.w+=s.vw*dt;
+    if(Math.abs(s.x-s.tx)>0.3||Math.abs(s.vx)>2||Math.abs(s.w-s.tw)>0.3)busy=true;else{s.x=s.tx;s.w=s.tw;s.vx=s.vw=0;}
+    const st=Math.min(0.35,Math.abs(s.vx)/900);   // a moving drop stretches along its way and thins out
+    s.el.style.width=(s.w*(1+st*0.6)).toFixed(1)+'px';s.el.style.transform='translateX('+(s.x-s.w*st*0.3).toFixed(1)+'px) scaleY('+(1-st*0.45).toFixed(3)+')';}
+  if(GT.some(g=>g.busy()))busy=true;
+  if(busy||gtLive())uiKick();}
+
+// ---- day and night: the glass gets dark when the landscape does ----
+let uiNite=false;
+function uiTick(){const n=lightU.night;if(!uiNite&&n>0.55){uiNite=true;document.body.classList.add('nite');}else if(uiNite&&n<0.45){uiNite=false;document.body.classList.remove('nite');}}
+
+// ================= snow globe switches =================
+// A pill with a tiny pixel landscape inside and a glass ball you push across it. Left is night (off), right is day (on);
+// as you drag, the sun comes up. The ball is a lens: it magnifies what is under it, with a bright rim and highlights.
+const GT=[];
+const gtLive=()=>!menu.hidden;
+const SW=44,SH=21;
+const mixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+function skyAt(t,y){   // y 0 (top) .. 1 (horizon)
+  const N=[hx('#16163a'),hx('#2c2458'),hx('#5a3f7c')],S=[hx('#5b4f99'),hx('#b67aa8'),hx('#f4a58a')],D=[hx('#5aa8e6'),hx('#8fcbef'),hx('#d6eef6')];
+  const P=t<0.5?N.map((c,i)=>mixC(c,S[i],t*2)):S.map((c,i)=>mixC(c,D[i],(t-0.5)*2));
+  return y<0.5?mixC(P[0],P[1],y*2):mixC(P[1],P[2],(y-0.5)*2);}
+function gtScene(kind,seed){const rnd=mulberry32(seed),stars=[];for(let k=0;k<14;k++)stars.push([rnd()*SW|0,rnd()*9|0,rnd()]);
+  const hill=[],hill2=[];for(let x=0;x<SW;x++){hill.push(10+Math.round(2.2*Math.sin(x*0.21+seed)+1.3*Math.sin(x*0.53+seed*2)));hill2.push(12+Math.round(1.6*Math.sin(x*0.3+seed*3)+Math.sin(x*0.8)));}
+  return {kind,stars,hill,hill2,rnd};}
+// draw the landscape for day amount t into an ImageData-like buffer
+function gtDraw(sc,t,time,buf){const px=(x,y,c,a)=>{if(x<0||y<0||x>=SW||y>=SH)return;const i=(y*SW+x)*4;if(a===undefined||a>=1){buf[i]=c[0];buf[i+1]=c[1];buf[i+2]=c[2];}else{buf[i]+=(c[0]-buf[i])*a;buf[i+1]+=(c[1]-buf[i+1])*a;buf[i+2]+=(c[2]-buf[i+2])*a;}buf[i+3]=255;};
+  const hor=14;
+  for(let y=0;y<SH;y++){for(let x=0;x<SW;x++){const yy=Math.min(1,y/hor),d=((x+y)&1)?0.035:-0.035;px(x,y,skyAt(t,Math.min(1,Math.max(0,yy+d))));}}   // dithered sky
+  const nt=Math.max(0,1-t*1.7);for(const [x,y,b] of sc.stars){if(nt>0)px(x,y,[255,250,230],nt*(0.45+0.55*(0.5+0.5*Math.sin(time*3+b*20))));}
+  // sun rises on the right, the moon sets on the left
+  if(t>0.25){const k=(t-0.25)/0.75,sx=31,sy=Math.round(hor-1-k*9),sun=hx('#fff4c2'),glow=hx('#ffc76e');
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const r=Math.hypot(dx,dy);if(r<1.6)px(sx+dx,sy+dy,sun);else if(r<3.2)px(sx+dx,sy+dy,glow,0.55*(3.2-r)/1.6*Math.min(1,k*2));}}
+  if(t<0.7){const k=1-t/0.7,mx=9,my=Math.round(3+(1-k)*7),mc=hx('#f3efd8');for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(Math.hypot(dx,dy)<2.4&&Math.hypot(dx+1.2,dy-0.6)>1.7)px(mx+dx,my+dy,mc,Math.min(1,k*1.6));}}
+  const hc=mixC(hx('#3b2e62'),hx('#a786b8'),t),hc2=mixC(hx('#4a3a70'),hx('#b98fa8'),t),gr=mixC(hx('#5a4566'),hx('#d8b06a'),t),gr2=mixC(hx('#4a3956'),hx('#c39654'),t);
+  if(sc.kind==='lake'){   // mountains with snow, a lake that mirrors the sky, little pines
+    for(let x=0;x<SW;x++){const p1=Math.max(0,8-Math.abs(x-13)*0.85),p2=Math.max(0,6.5-Math.abs(x-30)*0.7),top=Math.round(hor-Math.max(p1,p2,1.5));
+      for(let y=top;y<hor;y++){const snow=y<top+2&&Math.max(p1,p2)>4;px(x,y,snow?mixC(hx('#8f8fb4'),hx('#ffffff'),t):mixC(hx('#3e3866'),hx('#8b7fa6'),t*0.9+0.1*((x+y)&1)));}}
+    for(let y=hor;y<SH;y++)for(let x=0;x<SW;x++){const lake=y>=hor+1&&y<=SH-3&&x>5&&x<SW-6,c=lake?mixC(skyAt(t,1-(y-hor)/6),hx('#3f6fb0'),0.45):gr;px(x,y,c);
+      if(lake&&((x*7+y*3+Math.floor(time*2))%11===0))px(x,y,[255,255,255],0.35+0.4*t);}
+    if(t>0.25)for(let y=hor+2;y<SH-3;y+=2)px(31,y,hx('#ffe9a8'),0.6*t);
+    for(const tx of [3,6,38,41]){const tc=mixC(hx('#2b3b3a'),hx('#3f7a3a'),t);for(let k=0;k<4;k++){const hw=k>>1;for(let dx=-hw;dx<=hw;dx++)px(tx+dx,hor-3+k,tc);}px(tx,hor+1,hx('#5a3a26'));}
+  }else if(sc.kind==='sea'){   // the sea with little waves, a beach, a palm
+    for(let x=0;x<SW;x++)for(let y=hor-2;y<hor;y++)px(x,y,hc2);
+    for(let y=hor;y<SH-4;y++)for(let x=0;x<SW;x++){px(x,y,mixC(hx('#1f3a6a'),hx('#2fb2b0'),t*0.8+0.2*(y-hor)/4));if(((x+Math.floor(time*3)+y*5)%9)===0)px(x,y,[255,255,255],0.5);}
+    if(t>0.25)for(let y=hor;y<SH-4;y++)px(31+((y+Math.floor(time*4))%2),y,hx('#ffe9a8'),0.7*t);
+    for(let y=SH-4;y<SH;y++)for(let x=0;x<SW;x++)px(x,y,y===SH-4&&((x+Math.floor(time*2))%5<2)?[255,255,255]:(((x*3+y)%7)?gr:gr2));
+    const tc=mixC(hx('#3a2a2a'),hx('#8a5a32'),t),lc=mixC(hx('#244a3a'),hx('#4e9a3a'),t);
+    for(let k=0;k<9;k++)px(36+Math.round(k*k*0.03),SH-4-k,tc);const cx=36+2,cy=SH-13;
+    for(const [dx,dy] of [[-4,1],[-3,0],[-2,-1],[-1,-1],[0,-1],[1,-1],[2,0],[3,1],[4,2],[-5,2],[1,0],[-1,0],[0,0],[2,1],[-2,0],[5,3]])px(cx+dx,cy+dy,lc);
+  }else{   // the house and the tree, as in the snow globe
+    for(let x=0;x<SW;x++){for(let y=sc.hill[x];y<hor+2;y++)px(x,y,hc);for(let y=sc.hill2[x];y<hor+3;y++)px(x,y,hc2);}
+    for(let y=hor+2;y<SH;y++)for(let x=0;x<SW;x++)px(x,y,((x*5+y*3)%9)?gr:gr2);
+    const wall=mixC(hx('#7c6a86'),hx('#f6dcc2'),t),roof=mixC(hx('#262650'),hx('#3c3f80'),0.3+0.7*t),win=t<0.55?hx('#ffd36b'):hx('#3d4c8c');
+    for(let y=hor-2;y<=hor+4;y++)for(let x=5;x<=14;x++)px(x,y,((y-hor)%2)?mixC(wall,[0,0,0],0.06):wall);
+    for(let k=0;k<5;k++)for(let x=4+k;x<=15-k;x++)px(x,hor-3-k,roof);
+    px(12,hor-7,hx('#b65a3a'));px(12,hor-6,hx('#b65a3a'));
+    for(const wx of [6,11])for(let y=hor-1;y<=hor;y++)for(let x=wx;x<=wx+1;x++)px(x,y,win);
+    for(let y=hor+1;y<=hor+4;y++)px(9,y,hx('#2f3364')),px(10,y,hx('#2f3364'));
+    if(t<0.5){const sm=Math.floor(time*2)%3;px(12+(sm>0?1:0),hor-8-sm,[200,190,210],0.5);}
+    const leaf=mixC(hx('#2e3a2e'),hx('#7d8b3a'),t),leaf2=mixC(hx('#243024'),hx('#5f6e2c'),t);
+    for(let y=hor-6;y<=hor+1;y++)for(let x=33;x<=41;x++){const d=Math.hypot(x-37,(y-(hor-2.5))*1.2);if(d<4.4)px(x,y,((x+y)&1)?leaf:leaf2);}
+    for(let y=hor+1;y<=hor+5;y++)px(37,y,hx('#6a4028'));
+    if(t>0.55){const bx=Math.round(18+((time*3)%20));px(bx,4,[60,50,80]);px(bx+1,3,[60,50,80]);px(bx-1,3,[60,50,80]);}
+  }
+}
+class GlassToggle{
+  constructor(el,kind,on,onChange){this.el=el;this.on=!!on;this.p=this.on?1:0;this.v=0;this.drag=null;this.grab=0;this.gv=0;this.cb=onChange;this.time=0;
+    this.sc=gtScene(kind,{house:3,lake:7,sea:11}[kind]||5);
+    // snow in the ball: it lies at the bottom, whirls up when the ball is flung and slowly settles again
+    const fr=mulberry32(kind.length*31+7);this.fl=[];for(let k=0;k<15;k++){const a=Math.PI*(0.18+0.64*fr());this.fl.push({x:Math.cos(a)*0.8,y:Math.sin(a)*0.8,vx:0,vy:0,w:0.6+0.4*fr()});}
+    this.pv=0;this.snowE=0;
+    el.innerHTML='<canvas class="gtS" width="'+SW+'" height="'+SH+'"></canvas><span class="gtK"><canvas></canvas></span>';
+    this.cs=el.querySelector('.gtS');this.cx=this.cs.getContext('2d');this.img=this.cx.createImageData(SW,SH);
+    this.k=el.querySelector('.gtK');this.kc=this.k.querySelector('canvas');this.kx=this.kc.getContext('2d');
+    el.setAttribute('role','switch');this.aria();
+    el.addEventListener('pointerdown',e=>this.down(e));el.addEventListener('pointermove',e=>this.move(e));
+    el.addEventListener('pointerup',e=>this.up(e));el.addEventListener('pointercancel',e=>this.up(e,true));
+    el.addEventListener('click',e=>{if(e.detail===0)this.set(!this.on);});   // keyboard (Enter / Space)
+    GT.push(this);this.layout();this.render();}
+  aria(){this.el.setAttribute('aria-checked',this.on?'true':'false');}
+  layout(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w)return false;const pad=4,D=h-2;this.D=D;this.pad=pad;this.travel=w-D-2;
+    const dpr=Math.min(2,window.devicePixelRatio||1),n=Math.round(D*dpr);if(this.kc.width!==n){this.kc.width=n;this.kc.height=n;this.ki=this.kx.createImageData(n,n);}
+    this.k.style.width=this.k.style.height=D+'px';return true;}
+  set(on){if(on===this.on)return;this.on=on;this.aria();this.v+=on?1.5:-1.5;if(this.cb)this.cb(on);uiKick();}
+  down(e){if(!this.layout())return;this.el.setPointerCapture(e.pointerId);this.drag={x0:e.clientX,p0:this.p,moved:false,lx:e.clientX,lt:performance.now(),vx:0};this.grabT=1;uiKick();}
+  move(e){const d=this.drag;if(!d)return;const dx=e.clientX-d.x0;if(Math.abs(dx)>4)d.moved=true;if(!d.moved)return;
+    let p=d.p0+dx/this.travel;if(p<0)p*=0.3;if(p>1)p=1+(p-1)*0.3;   // a little rubber band past the ends
+    const now=performance.now(),dt=Math.max(1,now-d.lt)/1000;d.vx=d.vx*0.5+0.5*((e.clientX-d.lx)/this.travel)/dt;d.lx=e.clientX;d.lt=now;
+    this.v=(p-this.p)/Math.max(0.008,dt)*0.5+this.v*0.5;this.p=p;uiKick();}
+  up(e,cancel){const d=this.drag;if(!d)return;this.drag=null;this.grabT=0;
+    if(!d.moved&&!cancel)this.set(!this.on);
+    else if(d.moved){const v=d.vx;this.v=v;this.set(v>1.2?true:v<-1.2?false:this.p>0.5);}uiKick();}
+  busy(){return this.snowE>0.0015||!!this.drag||Math.abs(this.p-(this.on?1:0))>0.002||Math.abs(this.v)>0.02||Math.abs(this.grab-(this.grabT||0))>0.01||Math.abs(this.gv)>0.02;}
+  step(dt){if(!this.drag){const tg=this.on?1:0,a=-330*(this.p-tg)-21*this.v;this.v+=a*dt;this.p+=this.v*dt;if(Math.abs(this.p-tg)<0.002&&Math.abs(this.v)<0.02){this.p=tg;this.v=0;}}
+    const ga=-400*(this.grab-(this.grabT||0))-22*this.gv;this.gv+=ga*dt;this.grab+=this.gv*dt;this.time+=dt;
+    // the flakes keep going when the ball starts or stops (so they swirl the other way), sink slowly through the water and bounce off the glass
+    if(!this.D)return;const kx=this.travel/(this.D/2),dv=(this.v-this.pv)*kx;this.pv=this.v;const dr=Math.exp(-dt*2.4);let e=0;
+    for(const f of this.fl){f.vx-=dv*0.16*f.w;f.vy-=Math.abs(dv)*0.07*(1.2-f.w);f.vy+=1.5*dt*f.w;f.vx*=dr;f.vy*=dr;f.x+=f.vx*dt;f.y+=f.vy*dt;
+      const r=Math.hypot(f.x,f.y);if(r>0.8){const nx=f.x/r,ny=f.y/r;f.x=nx*0.8;f.y=ny*0.8;const vn=f.vx*nx+f.vy*ny;if(vn>0){f.vx-=1.4*vn*nx;f.vy-=1.4*vn*ny;}f.vx*=0.9;}
+      e+=f.vx*f.vx+f.vy*f.vy;}
+    this.snowE=e;}
+  render(){if(!this.D&&!this.layout())return;const t=Math.max(0,Math.min(1,this.p)),buf=this.img.data;gtDraw(this.sc,t,this.time,buf);this.cx.putImageData(this.img,0,0);
+    // the ball: where it is, how it squashes as it moves, how it swells when you hold it
+    const x=1+this.p*this.travel,sq=Math.min(0.24,Math.abs(this.v)*0.05),g=1+0.07*this.grab;
+    this.k.style.transform='translateX('+x.toFixed(2)+'px) scale('+((1+sq)*g).toFixed(3)+','+((1-sq*0.7)*g).toFixed(3)+')';
+    // the lens: look up the landscape under the ball, magnified in the middle and squeezed at the rim
+    const n=this.kc.width,o=this.ki.data,w=this.el.clientWidth-this.pad*2,h=this.el.clientHeight-this.pad*2,s=SW/w,sy=SH/h,
+      ccx=(x+this.D/2-this.pad)*s,ccy=(1+this.D/2-this.pad)*sy,R=this.D/2*s,mag=1.55;
+    for(let j=0;j<n;j++){const ny=(j+0.5)/n*2-1;for(let i=0;i<n;i++){const nx=(i+0.5)/n*2-1,r2=nx*nx+ny*ny,q=(j*n+i)*4;
+      if(r2>1){o[q+3]=0;continue;}const r=Math.sqrt(r2),f=(1+0.42*r2)/mag;
+      let sx2=Math.floor(ccx+nx*R*f),sy2=Math.floor(ccy+ny*R*f*(SH/SW)*(w/h)*1);sx2=sx2<0?0:sx2>=SW?SW-1:sx2;sy2=sy2<0?0:sy2>=SH?SH-1:sy2;
+      const p=(sy2*SW+sx2)*4;let cr=buf[p],cg=buf[p+1],cb=buf[p+2];
+      const edge=r2*r2,dk=1-0.22*edge;cr*=dk;cg*=dk;cb*=dk;
+      const rim=Math.max(0,(r-0.78)/0.22),fr=rim*rim*(0.55+0.45*Math.max(0,-ny))*120;cr+=fr;cg+=fr;cb+=fr;   // light caught by the rim
+      const h1=Math.exp(-((nx+0.36)*(nx+0.36)+(ny+0.46)*(ny+0.46)*1.6)/0.035)*210,h2=Math.exp(-((nx-0.3)*(nx-0.3)+(ny+0.62)*(ny+0.62))/0.004)*230,
+        cs=Math.exp(-(nx*nx*0.8+(ny-0.6)*(ny-0.6)*2.2)/0.09)*55;   // two highlights and the light it focuses at the bottom
+      cr+=h1+h2+cs;cg+=h1+h2+cs*0.9;cb+=h1+h2+cs*0.7;
+      o[q]=cr>255?255:cr;o[q+1]=cg>255?255:cg;o[q+2]=cb>255?255:cb;o[q+3]=r>0.985?Math.round((1-r)/0.015*255):255;}}
+    const fs=Math.max(2,Math.round(n/38));
+    for(const f of this.fl){const fx=Math.round((f.x*0.5+0.5)*n-fs/2),fy=Math.round((f.y*0.5+0.5)*n-fs/2);
+      for(let dy=0;dy<fs;dy++)for(let dx=0;dx<fs;dx++){const xx=fx+dx,yy=fy+dy;if(xx<0||yy<0||xx>=n||yy>=n)continue;const q=(yy*n+xx)*4;if(o[q+3]<250)continue;
+        const a=(dx===0||dy===0||dx===fs-1||dy===fs-1)&&fs>2?0.55:0.92;o[q]+=(255-o[q])*a;o[q+1]+=(255-o[q+1])*a;o[q+2]+=(255-o[q+2])*a;}}
+    this.kx.putImageData(this.ki,0,0);}
+}
+// one clock for the switches, while the menu is open or a ball is still moving
+let gtT=0,gtLast=0;
+function gtFrame(now){const dt=Math.min(0.05,gtLast?(now-gtLast)/1000:0.016);gtLast=now;gtT+=dt;
+  for(const g of GT){g.step(dt);}if(gtT>1/30||GT.some(g=>g.busy())){gtT=0;for(const g of GT)if(g.el.offsetParent)g.render();}}
+const uiAnim0=uiAnim;
+// (fold the switches into the same animation frame as the glass)
+uiAnim=function(now){gtFrame(now);uiAnim0(now);};
+
+// ================= settings =================
+let dofOn=true,glassOn=true;
+try{dofOn=localStorage.getItem('oaza-dof')!=='0';glassOn=localStorage.getItem('oaza-glass')!=='0';}catch(e){}
+const setGlass=()=>{document.body.classList.toggle('noglass',!glassOn);try{localStorage.setItem('oaza-glass',glassOn?'1':'0');}catch(e){}};
+setGlass();
+const gtSnd=new GlassToggle($('#tSnd'),'house',soundOn,on=>{soundOn=on;initAudio();setSnd();});
+const gtDof=new GlassToggle($('#tDof'),'lake',dofOn,on=>{dofOn=on;try{localStorage.setItem('oaza-dof',on?'1':'0');}catch(e){}});
+const gtGlass=new GlassToggle($('#tGlass'),'sea',glassOn,on=>{glassOn=on;setGlass();});
+new MutationObserver(()=>{if(!menu.hidden){for(const g of GT){g.layout();g.render();}uiKick();}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
+requestAnimationFrame(()=>uiBlobAll(true));
+
 // ================= world setup, save / load =================
 let springsGiven=0;const SPRING_AT=[1.5,4,8,13,19,27,36,46];
 function seedOasis(sp,count,quick){
@@ -4469,7 +4762,7 @@ function frame(now){
   gameTime+=rdt;frameNo++;
   if(camFly&&fpOn){fpWay(camFly);camFly=null;}
   if(camFly){camFly.t+=rdt;const k=Math.min(1,rdt*2.5);cam.tx+=(camFly.x-cam.tx)*k;cam.tz+=(camFly.z-cam.tz)*k;if(camFly.d)cam.dist+=(camFly.d-cam.dist)*k;if(camFly.t>2.2)camFly=null;}
-  applyBrush(rdt);if(fpOn)fpTick(rdt);pm('brush');
+  applyBrush(rdt);if(fpOn)fpTick(rdt);if((frameNo&15)===0)uiTick();pm('brush');
   const t0=performance.now();
   const sps=sim.salt?32:110;
   acc+=rdt*sps*speed;let n=Math.floor(acc);acc-=n;n=Math.min(n,(sim.salt?1:2)*speed+1);if(acc>1)acc=1;
@@ -4538,6 +4831,64 @@ function setCommon(P){
   else gl.uniform4f(u.uSea,0,0,0,0);
 }
 function drawProps(list,kind,extra){gl.uniform1f(P_P.u.uKind,kind);if(extra)extra();for(const m of list)if(m.n){gl.bindVertexArray(m.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,m.count,m.n);}}
+// ================= tilt-shift: the top and the bottom of the view go soft, so the landscape looks like a miniature =================
+// The finished frame is copied once, shrunk to a quarter and an eighth, blurred there (cheap), and laid back over the top and
+// bottom bands of the screen, fading in with the distance from the line in focus. Off in the first person view, and a setting.
+const DOF={ok:true,W:0,H:0,checked:false};
+const dofVS=`#version 300 es
+layout(location=0) in vec2 aP;out vec2 vUv;void main(){vUv=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}`;
+const dofDnFS=`#version 300 es
+precision mediump float;uniform sampler2D tS;uniform vec2 uTx;in vec2 vUv;out vec4 o;
+void main(){o=vec4(.25*(texture(tS,vUv-uTx).rgb+texture(tS,vUv+vec2(uTx.x,-uTx.y)).rgb+texture(tS,vUv+vec2(-uTx.x,uTx.y)).rgb+texture(tS,vUv+uTx).rgb),1.);}`;
+const dofBlFS=`#version 300 es
+precision mediump float;uniform sampler2D tS;uniform vec2 uTx;in vec2 vUv;out vec4 o;
+void main(){vec2 a=uTx*1.3846154,b=uTx*3.2307692;
+  o=vec4(texture(tS,vUv).rgb*.2270270+(texture(tS,vUv+a).rgb+texture(tS,vUv-a).rgb)*.3162162+(texture(tS,vUv+b).rgb+texture(tS,vUv-b).rgb)*.0702703,1.);}`;
+const dofCoFS=`#version 300 es
+precision mediump float;uniform sampler2D tQ,tE;uniform vec4 uF;in vec2 vUv;out vec4 o;
+void main(){float d=vUv.y-uF.x,a=max(smoothstep(uF.y,uF.z,d),smoothstep(uF.y*2.,uF.z+.04,-d)*uF.w),s=smoothstep(uF.y+.08,uF.z,abs(d));
+  o=vec4(mix(texture(tQ,vUv).rgb,texture(tE,vUv).rgb,s),a);}`;
+let P_DD=null,P_DB=null,P_DC=null,dofVAO=null;
+try{P_DD=program(dofVS,dofDnFS);P_DB=program(dofVS,dofBlFS);P_DC=program(dofVS,dofCoFS);
+  dofVAO=gl.createVertexArray();gl.bindVertexArray(dofVAO);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);}catch(e){DOF.ok=false;}
+function dofTex(w,h,f){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
+function dofFb(t){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f;}
+function dofAlloc(W,H){
+  for(const k of ['src','q','q2','e','e2'])if(DOF[k])gl.deleteTexture(DOF[k]);for(const k of ['fq','fq2','fe','fe2'])if(DOF[k])gl.deleteFramebuffer(DOF[k]);
+  DOF.W=W;DOF.H=H;const qW=DOF.qW=Math.ceil(W/4),qH=DOF.qH=Math.ceil(H/4),eW=DOF.eW=Math.ceil(qW/2),eH=DOF.eH=Math.ceil(qH/2);
+  gl.activeTexture(gl.TEXTURE0+12);
+  DOF.src=dofTex(W,H,gl.RGB8);   // (RGB: it must take a copy of the screen, which may have no alpha)
+  DOF.q=dofTex(qW,qH,gl.RGBA8);DOF.q2=dofTex(qW,qH,gl.RGBA8);DOF.e=dofTex(eW,eH,gl.RGBA8);DOF.e2=dofTex(eW,eH,gl.RGBA8);
+  DOF.fq=dofFb(DOF.q);DOF.fq2=dofFb(DOF.q2);DOF.fe=dofFb(DOF.e);DOF.fe2=dofFb(DOF.e2);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)DOF.ok=false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+const DOF_F=[0.46,0.11,0.46,0.7];   // the line in focus (from the bottom), where the softness starts, where it is full, and how soft the bottom gets
+function dofPass(){
+  if(!DOF.ok)return;const W=canvas.width,H=canvas.height;
+  if(W!==DOF.W||H!==DOF.H){dofAlloc(W,H);if(!DOF.ok)return;}
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);
+  if(!DOF.checked)gl.getError();
+  gl.activeTexture(gl.TEXTURE0+12);gl.bindTexture(gl.TEXTURE_2D,DOF.src);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);
+  if(!DOF.checked){DOF.checked=true;if(gl.getError()!==gl.NO_ERROR){DOF.ok=false;gl.enable(gl.DEPTH_TEST);gl.depthMask(true);return;}}
+  gl.bindVertexArray(dofVAO);
+  const pass=(P,fb,w,h,tx,ty,t)=>{gl.useProgram(P.p);gl.uniform1i(P.u.tS,12);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.uniform2f(P.u.uTx,tx,ty);gl.drawArrays(gl.TRIANGLES,0,6);};
+  const {qW,qH,eW,eH}=DOF;
+  pass(P_DD,DOF.fq,qW,qH,1/W,1/H,DOF.src);
+  pass(P_DB,DOF.fq2,qW,qH,1/qW,0,DOF.q);pass(P_DB,DOF.fq,qW,qH,0,1/qH,DOF.q2);
+  pass(P_DD,DOF.fe,eW,eH,1/qW,1/qH,DOF.q);
+  pass(P_DB,DOF.fe2,eW,eH,1/eW,0,DOF.e);pass(P_DB,DOF.fe,eW,eH,0,1/eH,DOF.e2);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
+  gl.useProgram(P_DC.p);gl.uniform1i(P_DC.u.tQ,12);gl.uniform1i(P_DC.u.tE,13);gl.bindTexture(gl.TEXTURE_2D,DOF.q);gl.activeTexture(gl.TEXTURE0+13);gl.bindTexture(gl.TEXTURE_2D,DOF.e);
+  gl.uniform4fv(P_DC.u.uF,DOF_F);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
+  const yT=Math.floor((DOF_F[0]+DOF_F[1])*H),yB=Math.ceil((DOF_F[0]-DOF_F[1]*2)*H);   // only the two soft bands are drawn
+  gl.scissor(0,yT,W,H-yT);gl.drawArrays(gl.TRIANGLES,0,6);
+  if(yB>0){gl.scissor(0,0,W,yB);gl.drawArrays(gl.TRIANGLES,0,6);}
+  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.bindVertexArray(null);
+}
 function draw(np){
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(lightU.fog[0],lightU.fog[1],lightU.fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -4568,6 +4919,7 @@ function draw(np){
   if(np){gl.useProgram(P_X.p);setCommon(P_X);gl.uniform1f(P_X.u.uPS,fpOn?canvas.height*0.37/Math.tan(FP.fov/2):canvas.height*0.9);gl.bindVertexArray(partVAO);gl.drawArrays(gl.POINTS,0,np);}
   drawRainbows();if(!fpOn){drawSunRays();drawClouds();}if(!(fpOn&&FP.inCave>0.5))drawRain();pmg('g_fx');
   gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+  if(dofOn&&!fpOn){dofPass();pmg('g_dof');}
   if(fpOn)fpDrawVM();
 }
 function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.93,0.83,0.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}
