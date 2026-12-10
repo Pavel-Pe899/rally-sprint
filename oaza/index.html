@@ -4607,12 +4607,12 @@ const uiAnim0=uiAnim;
 uiAnim=function(now){gtFrame(now);uiAnim0(now);};
 
 // ================= settings =================
-let dofOn=true,glassOn=true;
-try{dofOn=localStorage.getItem('oaza-dof')!=='0';glassOn=localStorage.getItem('oaza-glass')!=='0';}catch(e){}
+let dofOn=false,glassOn=true;   // (the soft edges are off unless switched on)
+try{dofOn=localStorage.getItem('oaza-dof2')==='1';glassOn=localStorage.getItem('oaza-glass')!=='0';}catch(e){}
 const setGlass=()=>{document.body.classList.toggle('noglass',!glassOn);try{localStorage.setItem('oaza-glass',glassOn?'1':'0');}catch(e){}};
 setGlass();
 const gtSnd=new GlassToggle($('#tSnd'),'house',soundOn,on=>{soundOn=on;initAudio();setSnd();});
-const gtDof=new GlassToggle($('#tDof'),'lake',dofOn,on=>{dofOn=on;try{localStorage.setItem('oaza-dof',on?'1':'0');}catch(e){}});
+const gtDof=new GlassToggle($('#tDof'),'lake',dofOn,on=>{dofOn=on;try{localStorage.setItem('oaza-dof2',on?'1':'0');}catch(e){}});
 const gtGlass=new GlassToggle($('#tGlass'),'sea',glassOn,on=>{glassOn=on;setGlass();});
 new MutationObserver(()=>{if(!menu.hidden){for(const g of GT){g.layout();g.render();}uiKick();}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
 requestAnimationFrame(()=>uiBlobAll(true));
