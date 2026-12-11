@@ -200,7 +200,7 @@ body.fp #toast{top:calc(env(safe-area-inset-top,0px) + 160px)}
 .scard.wide .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.scard.wide .sbuy{width:auto;margin:0;padding:6px 12px;flex:none}
 #shopList{overflow:auto;flex:1;min-height:0;margin:0 -8px 12px;padding:0 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .scat{font-size:12.5px;font-weight:900;color:#9a7f69;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 6px}
-.dots{display:flex;gap:4px;margin-top:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#e6d6bd}.dots i.on{background:var(--teal)}
+.dots{display:flex;gap:4px;margin-top:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#e6d6bd}.dots i.on{background:var(--teal)}.dots.many{gap:3px;flex-wrap:wrap}.dots.many i{width:7px;height:7px}
 .sbuy{border:0;border-radius:12px;background:#f6b545;color:var(--ink);font:inherit;font-size:14px;font-weight:900;padding:8px 10px;min-height:40px;cursor:pointer;flex:none;white-space:nowrap;box-shadow:0 2px 0 rgba(120,70,20,.3)}
 .sbuy:disabled{background:#eadfcd;color:#a8927f;box-shadow:none}
 @media (max-width:380px){.dock button{min-width:48px;font-size:10.5px;padding:6px 2px 5px}.dock button svg{width:22px;height:22px}.prog{flex-basis:210px}}
@@ -1849,6 +1849,176 @@ const MODELS={
 };
 if(typeof module!=='undefined')module.exports={Geo,MODELS};
 
+// ===== Oáza – trees with every leaf of their own (seen close up), smooth crowns from afar, smooth rocks, more backpacks =====
+// 3D value noise for smooth bumps on crowns and rocks (0..1)
+function vn3s(x,y,z,s){const h=(i,j,k)=>{let n=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1103515245)+Math.imul(s|0,1274126177))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),fx=x-xi,fy=y-yi,fz=z-zi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz),L=(a,b,t)=>a+(b-a)*t;
+  return L(L(L(h(xi,yi,zi),h(xi+1,yi,zi),u),L(h(xi,yi+1,zi),h(xi+1,yi+1,zi),u),v),L(L(h(xi,yi,zi+1),h(xi+1,yi,zi+1),u),L(h(xi,yi+1,zi+1),h(xi+1,yi+1,zi+1),u),v),w);}
+const V3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+// a smooth lumpy ball: shaded round (normals from the surface itself), not in facets. shape(d,k) may change the radius k along direction d.
+Geo.prototype.lump=function(c,r,amp,freq,seed,nu,nv,colFn,part,shape){
+  const f=(u,v)=>{const th=u*Math.PI*2,ph=(0.002+0.996*v)*Math.PI,d=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)];
+    let k=1+amp*(vn3s(d[0]*freq+7.3,d[1]*freq+3.1,d[2]*freq+1.7,seed)*2-1)+amp*.45*(vn3s(d[0]*freq*2.4+2,d[1]*freq*2.4,d[2]*freq*2.4,seed+1)*2-1);
+    if(shape)k=shape(d,k);return [c[0]+d[0]*r[0]*k,c[1]+d[1]*r[1]*k,c[2]+d[2]*r[2]*k];};
+  this.sheet(f,nu,nv,(u,v)=>colFn(f(u,v),u,v),part);};
+// one leaf: a diamond folded along its midrib. Its normal is the crown's outward normal (part 19: not turned over on the back,
+// light shines through it), so the crown shades as one soft mass while every single leaf shows.
+Geo.prototype.leaf=function(b,dir,side,len,wid,col,nOut,part){
+  let up=V3.norm(V3.cross(side,dir));if(V3.dot(up,nOut)<0)up=V3.mul(up,-1);
+  const t=V3.add(b,V3.mul(dir,len)),m=V3.add(b,V3.mul(dir,len*.42)),fo=wid*.32,
+    s1=V3.add(V3.add(m,V3.mul(side,wid)),V3.mul(up,-fo)),s2=V3.add(V3.sub(m,V3.mul(side,wid)),V3.mul(up,-fo)),
+    n=V3.norm(V3.add(V3.mul(nOut,.7),V3.mul(up,.5)));
+  const c2=[col[0]*.84,col[1]*.86,col[2]*.84],ct=[Math.min(1,col[0]*1.1+.03),Math.min(1,col[1]*1.06+.02),col[2]*1.02];
+  this.triN(b,s1,t,n,n,n,col,col,ct,part===undefined?19:part);this.triN(b,t,s2,n,n,n,c2,ct,c2,part===undefined?19:part);};
+// a crown of single leaves round an ellipsoid with a dark smooth core inside (part 18), so you never see through it
+Geo.prototype.crown=function(c,r,n,seed,pal,o){o=o||{};const R=mulberry32(seed),L=o.len||.3,W=o.wid||.12,droop=o.droop===undefined?.25:o.droop,core=o.core===undefined?.84:o.core;
+  if(core>0){const cc=pal[0];this.lump(c,[r[0]*core,r[1]*core,r[2]*core],.1,1.7,seed,o.cu||11,o.cv||7,p=>{const k=.62+.38*Math.min(1,Math.max(0,(p[1]-c[1]+r[1])/(2*r[1])));return [cc[0]*k,cc[1]*k,cc[2]*k];},18);}
+  for(let i=0;i<n;i++){
+    let d;do{d=[R()*2-1,R()*2-1,R()*2-1];}while(V3.dot(d,d)>1||V3.dot(d,d)<.02);d=V3.norm(d);
+    if(d[1]<(o.minY===undefined?-.35:o.minY)){d[1]=-d[1]*.6;d=V3.norm(d);}   // few leaves underneath
+    if(o.flat)d=V3.norm([d[0],d[1]*.55+(d[1]>0?.3:0),d[2]]);
+    const sh=.8+.3*R(),p=[c[0]+d[0]*r[0]*sh,c[1]+d[1]*r[1]*sh,c[2]+d[2]*r[2]*sh],nOut=V3.norm([d[0]/r[0],d[1]/r[1],d[2]/r[2]]);
+    // most leaves lie on the crown and cover it, some stick out and make the edge soft
+    const t=V3.norm(V3.cross(nOut,V3.norm([R()-.5,R()-.5,R()-.5]))),dir=V3.norm(V3.add(V3.add(t,V3.mul(nOut,R()<.65?.12:.6)),[0,-droop,0])),side=V3.norm(V3.cross(nOut,dir));
+    const pc=pal[1+Math.floor(R()*(pal.length-1))],k=(.84+.3*R())*(.8+.2*(sh-.8)/.3)*(.88+.16*Math.max(0,d[1]));
+    this.leaf(p,dir,side,L*(.75+.5*R()),W*(.8+.4*R()),[pc[0]*k,pc[1]*k,pc[2]*k],nOut,19);}};
+// a smooth crown seen from afar: the same ellipsoid, the leaves' colour, leafy shading in the shader (part 18)
+Geo.prototype.crownLo=function(c,r,seed,col,nu,nv){this.lump(c,r,.13,1.7,seed,nu||7,nv||5,p=>{const k=.8+.28*Math.min(1,Math.max(0,(p[1]-c[1]+r[1])/(2*r[1])));return [col[0]*k,col[1]*k,col[2]*k];},18);};
+const BARK=[.43,.32,.22],BARK2=[.36,.27,.19];
+// the deciduous tree: four crowns on branches; hi = every leaf, lo = smooth crowns of the same size and colour
+const TREE_CROWNS=[[[.25,2.95,.1],[1.42,1.1,1.42],500],[[1.15,2.55,.62],[.95,.8,.95],310],[[-.72,2.62,-.42],[1.0,.82,1.0],330],[[.08,3.6,-.25],[.86,.7,.86],260]];
+const LEAF_PAL=[[.2,.36,.13],[.30,.55,.19],[.36,.60,.22],[.26,.48,.16],[.42,.64,.24],[.33,.58,.20],[.47,.62,.22]];
+function treeTrunk(g,sides,full){
+  g.path([[0,-.25,0],[.04,.55,.02],[.11,1.25,.05],[.2,1.85,.1]],.31,.17,sides,BARK,23);
+  if(full)for(let k=0;k<5;k++){const a=k*1.26+.4;g.tube([Math.cos(a)*.1,.35,Math.sin(a)*.1],[Math.cos(a)*.62,-.06,Math.sin(a)*.62],.13,.04,7,BARK2,23,BARK);}
+  for(const [c] of TREE_CROWNS){const m=[.2+(c[0]-.2)*.35,1.8+(c[1]-1.8)*.45+.15,.1+(c[2]-.1)*.35];g.path([[.18,1.7,.09],m,V3.lerp([.2,1.8,.1],c,.72)],.12,.045,full?8:5,BARK,23);}}
+Object.assign(MODELS,{
+  treeHi(){const g=new Geo();treeTrunk(g,12,true);let s=301;for(const [c,r,n] of TREE_CROWNS)g.crown(c,r,n,s++,LEAF_PAL,{len:.3,wid:.125});return g;},
+  tree(){const g=new Geo();treeTrunk(g,7,false);let s=301;const cs=[[.33,.58,.2],[.37,.6,.22],[.3,.54,.19],[.4,.63,.23]];let k=0;for(const [c,r] of TREE_CROWNS)g.crownLo(c,[r[0]*1.02,r[1]*1.02,r[2]*1.02],s++,cs[k++]);return g;},
+  // the bush: three leafy balls and red berries
+  bushHi(){const g=new Geo(),P=[[.15,.3,.1],[.33,.56,.21],[.39,.61,.24],[.29,.5,.18],[.45,.64,.26]];
+    g.crown([0,.5,0],[.85,.61,.85],300,401,P,{len:.19,wid:.085,minY:-.1});g.crown([.55,.42,.25],[.55,.41,.55],140,402,P,{len:.17,wid:.08,minY:-.1});g.crown([-.45,.4,-.2],[.6,.45,.6],160,403,P,{len:.17,wid:.08,minY:-.1});
+    const R=mulberry32(5);for(let k=0;k<9;k++){const a=R()*6.28,r=.55+.3*R();g.ell(Math.cos(a)*r,.55+.42*R(),Math.sin(a)*r,.06,.06,.06,[.86,.2,.17],7,5,0);}
+    return g;},
+  bush(){const g=new Geo();g.crownLo([0,.5,0],[.87,.63,.87],401,[.36,.58,.22],9,6);g.crownLo([.55,.42,.25],[.57,.43,.57],402,[.41,.62,.25],7,5);g.crownLo([-.45,.4,-.2],[.62,.47,.62],403,[.31,.52,.2],7,5);
+    const R=mulberry32(5);for(let k=0;k<6;k++){const a=R()*6.28,r=.5+.35*R();g.blob(Math.cos(a)*r,.55+.45*R(),Math.sin(a)*r,.09,.09,.09,[.86,.28,.22],30+k,4,2,0);}
+    return g;},
+  // the palm: a ringed trunk; close up every frond has its own leaflets
+  palmHi(){return palmBuild(true);},
+  palm(){return palmBuild(false);},
+  datePalmHi(){const g=palmBuild(true);dates(g,true);return g;},
+  datePalm(){const g=palmBuild(false);dates(g,false);return g;},
+  // the willow: a crown and long hanging strands of narrow leaves
+  willowHi(){const g=new Geo(),R=mulberry32(91),P=[[.2,.3,.12],[.5,.66,.27],[.44,.61,.24],[.56,.7,.3],[.4,.58,.22]];
+    g.path([[0,-.2,0],[.12,1.3,.05],[.22,2.5,.1]],.3,.2,12,BARK,23);g.tube([.2,2.2,.08],[.9,3.0,.5],.12,.06,8,BARK,23);g.tube([.2,2.3,.08],[-.7,3.1,-.4],.12,.06,8,BARK,23);
+    g.crown([.1,3.35,0],[1.85,1.0,1.85],520,501,P,{len:.24,wid:.07,droop:.6,minY:.05});g.crown([.5,3.8,.3],[1.05,.62,1.05],180,502,P,{len:.22,wid:.07,droop:.5,core:.7});
+    for(let k=0;k<30;k++){const a=k/30*6.283+R()*.12,r=1.5+R()*.45,x=.1+Math.cos(a)*r,z=Math.sin(a)*r,y0=3.0+R()*.5,len=1.8+R()*.9,ca=Math.cos(a),sa=Math.sin(a),out=[ca,0,sa],side=[-sa,0,ca];
+      for(let j=0;j<11;j++){const t=j/10,p=[x+ca*.22*t,y0-len*t,z+sa*.22*t],sd=j%2?1:-1,dir=V3.norm([ca*.25+side[0]*sd*.45,-1,sa*.25+side[2]*sd*.45]),sid=V3.norm(V3.cross(out,dir)),pc=P[1+((j+k)%4)],kk=.85+.25*R();
+        g.leaf(p,dir,sid,.26*(1-t*.35),.055,[pc[0]*kk,pc[1]*kk,pc[2]*kk],V3.norm([ca,.25,sa]),19);}}
+    return g;},
+  willow(){const g=new Geo(),R=mulberry32(91),bark=BARK,L1=[.5,.66,.27],L2=[.4,.58,.22];
+    g.path([[0,-.2,0],[.12,1.3,.05],[.22,2.5,.1]],.3,.2,7,bark,23);g.tube([.2,2.2,.08],[.9,3.0,.5],.12,.07,5,bark,23);g.tube([.2,2.3,.08],[-.7,3.1,-.4],.12,.07,5,bark,23);
+    g.crownLo([.1,3.35,0],[1.9,1.02,1.9],501,L1,10,6);g.crownLo([.5,3.75,.3],[1.05,.65,1.05],502,[.55,.7,.3],7,5);
+    for(let k=0;k<26;k++){const a=k/26*6.283+R()*0.12,r=1.45+R()*0.5,x=.1+Math.cos(a)*r,z=Math.sin(a)*r,y0=3.1+R()*0.5,len=1.7+R()*0.9,w=.2+R()*.07,ca=Math.cos(a),sa=Math.sin(a);
+      let prev=null;for(let s=0;s<=3;s++){const t=s/3,px=x+ca*0.25*t,pz=z+sa*0.25*t,py=y0-len*t,col=t<.5?L1:L2,ww=w*(1-t*.5),L=[px-sa*ww,py,pz+ca*ww],Rr=[px+sa*ww,py,pz-ca*ww];
+        if(prev)g.strip(prev[0],prev[1],L,Rr,prev[2],col,18);prev=[L,Rr,col];}}
+    return g;},
+  // the acacia: a bent trunk and flat umbrellas of small leaves
+  acaciaHi(){const g=new Geo(),P=[[.2,.27,.11],[.43,.53,.24],[.38,.49,.21],[.5,.58,.27],[.34,.44,.19]];acaciaWood(g,10);
+    for(const [c,r,n,s] of ACACIA_TOPS)g.crown(c,r,n,s,P,{len:.15,wid:.06,flat:true,minY:-.2,droop:.1,core:.8});return g;},
+  acacia(){const g=new Geo();acaciaWood(g,6);for(const [c,r,n,s] of ACACIA_TOPS)g.crownLo(c,[r[0]*1.03,r[1]*1.1,r[2]*1.03],s,[.42,.52,.23],9,5);return g;},
+  // rocks: smooth lumps cut into a few flat faces, with layers, lichen on top and dark cracks
+  rockHi(v){return rockBuild(v,true);},
+  rock(v){return rockBuild(v,false);},
+  rockOld(v){const g=new Geo(),base=[[.52,.46,.40],[.58,.53,.48],[.46,.42,.39]][v%3],R=mulberry32(91+v*7),planes=[];
+    for(let k=0;k<9;k++){const d=V3.norm([R()*2-1,(R()*2-1)*.8,R()*2-1]);planes.push([d,.78+.2*R()]);}
+    const chisel=(d,k)=>{for(const [pn,o] of planes){const c=V3.dot(d,pn);if(c>.05)k=Math.min(k,k*.6+.4*o/c);}return d[1]<-.1?k*(1+d[1]*.35):k;};
+    const col=(seed,top)=>(p)=>{const y=p[1],n1=vn3s(p[0]*2.2,p[1]*2.2,p[2]*2.2,seed),n2=vn3s(p[0]*7,p[1]*7,p[2]*7,seed+3),
+        band=.9+.1*Math.sin(y*13+n1*4)+.06*(n2-.5),moss=Math.max(0,Math.min(1,(y-top)*4))*Math.max(0,Math.min(1,(vn3s(p[0]*3.1,p[1]*3.1,p[2]*3.1,seed+9)-.55)*5));
+      const c=base.map(x=>x*band*(.88+.2*n1));const lich=v===1?[.78,.6,.3]:[.55,.58,.38];return c.map((x,i)=>x+(lich[i]-x)*moss*.7);};
+    return g;}
+});
+function rockBuild(v,hi){const g=new Geo(),base=[[.52,.46,.40],[.58,.53,.48],[.46,.42,.39]][v%3],R=mulberry32(91+v*7),planes=[];
+  for(let k=0;k<9;k++){const d=V3.norm([R()*2-1,(R()*2-1)*.8,R()*2-1]);planes.push([d,.78+.2*R()]);}
+  const chisel=(d,k)=>{for(const [pn,o] of planes){const c=V3.dot(d,pn);if(c>.05)k=Math.min(k,k*.6+.4*o/c);}return d[1]<-.1?k*(1+d[1]*.35):k;};
+  const col=(seed,top)=>(p)=>{const y=p[1],n1=vn3s(p[0]*2.2,p[1]*2.2,p[2]*2.2,seed),n2=vn3s(p[0]*7,p[1]*7,p[2]*7,seed+3),
+      band=.9+.1*Math.sin(y*13+n1*4)+.06*(n2-.5),moss=Math.max(0,Math.min(1,(y-top)*4))*Math.max(0,Math.min(1,(vn3s(p[0]*3.1,p[1]*3.1,p[2]*3.1,seed+9)-.55)*5));
+    const c=base.map(x=>x*band*(.88+.2*n1));const lich=v===1?[.78,.6,.3]:[.55,.58,.38];return c.map((x,i)=>x+(lich[i]-x)*moss*.7);};
+  const A=hi?[17,11]:[9,6],B=hi?[11,7]:[6,4];
+  if(v===0){g.lump([0,.33,0],[1.0,.64,.86],.17,1.4,101,A[0],A[1],col(101,.55),0,chisel);g.lump([.5,.22,.38],[.56,.42,.52],.2,1.6,102,B[0],B[1],col(102,.4),0,chisel);}
+  else if(v===1){g.lump([0,.28,0],[1.12,.52,1.0],.15,1.3,111,A[0],A[1],col(111,.5),0,chisel);g.lump([-.38,.6,.12],[.62,.44,.56],.2,1.6,112,B[0],B[1],col(112,.75),0,chisel);}
+  else{g.lump([0,.52,0],[.76,.98,.72],.16,1.5,121,A[0],A[1]+1,col(121,1.0),0,chisel);g.lump([.6,.22,-.22],[.46,.36,.46],.2,1.6,122,B[0],B[1],col(122,.35),0,chisel);}
+  for(let i=1;i<g.p.length;i+=3)if(g.p[i]<-.05)g.p[i]=-.05+(g.p[i]+.05)*.4;
+  return g;}
+function palmBuild(hi){const g=new Geo(),H=4.8,P=t=>[1.0*t*t,H*t,.15*t*t],top=P(1);
+  // ringed trunk: thick rings where old fronds fell off
+  const n=hi?16:7;for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,r0=.27-.11*t0,r1=.27-.11*t1,a=P(t0),b=P(t1),m=V3.lerp(a,b,.78);
+    if(hi){g.tube(a,m,r0*1.06,r1*.98,11,[.55,.41,.27],23,[.5,.37,.24]);g.tube(m,b,r1*.98,r1*1.05,11,[.46,.34,.22],23,[.52,.38,.25]);}
+    else g.tube(a,b,r0*1.04,r1*1.02,6,[.53,.39,.25],23,[.47,.35,.23]);}
+  g.lump([top[0],top[1]-.05,top[2]],[.33,.27,.33],.15,2,7,hi?10:6,hi?7:4,()=>[.42,.30,.18],23);
+  const nf=hi?11:8;
+  for(let f=0;f<nf;f++){const th=f/nf*Math.PI*2+.35*Math.sin(f*2.1),dx=Math.cos(th),dz=Math.sin(th),L=2.7+.5*Math.sin(f*1.7),px=-dz,pz=dx,droop=1.2+.5*Math.cos(f*1.3)+(hi&&f%3===2?.5:0);
+    const R=s=>[top[0]+dx*L*s,top[1]+(.62*s-droop*s*s)*L*.55,top[2]+dz*L*s];
+    if(hi){const pts=[];for(let k=0;k<=7;k++)pts.push(R(k/7));g.path(pts,.05,.014,5,[.5,.52,.24],0);
+      for(let k=1;k<=26;k++){const s=.06+.92*k/26,b=R(s),b2=R(Math.min(1,s+.02)),tg=V3.norm(V3.sub(b2,b)),w=Math.sin(Math.PI*Math.min(1,s*1.08))*(1-.22*s),
+          up=V3.norm(V3.cross([px,0,pz],tg)),nOut=V3.norm(V3.add(up,[dx*.4,0,dz*.4])),c=[.3+.12*s,.56+.08*s,.19],c2=[.25+.1*s,.49+.08*s,.16];
+        for(const sd of [1,-1]){const dir=V3.norm(V3.add(V3.add(V3.mul([px,0,pz],sd),V3.mul(tg,.62)),[0,-.42,0])),side=V3.norm(V3.cross(up,dir));
+          g.leaf(b,dir,side,.15+.62*w,.05,sd>0?c:c2,nOut,19);}}}
+    else{let pl=null,pr=null,pc=null;
+      for(let k=0;k<=5;k++){const s=k/5,C0=R(s),w=.62*Math.sin(Math.PI*Math.min(1,s*1.08))*(1-.25*s)+.03,
+        C=[C0[0],C0[1]+.1*w,C0[2]],Lp=[C0[0]+px*w,C0[1]-.16*w,C0[2]+pz*w],Rp=[C0[0]-px*w,C0[1]-.16*w,C0[2]-pz*w];
+        if(pc){const c1=[.32+.12*s,.58+.08*s,.20],c2=[.24+.1*s,.47+.08*s,.16];g.tri(pc,C,Lp,c1);g.tri(pc,Lp,pl,c1);g.tri(pc,Rp,C,c2);g.tri(pc,pr,Rp,c2);}
+        pl=Lp;pr=Rp;pc=C;}}}
+  // coconuts under the crown
+  if(hi)for(let k=0;k<4;k++){const a=k*1.57+.5;g.ell(top[0]+Math.cos(a)*.22,top[1]-.28-(k%2)*.06,top[2]+Math.sin(a)*.22,.13,.15,.13,[.45,.36,.16],10,7,0);}
+  return g;}
+function dates(g,hi){const D1=[.74,.4,.14],D2=[.55,.26,.09];
+  for(const [x,z] of [[.8,.42],[1.18,-.2],[.78,-.38]]){g.tube([1.0,4.62,.12],[x,4.18,z],.035,.03,hi?6:4,[.66,.52,.25],0);
+    if(hi){const R=mulberry32(Math.round(x*100));for(let k=0;k<16;k++){const a=R()*6.283,yy=R(),rr=.11*(1-yy*.5)+.04;g.ell(x+Math.cos(a)*rr,3.82+yy*.36,z+Math.sin(a)*rr,.05,.065,.05,R()<.5?D1:D2,5,3,0);}}
+    else g.ell(x,3.98,z,.16,.24,.16,D1,6,3,0,(ux,uy,uz)=>Math.sin(ux*9+uz*7+uy*5)>0?D1:D2);}}
+const ACACIA_TOPS=[[[.9,3.15,.3],[1.5,.34,1.3],420,41],[[-.6,3.1,-.3],[1.4,.34,1.3],390,43],[[.2,3.25,-.75],[1.25,.3,1.1],310,45]];
+function acaciaWood(g,sd){const b=[.40,.33,.26];g.path([[0,-.2,0],[.18,.8,.02],[.35,1.5,.05]],.21,.15,sd,b,23);
+  g.path([[.35,1.5,.05],[.75,2.2,.18],[1.0,2.95,.3]],.13,.06,sd,b,23);g.path([[.35,1.5,.05],[-.15,2.2,-.12],[-.6,2.9,-.3]],.13,.06,sd,b,23);g.path([[.35,1.5,.05],[.34,2.3,-.4],[.25,3.05,-.75]],.12,.05,sd,b,23);}
+// ---- backpacks: fourteen of them, each bigger and each with its own look ----
+const FP_BAGS=[['Plátěný',[.62,.42,.25]],['Lesní',[.36,.6,.3]],['Turistický',[.25,.5,.82]],['Horolezecký',[.56,.32,.74]],['Zlatý',[.94,.73,.22]],['Ohnivý',[.84,.22,.16]],
+  ['Polární',[.93,.95,.97]],['Karavanní',[.86,.7,.46]],['Maskáčový',[.42,.47,.27]],['Kosmický',[.86,.89,.93]],['Královský',[.5,.13,.26]],['Diamantový',[.36,.82,.9]],['Duhový',[.96,.42,.4]],['Dračí',[.46,.1,.12]]];
+MODELS.fpBag=function(lv){const g=new Geo(),C=FP_BAGS[lv][1],d=C.map(v=>v*.7),s=.9+Math.min(lv,5)*.06+Math.max(0,lv-5)*.035,S=a=>a*s,
+    gold=[1,.8,.3],metal=[.74,.77,.8],dark=[.2,.18,.17];
+  const body=lv===12?(ux,uy,uz)=>[[.96,.3,.3],[1,.6,.22],[.98,.88,.3],[.35,.78,.38],[.3,.55,.95],[.62,.38,.9]][Math.max(0,Math.min(5,Math.floor((1-uy)*3)))]
+    :lv===8?(ux,uy,uz)=>vn3s(ux*2.6+3,uy*2.6,uz*2.6,8)>.55?[.28,.3,.18]:vn3s(ux*3+9,uy*3,uz*3,9)>.6?[.6,.55,.36]:C
+    :lv===13?(ux,uy,uz)=>{const k=.82+.3*Math.abs(Math.sin(ux*14+uy*9)*Math.sin(uy*12-uz*7));return C.map(v=>v*k);}:null;
+  g.ell(0,S(.27),0,S(.21),S(.27),S(.13),C,20,14,0,body);
+  g.ell(0,S(.47),S(.015),S(.18),S(.075),S(.135),lv===10?gold:d,18,9,lv>=9?21:0);g.ell(0,S(.17),S(.115),S(.14),S(.11),S(.05),lv===12?[.3,.55,.95]:d,16,8,0);
+  g.ell(-S(.17),S(.22),S(.04),S(.04),S(.11),S(.07),d,10,6,0);g.ell(S(.17),S(.22),S(.04),S(.04),S(.11),S(.07),d,10,6,0);
+  g.path([[-S(.09),S(.47),-S(.11)],[-S(.13),S(.3),-S(.17)],[-S(.11),S(.08),-S(.15)]],.022,.022,10,d,0);g.path([[S(.09),S(.47),-S(.11)],[S(.13),S(.3),-S(.17)],[S(.11),S(.08),-S(.15)]],.022,.022,10,d,0);
+  g.box(-S(.03),S(.37),S(.135),S(.03),S(.42),S(.155),lv>=10?gold:[.9,.82,.55],lv>=10?21:0);g.box(-S(.025),S(.2),S(.16),S(.025),S(.23),S(.175),[.9,.82,.55],0);
+  g.ell(0,S(.53),0,S(.1),S(.035),S(.07),[.95,.82,.6],12,5,0);   // a little sand peeking out
+  if(lv===1||lv===7){const mat=lv===1?[.86,.36,.2]:[.7,.18,.16];g.tube([-S(.2),S(.58),0],[S(.2),S(.58),0],S(.055),S(.055),14,mat,0);g.tube([-S(.205),S(.58),0],[-S(.2),S(.58),0],S(.058),S(.058),14,mat.map(v=>v*.8),0);}
+  if(lv===2||lv===3){g.tube([S(.2),S(.1),S(.04)],[S(.2),S(.3),S(.04)],S(.035),S(.033),12,[.75,.88,.95],21);g.ell(S(.2),S(.31),S(.04),S(.02),S(.012),S(.02),dark,8,4,0);}
+  if(lv===3)for(const x of [-.08,.08])g.tube([S(x),S(.07),S(.17)],[S(x),S(.12),S(.17)],.008,.008,6,metal,21);
+  if(lv===4){g.ell(0,S(.38),S(.165),S(.03),S(.03),S(.02),[1,.95,.75],10,6,22);}
+  if(lv===5)for(let k=0;k<5;k++){const x=S(-.14+k*.07);g.tri([x-S(.03),S(.08),S(.128)],[x+S(.03),S(.08),S(.128)],[x,S(.22+.06*(k%2)),S(.13)],[1,.75,.2],[1,.75,.2],[1,.35,.1],22);}
+  if(lv===6){for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.ell(Math.cos(a)*S(.17),S(.5),S(.015)+Math.sin(a)*S(.12),S(.035),S(.03),S(.035),[.97,.97,.95],7,5,0);}
+    g.tube([-S(.23),S(.05),-S(.02)],[-S(.23),S(.55),-S(.02)],.012,.012,8,[.3,.32,.36],21);g.path([[-S(.23),S(.55),-S(.02)],[-S(.17),S(.6),-S(.02)],[-S(.12),S(.57),-S(.02)]],.01,.006,6,metal,21);}
+  if(lv===7)for(let k=0;k<6;k++){const x=S(-.15+k*.06);g.tube([x,S(.13),S(.135)],[x,S(.05),S(.14)],.008,.004,6,[.8,.16,.14],0);g.ell(x,S(.045),S(.14),.012,.018,.012,[.95,.75,.25],6,4,0);}
+  if(lv===8){for(let k=0;k<3;k++)g.box(-S(.15),S(.12+k*.07),S(.12),S(.15),S(.135+k*.07),S(.14),[.3,.33,.2],0);g.ell(S(.19),S(.24),S(.06),S(.05),S(.08),S(.06),[.36,.4,.24],10,6,0);}
+  if(lv===9){for(const x of [-.12,.12])g.tube([S(x),S(.05),-S(.05)],[S(x),-S(.06),-S(.05)],S(.04),S(.055),14,metal,21);
+    for(const x of [-.12,.12])g.ell(S(x),-S(.07),-S(.05),S(.045),S(.015),S(.045),[.3,.85,1],12,4,22);
+    g.box(-S(.12),S(.24),S(.128),S(.12),S(.3),S(.136),[.25,.85,1],22);g.tube([S(.12),S(.5),0],[S(.16),S(.72),-S(.02)],.007,.005,6,metal,21);g.ell(S(.16),S(.73),-S(.02),.018,.018,.018,[1,.3,.25],8,5,22);}
+  if(lv===10){g.box(-S(.215),S(.255),-S(.01),S(.215),S(.275),S(.135),gold,21);
+    const cy=S(.3),cz=S(.137);for(let k=0;k<3;k++){const x=S(-.05+k*.05);g.tri([x-S(.025),cy,cz],[x+S(.025),cy,cz],[x,cy+S(.07),cz],gold,gold,gold,21);}g.box(-S(.075),cy-S(.02),cz-.005,S(.075),cy,cz+.005,gold,21);
+    for(const x of [-.05,0,.05])g.ell(S(x),cy+S(.075),cz,.012,.012,.012,[.85,.1,.2],8,5,21);}
+  if(lv===11){const R=mulberry32(11);for(let k=0;k<12;k++){const a=R()*Math.PI*2,y=S(.08+R()*.38),x=Math.cos(a)*S(.2),z=Math.sin(a)*S(.12);if(z<-S(.02))continue;
+    const r=S(.025+R()*.02),c=[.75+.25*R(),.95,1];g.tri([x,y+r,z+.01],[x-r,y,z+.01],[x,y-r,z+.01],c,c,c,21);g.tri([x,y+r,z+.01],[x,y-r,z+.01],[x+r,y,z+.01],c,c,c,21);}}
+  if(lv===12)for(let k=0;k<5;k++){const a=k/5*Math.PI*2;g.ell(Math.cos(a)*S(.08),S(.6),Math.sin(a)*S(.06),S(.03),S(.03),S(.03),[[.96,.3,.3],[1,.6,.22],[.98,.88,.3],[.35,.78,.38],[.3,.55,.95]][k],8,5,0);}
+  if(lv===13){for(let k=0;k<6;k++){const y=S(.08+k*.085);g.tri([-S(.025),y,-S(.11)],[S(.025),y,-S(.11)],[0,y+S(.03),-S(.2)],[.9,.75,.4],[.9,.75,.4],[1,.95,.7],0);
+      g.tri([-S(.025),y,-S(.11)],[0,y+S(.03),-S(.2)],[S(.025),y,-S(.11)],[.9,.75,.4],[1,.95,.7],[.9,.75,.4],0);}
+    for(const sd of [-1,1]){const r=[sd*S(.17),S(.45),-S(.04)];for(let k=0;k<3;k++){const t=[sd*S(.42),S(.62-k*.12),-S(.12-k*.02)],u=[sd*S(.42),S(.5-k*.12),-S(.12-k*.02)];
+      g.tri(r,t,u,[.6,.12,.14],[.75,.2,.18],[.6,.12,.14],0);}g.path([r,[sd*S(.3),S(.6),-S(.09)],[sd*S(.42),S(.63),-S(.12)]],.012,.008,6,[.35,.07,.08],0);}}
+  return g;};
+
 </script>
 <script>
 {
@@ -2014,6 +2184,11 @@ void main(){
   float rp=sin(wp.x*1.5+wp.y*.45+vnoise(wp*.22)*7.);
   float ripK=(1.-vG)*vSand*(1.-smoothstep(.0,.05,vD))*(1.-smoothstep(.2,.6,fw));
   n=normalize(n+vec3(rp*.08,0.,rp*.025)*ripK);
+  float rk2=ripK*(1.-smoothstep(.02,.075,fw)),lee=0.;
+  if(rk2>0.)rk2*=smoothstep(.22,.62,vnoise(wp*.33+1.7));   // ripples come and go in patches
+  if(rk2>0.){vec2 rd=vec2(.958,.287);float ph=dot(wp,rd)*23.+vnoise(wp*.7)*9.+vnoise(wp*2.1)*2.,f=fract(ph*.15915);
+    float sl=f<.72?smoothstep(0.,.12,f)*1.39:-smoothstep(1.,.88,f)*2.6;lee=smoothstep(.74,.82,f)*smoothstep(1.,.95,f);
+    n=normalize(n-vec3(rd.x,0.,rd.y)*sl*.03*rk2);}
   float sandy=smoothstep(.3,.7,vSand+(mid-.5)*.45);
   vec3 col=sand;
   if(sandy<1.){
@@ -2026,6 +2201,13 @@ void main(){
   rock*=1.-steep*.22*smoothstep(.45,.8,vnoise(vec2(wp.x*1.3+wp.y*1.3,vPos.y*.15)));
   rock=mix(rock,mix(vec3(.90,.70,.52),vec3(.62,.58,.54),uSea.z>.5?1.-smoothstep(16.,21.,vPos.y):0.),(1.-steep)*.35);
   rock*=.93+.1*fine*fineK+.06*mid;
+  float rkK=(1.-sandy)*(1.-smoothstep(.1,.3,fw));
+  if(rkK>0.){vec2 q=vec2(wp.x+wp.y*.31,vPos.y*1.25+wp.y*.42)*1.7;float a=vnoise(q),bx=vnoise(q+vec2(.11,0.)),by=vnoise(q+vec2(0.,.11));
+    n=normalize(n+vec3(a-bx,(a-by)*.4,a-by)*2.6*rkK);
+    float jv=1.-abs(vnoise(vec2(q.x*.5,q.y*.07)+3.3)*2.-1.);   // upright joints in the rock, the layers already show
+    rock*=1.-.3*smoothstep(.955,.99,jv)*rkK;
+    float lich=smoothstep(.6,.72,vnoise(wp*1.9+3.)+.1*fine)*smoothstep(.5,.8,n.y)*rkK;
+    rock=mix(rock,uSea.z>.5?vec3(.62,.64,.5):mix(vec3(.82,.6,.3),vec3(.66,.66,.48),step(.5,mid)),lich*.45);}
   col=mix(rock,sand,sandy);
   }
   if(uMoss.z>0.){float dm=length(wp-uMoss.xy);if(dm<uMoss.z){
@@ -2045,6 +2227,11 @@ void main(){
     col*=1.-psh*.28*sandy*fineK*(1.-vG);
     col=mix(col,pc,m);
   }
+  float gk=(1.-smoothstep(.018,.06,fw))*sandy*(1.-vG);
+  if(gk>0.){vec2 g2=wp*26.,g2i=floor(g2),g2f=fract(g2);float gh=hash12(g2i+7.1);vec2 gc=vec2(hash12(g2i+1.7),hash12(g2i+4.3))*.56+.22;
+    float gr=.12+.22*hash12(g2i+9.3),gm=1.-smoothstep(gr*.6,gr,length(g2f-gc));col*=(1.+(gh-.5)*.14*gm*gk)*(.975+.05*vnoise(wp*41.)*gk);
+    if(gh>.955)col=mix(col,gh>.985?vec3(1.,.97,.92):vec3(.52,.4,.31),gm*gk*.45);
+    col*=1.-.025*lee*gk*rk2;}
   float wetA=max(clamp(vWet,0.,1.),uWetR*.75*(1.-ck));col=mix(col,col*vec3(.66,.62,.58),wetA*.85);
   if(vG>.005){
   float gn=fbm(wp*.35)*.7+vnoise(wp*1.9)*.3;
@@ -2090,7 +2277,9 @@ void main(){
     lit=mix(lit,vec3(.97,.98,.97)*(.85+.15*vSh)*(uAmb*.75+uLight*.25),edge*(.3+.45*bub)*.8);
   }
   float spK=(1.-smoothstep(.06,.22,fw))*sandy*(1.-vG)*(1.-uw);
-  if(spK>0.){vec2 sg=floor(wp*9.);float sr=hash12(sg);if(sr>.988){float tw=pow(max(dot(reflect(-uSun,n),V),0.),4.)*(.5+.5*sin(uTime*3.+sr*60.));lit+=vec3(1.,.95,.85)*tw*.55*spK*vSh*uLight;}}
+  spK*=1.-smoothstep(.0,.1,vG);
+  if(spK>0.){vec2 sgp=wp*9.,sg=floor(sgp);float sr=hash12(sg);if(sr>.988){vec2 sc=vec2(hash12(sg+3.1),hash12(sg+5.7))*.6+.2;float dot0=1.-smoothstep(.04,.13,length(fract(sgp)-sc));
+    float tw=pow(max(dot(reflect(-uSun,n),V),0.),4.)*(.5+.5*sin(uTime*3.+sr*60.));lit+=vec3(1.,.95,.85)*tw*.9*dot0*spK*vSh*uLight;}}
   lit*=vec3(1.03,1.,.97);lit=mix(lit,lit*vec3(.9,.96,1.07),(1.-sh)*.55);
   if(uBrush.w>0.){float bd=length(wp-uBrush.xy),fw=uBrush.w<.9?.07:.34;float ring=1.-smoothstep(fw*.3,fw,abs(bd-uBrush.z));lit=mix(lit,vec3(1.),ring*(uBrush.w<.9?uBrush.w:.85));lit=mix(lit,lit*1.06+.02,step(bd,uBrush.z)*(uBrush.w<.9?.3:.6));}
   o=vec4(fogIt(lit,vPos),1.);
@@ -2155,6 +2344,10 @@ void main(){
   vec2 q=wp*1.6+vec2(uTime*.33,uTime*.21);
   float b0=vnoise(q);vec2 g2=vec2(vnoise(q+vec2(e,0))-b0,vnoise(q+vec2(0,e))-b0)/e;
   vec3 n=normalize(vN+vec3(-gr.x,0.,-gr.y)*(.07+.1*min(spd,2.))+vec3(-g2.x,0.,-g2.y)*.05);
+  float fwW=length(fwidth(wp)),ck2=1.-smoothstep(.04,.2,fwW);
+  if(ck2>0.){vec2 q3=wp*4.3+vec2(-uTime*.62,uTime*.47)-vel*uTime*.3,q4=wp*7.9+vec2(uTime*.41,-uTime*.73);float c0=vnoise(q3),c1=vnoise(q4);
+    vec2 g3=vec2(vnoise(q3+vec2(.1,0.))-c0,vnoise(q3+vec2(0.,.1))-c0)*10.+vec2(vnoise(q4+vec2(.1,0.))-c1,vnoise(q4+vec2(0.,.1))-c1)*6.;
+    n=normalize(n+vec3(-g3.x,0.,-g3.y)*.022*ck2);}
   if(uRain>.01&&uSkirt<.5){vec2 rg=wp*1.25,rb=floor(rg-.5),rr=vec2(0.);
     for(int k=0;k<4;k++){vec2 ci=rb+vec2(float(k&1),float(k>>1));float h=hash12(ci+7.7),tt=fract(uTime*.85+h);vec2 cp=ci+vec2(hash12(ci+1.3),hash12(ci+2.9));
       vec2 dv=rg-cp;float dd=length(dv),ring=exp(-pow((dd-tt*.75)*13.,2.))*(1.-tt)*step(h,uRain*.9+.1);rr+=dv/(dd+.001)*ring;}
@@ -2255,6 +2448,7 @@ void main(){
     if(part==11)p*=step(1.5,mod(fl,4.));if(part==12)p*=step(3.5,fl);
     p.y+=abs(sin(ph))*.04*g2;}
   if(part==5&&K8)p.z+=sin(uTime*7.+p.x*2.6+aI0.x)*.13*p.x;
+  if(part==19)p+=aNrm*sin(uTime*(5.+uRain*4.)+dot(aPos,vec3(7.1,5.3,6.7))+aI0.x*1.3)*.022;
   p*=s;
   float cr=cos(aI0.w),sr=sin(aI0.w);
   vec3 nrm=aNrm;
@@ -2301,13 +2495,18 @@ vec3 caveRock(vec3 P,vec3 n,vec3 a){vec2 wp=P.xz;float fw=length(fwidth(wp)),fin
   rock=mix(rock,vec3(.90,.70,.52),(1.-steep)*.35);rock*=.93+.1*fine*fineK+.06*mid;
   vec3 sand=mix(vec3(.95,.80,.60),vec3(.89,.71,.52),smoothstep(.3,.75,fbm(wp*.03)));sand*=.955+.07*mid+.05*fine*fineK;
   return mix(rock,sand,smoothstep(.3,.7,a.r+(mid-.5)*.45))*a.b;}
-void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ndl=max(dot(n,uSun),0.);vec3 c=vCol;
+void main(){vec3 n=normalize(vN);bool lf=vPart==19;if(!gl_FrontFacing&&!lf)n=-n;float ndl=max(dot(n,uSun),0.);vec3 c=vCol;
+  if(vPart==18){float lv=vnoise(vPos.xz*4.7+vPos.y*3.1);c*=.74+.48*lv;}
+  else if(vPart==23){float b=vnoise(vec2((vPos.x+vPos.z)*8.,vPos.y*1.1))*.65+vnoise(vec2((vPos.x-vPos.z)*17.,vPos.y*2.6))*.35;c*=.72+.5*b;}
+  else if(uKind>4.5&&uKind<5.5){float gr=vnoise(vPos.xz*4.3+vPos.y*3.1)*.6+vnoise(vec2(vPos.x-vPos.z,vPos.y)*15.)*.4;c*=.86+.26*gr;
+    float cr=1.-abs(vnoise(vec2(vPos.x+vPos.y*.7,vPos.z-vPos.y*.5)*1.6)*2.-1.);c*=1.-.22*smoothstep(.955,.99,cr);}
   if(uKind>6.5&&uKind<7.5){float gr=vnoise(vPos.xz*7.+vPos.y*6.)*.55+vnoise(vec2(vPos.x-vPos.z,vPos.y)*13.)*.45;c*=.9+.16*gr;}
   bool rk=uKind>19.5&&uKind<20.5;if(rk)c=caveRock(vPos,n,vCol);
   float sh=vSh,ck=0.;vec3 lamp=vec3(0.);
   if(uCaveB.w>.5&&length(vPos.xz-uCaveA.xy)<18.){ck=(rk&&vCol.g<.5)?0.:caveIn(vPos);lamp=caveLamp(vPos,n);sh*=1.-ck;ck*=1.-.6*caveDay(vPos,n);}
   vec3 lit=c*(vec3(1.,.93,.82)*1.1*ndl*sh*uLight+mix(vec3(.40,.34,.29),vec3(.54,.62,.70),n.y*.5+.5)*.68*uAmb*(1.-.82*ck)+lamp);
   if(uKind>6.5&&uKind<7.5)lit+=c*vec3(.95,.8,.6)*.2*(1.-max(n.y,0.))*uLight;
+  if(lf){vec3 V=normalize(uEye-vPos);lit+=c*vec3(1.,.96,.62)*uLight*sh*(.32*max(dot(-n,uSun),0.)+.22*pow(max(dot(-V,uSun),0.),4.));}
   if(uKind>1.5&&(uKind<4.5||uKind>5.5)&&!rk){vec3 V=normalize(uEye-vPos);lit+=uLight*pow(max(dot(n,normalize(uSun+V)),0.),40.)*.12*sh;}
   if(uKind>11.5&&uKind<12.5&&(vPart==3||vPart==4)){vec3 V=normalize(uEye-vPos);lit+=c*uLight*max(dot(-n,uSun),0.)*.35;}
   if(vPart==8)lit=mix(lit,vec3(1.,.74,.38)*1.55,uNight*.92);
@@ -2514,6 +2713,10 @@ Object.assign(MD,{willow:mkModel(MODELS.willow(),1200),acacia:mkModel(MODELS.aca
   villager:mkModel(MODELS.villager(),14),lantern:mkModel(MODELS.lantern(),40),crop:mkModel(MODELS.crop(),470),fieldSoil:mkModel(MODELS.fieldSoil(),6),millHut:mkModel(MODELS.millHut(),2),wheel:mkModel(MODELS.wheel(),2),
   sailboat:mkModel(MODELS.sailboat(),1),rowboat:mkModel(MODELS.rowboat(),1),
   tropA:mkModel(MODELS.tropFish(0),12),tropB:mkModel(MODELS.tropFish(1),12),tropC:mkModel(MODELS.tropFish(2),12),jelly:mkModel(MODELS.jelly(),10)});
+// close up every tree shows its leaves (the nearest ones, up to TREE_HI_N of them), further away the smooth crowns of the same size and colour
+Object.assign(MD,{palmHi:mkModel(MODELS.palmHi(),80),treeHi:mkModel(MODELS.treeHi(),80),bushHi:mkModel(MODELS.bushHi(),80),willowHi:mkModel(MODELS.willowHi(),50),acaciaHi:mkModel(MODELS.acaciaHi(),50),datePalmHi:mkModel(MODELS.datePalmHi(),50)});
+const TREE_HI=[MD.palmHi,MD.treeHi,MD.bushHi,MD.willowHi,MD.acaciaHi,MD.datePalmHi],TREE_HI_N=56,TREE_HI_R=42;
+Object.assign(MD,{rockHi0:mkModel(MODELS.rockHi(0),120),rockHi1:mkModel(MODELS.rockHi(1),120),rockHi2:mkModel(MODELS.rockHi(2),120)});const ROCK_HI=[MD.rockHi0,MD.rockHi1,MD.rockHi2];
 const TREE_M=[MD.palm,MD.tree,MD.bush,MD.willow,MD.acacia,MD.datePalm],ROCK_M=[MD.rock0,MD.rock1,MD.rock2],HOUSE_M=[MD.cottage,MD.hut,MD.beachhut,MD.house2];
 function flush(m){if(m.n){gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.data,0,m.n*8);}}
 function put8(m,a,b,c,d,e,f,g,h){if(m.n>=m.max)return;const o=m.n*8,D=m.data;D[o]=a;D[o+1]=b;D[o+2]=c;D[o+3]=d;D[o+4]=e;D[o+5]=f;D[o+6]=g;D[o+7]=h;m.n++;}
@@ -2708,14 +2911,18 @@ function boulderTick(){const B=sim.boulders;let ch=false;for(const b of B){if(b.
 
 // ================= instance building =================
 function buildStatic(){
-  for(const m of TREE_M)m.n=0;
-  for(const t of trees)if(inBox(t.x,t.z))put8(TREE_M[t.type],t.x,t.z,t.s,t.rot,t.born,t.died,t.seed,shadowAtCPU(t.x,t.z));
-  for(const m of ROCK_M)m.n=0;
-  for(const b of sim.boulders)if(inBox(b.x,b.y)){const k=b.lift?Math.min(1,(gameTime-b.lift)/0.6):0;put8(ROCK_M[b.v],b.x,b.y,b.s*(1-k*k),b.rot+k*1.5,(b.off||0)-k*2.2,0,b.v*0.13+b.s*0.07,shadowAtCPU(b.x,b.y));}
+  for(const m of TREE_M)m.n=0;for(const m of TREE_HI)m.n=0;
+  const ex=eye[0],ey=eye[1],ez=eye[2],R2=TREE_HI_R*TREE_HI_R,near=[];
+  for(const t of trees){if(!inBox(t.x,t.z))continue;const dx=t.x-ex,dz=t.z-ez,dy=Math.max(0,ey-hAt(t.x,t.z)-6),d2=dx*dx+dz*dz+dy*dy;
+    if(d2<R2)near.push([d2,t]);else put8(TREE_M[t.type],t.x,t.z,t.s,t.rot,t.born,t.died,t.seed,shadowAtCPU(t.x,t.z));}
+  if(near.length>TREE_HI_N)near.sort((a,b)=>a[0]-b[0]);
+  for(let k=0;k<near.length;k++){const t=near[k][1],hi=k<TREE_HI_N&&TREE_HI[t.type].n<TREE_HI[t.type].max;put8((hi?TREE_HI:TREE_M)[t.type],t.x,t.z,t.s,t.rot,t.born,t.died,t.seed,shadowAtCPU(t.x,t.z));}
+  for(const m of ROCK_M)m.n=0;for(const m of ROCK_HI)m.n=0;
+  for(const b of sim.boulders)if(inBox(b.x,b.y)){const k=b.lift?Math.min(1,(gameTime-b.lift)/0.6):0,dx=b.x-ex,dz=b.y-ez,dy=Math.max(0,ey-hAt(b.x,b.y)-6);put8((dx*dx+dz*dz+dy*dy<3600&&ROCK_HI[b.v].n<ROCK_HI[b.v].max?ROCK_HI:ROCK_M)[b.v],b.x,b.y,b.s*(1-k*k),b.rot+k*1.5,(b.off||0)-k*2.2,0,b.v*0.13+b.s*0.07,shadowAtCPU(b.x,b.y));}
   for(const m of HOUSE_M)m.n=0;
   for(const h of houses)if(inBox(h.x,h.z))put8(HOUSE_M[h.type],h.x,h.z,h.s,h.rot,h.born,h.died,h.seed,shadowAtCPU(h.x,h.z));
   MD.flag.n=0;MD.castle.n=0;for(const c of castles)if(inBox(c.x,c.z)){put8(MD.castle,c.x,c.z,c.r,c.rot,c.born,c.died,c.ys||1,shadowAtCPU(c.x,c.z));put8(MD.flag,c.x,c.z,0.35+c.r*0.15,c.rot,c.born,c.died,c.seed,0.75*c.r*(c.ys||1));}
-  for(const m of [...TREE_M,...ROCK_M,...HOUSE_M,MD.flag,MD.castle])flush(m);
+  for(const m of [...TREE_M,...TREE_HI,...ROCK_M,...ROCK_HI,...HOUSE_M,MD.flag,MD.castle])flush(m);
 }
 function buildAnimals(){
   for(const k of ['deer','rabbit','duck','crab','bird','gull'])MD[k].n=0;
@@ -4045,14 +4252,14 @@ function extrasTick(dt){atlasTick(dt);}
 
 // ================= first-person mode: walk the desert with a shovel, sell sand, buy better tools =================
 var fpOn=false;
-const FPC={bag:[120,260,550,1200,2600,5500],bagCost:[90,220,500,1150,2600],
+const FPC={bag:[120,260,550,1200,2600,5500,9000,14000,22000,34000,52000,80000,120000,180000],bagCost:[90,220,500,1150,2600,4800,8000,13000,21000,33000,50000,76000,115000],
   spd:[0.95,0.78,0.64,0.53,0.44,0.36],spdCost:[80,190,420,950,2100],
   size:[0.85,1.0,1.15,1.32,1.5,1.7],sizeCost:[100,240,540,1200,2700],
   dep:[0.22,0.28,0.35,0.43,0.52,0.62],depCost:[90,210,480,1080,2400],
   boot:[4.2,5.4,6.8,8.4],bootCost:[180,520,1300],
   kg:160,pickCost:300,canCost:120,seedCost:25,canCap:0.5,greenStep:25,greenPay:5,treePay:40,reach:3.8,eye:2.0};
 const FP_MAT=['Obyčejná','Ocelová','Měděná','Zlatá','Diamantová','Ohnivá'];
-const FP={x:N/2,z:N/2,y:0,vx:0,vz:0,vy:0,yaw:0,pitch:-0.2,money:0,sand:0,lv:{spd:0,size:0,dep:0,bag:0,boot:0},pick:false,can:false,seeds:0,water:0,tool:'shovel',
+const FP={x:N/2,z:N/2,y:0,vx:0,vz:0,vy:0,yaw:0,pitch:-0.2,money:0,sand:0,lv:{spd:0,size:0,dep:0,bag:0,boot:0,vp:0,vn:0,vr:0,jp:0},pick:false,can:false,vac:false,jack:false,seeds:0,water:0,tool:'shovel',
   stall:null,cave:null,inCave:0,greenPaid:0,planted:[],way:null,
   jx:0,jy:0,joy:null,look:new Map(),keys:new Set(),held:0,act:null,heap:0,bob:0,walkK:0,tgt:null,near:null,hudT:0,slowT:0,fov:1,V:null,payAcc:0,payT:0,msgAt:{}};
 const fpBagCap=()=>FPC.bag[FP.lv.bag];
@@ -4063,10 +4270,10 @@ const fmtN=n=>Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 function fpSet(on){
   fpOn=on;document.body.classList.toggle('fp',on);$('#fpHud').hidden=!on;
   FP.joy=null;FP.look.clear();FP.keys.clear();FP.held=0;FP.act=null;FP.jx=FP.jy=0;FP.vx=FP.vz=FP.vy=0;$('#shop').hidden=true;
-  if(on){fpGL();fpToolsUI();fpHud(true);fpThumbWarm();}else brushVis[3]=0;
+  if(on){fpGL();fpToolsUI();fpHud(true);fpThumbWarm();}else{brushVis[3]=0;fpContStop();}
 }
 function fpNewWorld(){
-  Object.assign(FP,{money:0,sand:0,lv:{spd:0,size:0,dep:0,bag:0,boot:0},pick:false,can:false,seeds:0,water:0,tool:'shovel',planted:[],way:null,greenPaid:sim.green*NN,cave:null,stall:null});
+  Object.assign(FP,{money:0,sand:0,lv:Object.assign({},FP_LV0),pick:false,can:false,vac:false,jack:false,seeds:0,water:0,tool:'shovel',planted:[],way:null,greenPaid:sim.green*NN,cave:null,stall:null});
   const c=fpCaveFind();
   if(c){fpCaveDig(c);fpCaveSet(c);const s=fpCaveStart(c);FP.x=s[0];FP.z=s[1];FP.yaw=s[2];FP.pitch=-0.05;}
   else fpStallPlace();
@@ -4086,10 +4293,10 @@ function fpStallPlace(){
     const dh=(h0-H[i])*w;if(dh>0)S[i]+=dh;else{const q=Math.min(-dh,S[i]);S[i]-=q;}H[i]=R[i]+S[i];}sim.markArea(best.x-4,best.z-4,best.x+4,best.z+4,10,20);}
   FP.x=best.x+ux*0.42;FP.z=best.z+uz*0.42;FP.yaw=Math.atan2(ux/ul,-uz/ul);FP.pitch=-0.1;
 }
-function fpSave(o){o.fp={money:FP.money,sand:FP.sand,lv:FP.lv,pick:FP.pick,can:FP.can,seeds:FP.seeds,water:FP.water,tool:FP.tool,greenPaid:FP.greenPaid,
+function fpSave(o){o.fp={money:FP.money,sand:FP.sand,lv:FP.lv,pick:FP.pick,can:FP.can,vac:FP.vac,jack:FP.jack,seeds:FP.seeds,water:FP.water,tool:FP.tool,greenPaid:FP.greenPaid,
   cave:FP.cave?fpCaveSave(FP.cave):null,stall:!FP.cave&&FP.stall?[FP.stall.x,FP.stall.z,FP.stall.rot]:null,p:[FP.x,FP.z,FP.yaw,FP.pitch],planted:FP.planted.filter(p=>!p.tree.died).map(p=>[p.tree.x,p.tree.z,gameTime-p.t0])};}
 function fpLoad(o){const s=o.fp;if(!s){fpNewWorld();return;}
-  Object.assign(FP,{money:s.money||0,sand:s.sand||0,lv:Object.assign({spd:0,size:0,dep:0,bag:0,boot:0},s.lv||{}),pick:!!s.pick,can:!!s.can,seeds:s.seeds||0,water:s.water||0,tool:s.tool||'shovel',greenPaid:s.greenPaid||0,way:null,planted:[]});
+  Object.assign(FP,{money:s.money||0,sand:s.sand||0,lv:Object.assign({},FP_LV0,s.lv||{}),pick:!!s.pick,can:!!s.can,vac:!!s.vac,jack:!!s.jack,seeds:s.seeds||0,water:s.water||0,tool:s.tool||'shovel',greenPaid:s.greenPaid||0,way:null,planted:[]});
   FP.cave=null;FP.stall=null;
   if(s.cave){const c=fpCaveLoad(s.cave);if(c)fpCaveSet(c);}
   else{const c=fpCaveFind();   // a save from before the cave: the shop moves into the rock
@@ -4169,13 +4376,13 @@ function fpMove(dt){
 }
 
 // ---------- what the tool points at ----------
-function fpTarget(){const e=fpEye(),d=fpDir(),reach=FPC.reach+0.15*FP.lv.size;let hit=null,prev=0.3;
+function fpTarget(){const e=fpEye(),d=fpDir(),reach=FP.tool==='vac'?FPC.vr[FP.lv.vr]:FPC.reach+0.15*FP.lv.size;let hit=null,prev=0.3;
   for(let t=0.35;t<=reach;t+=0.07){const x=e[0]+d[0]*t,y=e[1]+d[1]*t,z=e[2]+d[2]*t;
     if(y<=hAt(x,z)){let a=prev,b=t;for(let j=0;j<8;j++){const m=(a+b)/2;if(e[1]+d[1]*m<=hAt(e[0]+d[0]*m,e[2]+d[2]*m))b=m;else a=m;}hit=[e[0]+d[0]*b,e[2]+d[2]*b];break;}prev=t;}
   if(!hit){const fx=Math.sin(FP.yaw),fz=-Math.cos(FP.yaw);hit=[FP.x+fx*1.7,FP.z+fz*1.7];}   // looking up: the spot just in front of your feet
   FP.tgt=hit;
 }
-const fpRing=()=>FP.tool==='shovel'?FPC.size[FP.lv.size]:FP.tool==='pick'?0.95:FP.tool==='can'?1.3:0.6;
+const fpRing=()=>FP.tool==='shovel'?FPC.size[FP.lv.size]:FP.tool==='vac'?FPC.vn[FP.lv.vn]:FP.tool==='jack'?1.15:FP.tool==='pick'?0.95:FP.tool==='can'?1.3:0.6;
 
 // ---------- the tools' work on the ground ----------
 function fpKernel(x,z,Re){const x0=Math.max(2,Math.floor(x-Re)),x1=Math.min(N-3,Math.ceil(x+Re)),z0=Math.max(2,Math.floor(z-Re)),z1=Math.min(N-3,Math.ceil(z+Re)),L=[];let W=0;
@@ -4211,7 +4418,7 @@ function fpPlant(x,z){const i=cellOf(x,z);
 
 // ---------- actions: each one is a short animation; its effect happens at the moment the tool hits the ground ----------
 function fpStart(which){
-  if(FP.act||!ready||!help.hidden)return;const t=FP.tool;
+  if(FP.act||!ready||!help.hidden)return;const t=FP.tool;if(t==='vac'||t==='jack')return;   // those run while you hold the button (fpCont)
   if(t==='shovel'){
     if(which==='main'){if(FP.sand>=fpBagCap()-0.5){fpMsg('Batoh je plný! Prodej písek v obchodě v jeskyni, nebo ho vysyp.');fpWayShop();return;}FP.act={k:'dig',t:0,T:FPC.spd[FP.lv.spd],hit:0.38};}
     else{if(FP.sand<0.5){fpMsg('Batoh je prázdný.');return;}FP.act={k:'dump',t:0,T:Math.max(0.55,FPC.spd[FP.lv.spd]*1.05),hit:0.55};}}
@@ -4285,10 +4492,11 @@ const FP_SHINE=[0.35,0.7,0.75,0.9,1.0,0.6];
 const TH={sh:(m,s,d)=>fpThumb('sh'+m+s+d,()=>MODELS.fpShovel(m,s,d,1),{rz:-0.82,ry:0.62,rx:0.32,shine:FP_SHINE[m],glow:m===5?0.9:0,zoom:1.08}),
   bag:l=>fpThumb('bag'+l,()=>MODELS.fpBag(l),{ry:0.55,rx:0.22}),boots:l=>fpThumb('boot'+l,()=>MODELS.fpBoots(l),{ry:0.75,rx:0.38}),
   pick:()=>fpThumb('pick',()=>MODELS.fpPick(1),{ry:1.57,rz:-0.78,rx:0.25,shine:0.5,zoom:1.08}),can:()=>fpThumb('can',()=>MODELS.fpCan(1),{ry:-1.25,rx:0.3,shine:0.35}),
-  seed:()=>fpThumb('seed',()=>MODELS.fpSeed(1),{rx:0.35}),sand:()=>fpThumb('sand',()=>MODELS.sandPile(),{rx:0.42,zoom:1.05})};
+  seed:()=>fpThumb('seed',()=>MODELS.fpSeed(1),{rx:0.35}),
+  vac:(p,n,r)=>fpThumb('vac'+p+n+r,()=>MODELS.fpVac(p,n,r,1),{rz:-1.0,ry:0.5,rx:0.35,shine:0.6,glow:0.7,zoom:1.05}),jack:l=>fpThumb('jack'+l,()=>MODELS.fpJack(l,1),{rz:0.18,ry:0.6,rx:0.25,shine:0.6,glow:0.7,zoom:1.08}),sand:()=>fpThumb('sand',()=>MODELS.sandPile(),{rx:0.42,zoom:1.05})};
 // draw the pictures you are about to need, one at a time, while you play
 function fpThumbWarm(){const L=FP.lv,q=[()=>TH.sand(),()=>TH.sh(L.spd,L.size,L.dep),()=>TH.sh(Math.min(5,L.spd+1),L.size,L.dep),()=>TH.sh(L.spd,Math.min(5,L.size+1),L.dep),()=>TH.sh(L.spd,L.size,Math.min(5,L.dep+1)),
-  ()=>TH.bag(Math.min(5,L.bag+1)),()=>TH.boots(Math.min(3,L.boot+1)),()=>TH.pick(),()=>TH.can(),()=>TH.seed()];
+  ()=>TH.bag(Math.min(FPC.bag.length-1,L.bag+1)),()=>TH.boots(Math.min(3,L.boot+1)),()=>TH.pick(),()=>TH.can(),()=>TH.seed(),()=>TH.vac(L.vp,L.vn,L.vr),()=>TH.jack(L.jp)];
   let k=0;const step=()=>{if(!fpOn||k>=q.length)return;if(shopEl.hidden&&ready)try{q[k++]();}catch(e){k=q.length;}setTimeout(step,180);};setTimeout(step,1500);}
 
 // ---------- the shop: a catalog with pictures ----------
@@ -4299,29 +4507,41 @@ function fpShopRender(){const L=FP.lv,kg=Math.floor(FP.sand),cap=fpBagCap();FP.s
   $('#shopT').textContent=FP.near==='village'?'Vesnice':'Obchod v jeskyni';$('#shopMoney').textContent=fmtN(FP.money)+' 💰';
   $('#sellImg').src=TH.sand();$('#sellT').textContent=kg>0?fmtN(kg)+' kg písku':'Batoh je prázdný';$('#sellS').textContent=kg>0?'Dostaneš '+fmtN(kg)+' 💰':'Nakopej písek a přines ho.';
   const sb=$('#sellB');sb.textContent='Prodat';sb.disabled=kg<=0;
-  const dots=(lv,mx)=>'<span class="dots">'+Array.from({length:mx},(_,k)=>'<i'+(k<lv?' class="on"':'')+'></i>').join('')+'</span>';
+  const dots=(lv,mx)=>'<span class="dots'+(mx>8?' many':'')+'">'+Array.from({length:mx},(_,k)=>'<i'+(k<lv?' class="on"':'')+'></i>').join('')+'</span>';
   const nx=(a,lv)=>lv<a.length?a[lv]:null,buy=(id,cost,own)=>cost==null?'<em class="own">'+own+'</em>':'<button class="sbuy" data-b="'+id+'"'+(FP.money<cost?' disabled':'')+'>'+fmtN(cost)+' 💰</button>';
   const pic=(img,badge)=>'<div class="spic"><img src="'+img+'" alt="">'+(badge?'<span class="sbadge">'+badge+'</span>':'')+'</div>';
   const card=(id,img,badge,name,desc,lv,mx,cost,own)=>'<div class="scard'+(cost==null?' done':'')+'">'+pic(img,badge)+'<b>'+name+'</b><small>'+desc+'</small>'+(mx?dots(lv,mx):'')+buy(id,cost,own)+'</div>';
-  const sp=Math.min(5,L.spd+1),sz=Math.min(5,L.size+1),dp=Math.min(5,L.dep+1),bg=Math.min(5,L.bag+1),bt=Math.min(3,L.boot+1),kgS=Math.round(fpScoopV()*FPC.kg);
+  const sp=Math.min(5,L.spd+1),sz=Math.min(5,L.size+1),dp=Math.min(5,L.dep+1),bg=Math.min(FPC.bag.length-1,L.bag+1),bt=Math.min(3,L.boot+1),kgS=Math.round(fpScoopV()*FPC.kg);
   let h='<div class="scat">Lopata</div><div class="sgrid">';
   h+='<div class="scard mine">'+pic(TH.sh(L.spd,L.size,L.dep),'')+'<span class="lbl">Tvoje lopata</span><b>'+FP_MAT[L.spd]+'</b><span class="chips"><i>⚡ '+fmtD(FPC.spd[L.spd],2)+' s</i><i>⌀ '+fmtD(FPC.size[L.size]*2,1)+' m</i><i>⬇ '+Math.round(FPC.dep[L.dep]*100)+' cm</i><i>≈ '+kgS+' kg</i></span></div>';
   h+=card('spd',TH.sh(sp,L.size,L.dep),'⚡','Rychlost',L.spd<5?FP_MAT[sp]+' lopata, kope rychleji ('+fmtD(FPC.spd[sp],2)+' s).':'Nejrychlejší lopata.',L.spd,5,nx(FPC.spdCost,L.spd),'✓ Max');
   h+=card('size',TH.sh(L.spd,sz,L.dep),'↔','Velikost',L.size<5?'Širší list nabere víc (⌀ '+fmtD(FPC.size[sz]*2,1)+' m).':'Největší list.',L.size,5,nx(FPC.sizeCost,L.size),'✓ Max');
   h+=card('dep',TH.sh(L.spd,L.size,dp),'⬇','Hloubka',L.dep<5?'Delší list kope hlouběji ('+Math.round(FPC.dep[dp]*100)+' cm).':'Nejdelší list.',L.dep,5,nx(FPC.depCost,L.dep),'✓ Max');
   h+='</div><div class="scat">Výbava a nářadí</div><div class="sgrid">';
-  h+=card('bag',TH.bag(bg),'🎒','Batoh',L.bag<5?'Unese '+fmtN(FPC.bag[bg])+' kg písku (teď '+fmtN(cap)+').':'Největší batoh: '+fmtN(cap)+' kg.',L.bag,5,nx(FPC.bagCost,L.bag),'✓ Max');
+  const BM=FPC.bag.length-1;
+  h+=card('bag',TH.bag(bg),'🎒',L.bag<BM?FP_BAGS[bg][0]+' batoh':FP_BAGS[BM][0]+' batoh',L.bag<BM?'Unese '+fmtN(FPC.bag[bg])+' kg písku (teď '+fmtN(cap)+' kg, '+FP_BAGS[L.bag][0].toLowerCase()+').':'Největší batoh: '+fmtN(cap)+' kg.',L.bag,BM,nx(FPC.bagCost,L.bag),'✓ Max');
   h+=card('boot',TH.boots(bt),'👟','Boty',L.boot<3?'Chodíš rychleji.':'Nejrychlejší boty.',L.boot,3,nx(FPC.bootCost,L.boot),'✓ Max');
   h+=card('pick',TH.pick(),'','Krumpáč','Rozbije skálu na písek.',0,0,FP.pick?null:FPC.pickCost,'✓ Máš');
   h+=card('can',TH.can(),'','Konev','Nabereš vodu a zaliješ písek, vyroste tráva.',0,0,FP.can?null:FPC.canCost,'✓ Máš');
+  h+='</div><div class="scat">Stroje na písek</div><div class="sgrid">';
+  if(!FP.vac)h+=card('vac',TH.vac(0,0,0),'','Vysavač písku','Nasává písek rovnou do batohu. Drž tlačítko a přejížděj po písku.',0,0,FPC.vacCost,'✓ Máš');
+  else{const vp=Math.min(5,L.vp+1),vn=Math.min(5,L.vn+1),vr=Math.min(5,L.vr+1);
+    h+='<div class="scard mine">'+pic(TH.vac(L.vp,L.vn,L.vr),'')+'<span class="lbl">Tvůj vysavač</span><b>'+FP_VAC_MAT[L.vp]+'</b><span class="chips"><i>⚡ '+FPC.vp[L.vp]+' kg/s</i><i>⌀ '+fmtD(FPC.vn[L.vn]*2,1)+' m</i><i>↔ '+fmtD(FPC.vr[L.vr],1)+' m</i></span></div>';
+    h+=card('vp',TH.vac(vp,L.vn,L.vr),'⚡','Motor',L.vp<5?FP_VAC_MAT[vp]+' vysavač, nasaje '+FPC.vp[vp]+' kg za sekundu.':'Nejsilnější motor.',L.vp,5,nx(FPC.vpCost,L.vp),'✓ Max');
+    h+=card('vn',TH.vac(L.vp,vn,L.vr),'⌀','Hubice',L.vn<5?'Širší hubice nasaje víc najednou (⌀ '+fmtD(FPC.vn[vn]*2,1)+' m).':'Nejširší hubice.',L.vn,5,nx(FPC.vnCost,L.vn),'✓ Max');
+    h+=card('vr',TH.vac(L.vp,L.vn,vr),'↔','Trubka',L.vr<5?'Delší trubka – vysáváš i z dálky ('+fmtD(FPC.vr[vr],1)+' m).':'Nejdelší trubka.',L.vr,5,nx(FPC.vrCost,L.vr),'✓ Max');}
+  if(!FP.jack)h+=card('jack',TH.jack(0),'','Sbíječka','Rozbíjí skálu na písek mnohem rychleji než krumpáč.',0,0,FPC.jackCost,'✓ Máš');
+  else{const jp=Math.min(5,L.jp+1);h+=card('jp',TH.jack(jp),'💥','Sbíječka',L.jp<5?'Silnější sbíječka rozbije '+fmtD(FPC.jp[jp],1)+' m³ skály za sekundu.':'Nejsilnější sbíječka: '+fmtD(FPC.jp[L.jp],1)+' m³/s.',L.jp,5,nx(FPC.jpCost,L.jp),'✓ Max');}
   h+='</div><div class="scard wide">'+pic(TH.seed(),FP.seeds?'×'+FP.seeds:'')+'<div class="txt"><b>Sazenice</b><small>Zasaď strom. Když vyroste, dostaneš '+FPC.treePay+' 💰.</small></div>'+buy('seed',FPC.seedCost,'')+'</div>';
   shopList.innerHTML=h;
 }
 function fpBuy(k){const L=FP.lv;let cost=null;
-  if(k in L){const T={spd:FPC.spdCost,size:FPC.sizeCost,dep:FPC.depCost,bag:FPC.bagCost,boot:FPC.bootCost}[k];if(L[k]<T.length)cost=T[L[k]];}
+  if(k in L){const T={spd:FPC.spdCost,size:FPC.sizeCost,dep:FPC.depCost,bag:FPC.bagCost,boot:FPC.bootCost,vp:FPC.vpCost,vn:FPC.vnCost,vr:FPC.vrCost,jp:FPC.jpCost}[k];if(L[k]<T.length)cost=T[L[k]];}
+  else if(k==='vac'&&!FP.vac)cost=FPC.vacCost;else if(k==='jack'&&!FP.jack)cost=FPC.jackCost;
   else if(k==='pick'&&!FP.pick)cost=FPC.pickCost;else if(k==='can'&&!FP.can)cost=FPC.canCost;else if(k==='seed')cost=FPC.seedCost;
   if(cost==null||FP.money<cost)return;FP.money-=cost;sndCoin();
-  if(k in L){L[k]++;if(k==='spd')toast('Nová lopata: '+FP_MAT[L.spd]+'!',3200);}
+  if(k in L){L[k]++;if(k==='spd')toast('Nová lopata: '+FP_MAT[L.spd]+'!',3200);if(k==='vp')toast(FP_VAC_MAT[L.vp]+' vysavač: '+FPC.vp[L.vp]+' kg za sekundu!',3200);if(k==='bag')toast('Nový batoh: '+FP_BAGS[L.bag][0].toLowerCase()+', unese '+fmtN(FPC.bag[L.bag])+' kg!',3200);}
+  else if(k==='vac'){FP.vac=true;FP.tool='vac';toast('Vysavač je tvůj! Drž Vysávat a přejížděj po písku.',3800);}else if(k==='jack'){FP.jack=true;FP.tool='jack';}
   else if(k==='pick'){FP.pick=true;FP.tool='pick';}else if(k==='can'){FP.can=true;FP.tool='can';}else if(k==='seed'){FP.seeds++;}
   const st=shopList.scrollTop;fpShopRender();shopList.scrollTop=st;fpToolsUI();fpHud(true);
 }
@@ -4337,7 +4557,7 @@ const FP_ICON={shovel:'<svg viewBox="0 0 24 24"><path d="M15 3.5l5.5 5.5M17.7 6.
   pick:'<svg viewBox="0 0 24 24"><path d="M4 9c4.5-4.5 11.5-4.5 16 0"/><path d="M12 6.4V21"/></svg>',
   can:'<svg viewBox="0 0 24 24"><path d="M5 10h9v9H5z" fill="currentColor"/><path d="M14 13l6-5M7 10a3 3 0 0 1 5 0"/></svg>',
   seed:'<svg viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5zM12 15.5c0-3-2.2-5.5-6.5-5.5 0 3 2.2 5.5 6.5 5.5z" fill="currentColor"/></svg>'};
-const fpToolList=()=>['shovel'].concat(FP.pick?['pick']:[],FP.can?['can']:[],FP.seeds>0?['seed']:[]);
+const fpToolList=()=>['shovel'].concat(FP.vac?['vac']:[],FP.jack?['jack']:[],FP.pick?['pick']:[],FP.can?['can']:[],FP.seeds>0?['seed']:[]);
 function fpSetTool(t){if(FP.act)return;FP.tool=t;fpToolsUI();fpHud(true);}
 function fpToolsUI(){const L=fpToolList();if(!L.includes(FP.tool))FP.tool='shovel';const el=$('#fpTools');
   el.innerHTML=L.length>1?L.map(t=>'<button data-ft="'+t+'"'+(t===FP.tool?' class="on"':'')+'>'+FP_ICON[t]+(t==='seed'?'<small>'+FP.seeds+'</small>':'')+'</button>').join(''):'';}
@@ -4348,10 +4568,10 @@ function fpMsg(txt){const now=performance.now();if(FP.msgAt[txt]&&now-FP.msgAt[t
 function fpHud(force){
   $('#fpMoney').textContent=fmtN(FP.money);const cap=fpBagCap();$('#fpBagT').textContent=fmtN(FP.sand)+' / '+fmtN(cap)+' kg';
   $('#fpBagBar').style.width=Math.min(100,100*FP.sand/cap)+'%';$('#fpBag').classList.toggle('full',FP.sand>=cap-0.5);
-  $('#fpBag svg').style.color=['#b5713a','#5f9e3c','#3c7fc2','#8a4fc0','#d9a520','#d2452e'][FP.lv.bag];
+  $('#fpBag svg').style.color=['#b5713a','#5f9e3c','#3c7fc2','#8a4fc0','#d9a520','#d2452e','#9fc7e6','#c9a06a','#6b7a3e','#5fd6ff','#b0203f','#45d0e0','#ff6b8a','#8f1c22'][FP.lv.bag]||'#b5713a';
   const t=FP.tool,act=$('#fpAct'),alt=$('#fpAlt');
-  act.textContent=t==='shovel'?'Kopat':t==='pick'?'Rozbít':t==='can'?(fpCanFill()?'Nabrat':'Zalít'):'Zasadit';
-  alt.hidden=t!=='shovel';
+  act.textContent=t==='shovel'?'Kopat':t==='vac'?'Vysávat':t==='jack'?'Bourat':t==='pick'?'Rozbít':t==='can'?(fpCanFill()?'Nabrat':'Zalít'):'Zasadit';
+  alt.hidden=t!=='shovel'&&t!=='vac';alt.textContent=t==='vac'?'Vyfoukat':'Vysypat';
   const near=FP.near,sb=$('#fpShopB');sb.hidden=!near;if(near)sb.textContent=near==='village'?'Vesnice – obchod':'Obchod';
   const w=FP.way,we=$('#fpWay');
   if(w){const dx=w.x-FP.x,dz=w.z-FP.z,dist=Math.hypot(dx,dz),fx=Math.sin(FP.yaw),fz=-Math.cos(FP.yaw),ang=Math.atan2(fx*dz-fz*dx,fx*dx+fz*dz);
@@ -4363,7 +4583,7 @@ function fpHud(force){
 function fpTick(dt){
   if(!ready)return;
   if(help.hidden&&shopEl.hidden&&menu.hidden)fpMove(dt);else{FP.vx=FP.vz=0;}
-  fpTarget();fpActTick(dt);
+  fpTarget();fpActTick(dt);fpCont(FP.held,dt);
   if(!FP.act&&FP.held&&shopEl.hidden)fpStart(FP.held===1?'main':'alt');
   const t=FP.tgt;if(t&&!photoOn){brushVis[0]=t[0];brushVis[1]=t[1];brushVis[2]=fpRing();brushVis[3]=0.5;}
   if(FP.way)FP.way.t-=dt;
@@ -4560,9 +4780,10 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ndl=max(dot(n,uL)
   MD.stall=mkModel(MODELS.stall(),1);MD.trader=mkModel(MODELS.villager(),1);MD.caveLid=null;MD.caveShop=null;
   FPG={P_SKY,P_VM,tri,vm:{}};
 }
-function fpVM(kind){const key=kind==='shovel'?FP.lv.spd+'_'+FP.lv.size+'_'+FP.lv.dep:kind;let m=FPG.vm[kind];if(m&&m.key===key)return m;
+function fpVM(kind){const L=FP.lv,key=kind==='shovel'?L.spd+'_'+L.size+'_'+L.dep:kind==='vac'?L.vp+'_'+L.vn+'_'+L.vr:kind==='jack'?''+L.jp:kind;let m=FPG.vm[kind];if(m&&m.key===key)return m;
   if(m){for(const b of m.bufs)gl.deleteBuffer(b);gl.deleteVertexArray(m.vao);}
-  m=vmModel(kind==='shovel'?MODELS.fpShovel(FP.lv.spd,FP.lv.size,FP.lv.dep):kind==='pick'?MODELS.fpPick():kind==='can'?MODELS.fpCan():MODELS.fpSeed());m.key=key;FPG.vm[kind]=m;return m;}
+  const geo=kind==='shovel'?MODELS.fpShovel(FP.lv.spd,FP.lv.size,FP.lv.dep):kind==='vac'?MODELS.fpVac(FP.lv.vp,FP.lv.vn,FP.lv.vr):kind==='jack'?MODELS.fpJack(FP.lv.jp):kind==='pick'?MODELS.fpPick():kind==='can'?MODELS.fpCan():MODELS.fpSeed();
+  if(kind==='vac')fpVacHands(geo);m=vmModel(geo);m.key=key;m.len=geo.len||1;FPG.vm[kind]=m;return m;}
 function fpZen(){const d=lightU.day,r=weather.rain,dz=[.03,.04,.09],z=[.30,.52,.86];
   const o=z.map((v,i)=>dz[i]+(v-dz[i])*Math.min(1,d*1.15));const tw=Math.max(0,1-Math.abs(d-0.45)/0.3)*0.5;   // a touch of violet at dawn and dusk
   return o.map((v,i)=>{v=v+([.25,.05,-.05][i])*tw;const g=[.52,.55,.6][i]*(0.35+0.65*d);return v+(g-v)*r*0.8;});}
@@ -4604,6 +4825,11 @@ function fpPose(){const a=FP.act,p=a?Math.min(1,a.t/a.T):0,bx=Math.cos(FP.bob)*0
   if(FP.tool==='shovel'||FP.tool==='pick'){const K=FP.tool==='pick'?K_PICK:a&&a.k==='dump'?K_DUMP:a&&a.k==='dig'?K_DIG:null;const k=K?keyAt(K,p):(FP.tool==='pick'?keyAt(K_PICK,0):{g:SH_I[0],s:SH_I[1],r:SH_IR,h:0});
     const heap=FP.tool==='shovel'?(a&&a.k==='dig'?k.h*FP.heap:a&&a.k==='dump'?k.h:0):0;
     return {kind:FP.tool,M:anchorM(vpt(bob(k.g)),vpt(bob(k.s)),k.r,FP.tool==='pick'?0.7:0.925),heap};}
+  if(FP.tool==='vac'||FP.tool==='jack'){const on=FPV.on,sh=on*(FP.tool==='jack'?.018:.006),j=()=>(Math.random()-.5)*sh,m=fpVM(FP.tool);
+    if(FP.tool==='vac'){const g=lerp3([.98,-1.22,-.38],[.9,-1.2,-.42],on),s=lerp3([.2,-.5,-1.05],[.1,-.66,-1.15],on);
+      return {kind:'vac',M:anchorM(vpt(bob([g[0]+j(),g[1]+j(),g[2]])),vpt(bob([s[0]+j(),s[1]+j(),s[2]])),0,m.len),heap:0};}
+    const g=lerp3([.16,-.36,-.62],[.12,-.42,-.64],on),s=lerp3([.06,-1.0,-.92],[.02,-1.1,-.98],on),hm=on*Math.abs(Math.sin(FPV.t*2*Math.PI*11))*.03;
+    return {kind:'jack',M:anchorM(vpt(bob([g[0]+j(),g[1]+j()+hm,g[2]])),vpt(bob([s[0]+j(),s[1]+j()+hm,s[2]])),0,m.len),heap:0};}
   if(FP.tool==='can'){let P=[.5,-.52,-.7],pi=0.18;
     if(a&&a.k==='pour'){const t=p<.25?sm3(p/.25):p>.8?1-sm3((p-.8)/.2):1;P=lerp3(P,[.32,-.42,-.78],t);pi=-1.0*t;}
     if(a&&a.k==='fill'){const t=p<.4?sm3(p/.4):p>.7?1-sm3((p-.7)/.3):1;P=lerp3(P,[.2,-1.2,-1.0],t);pi=-.35*t;}
@@ -4619,7 +4845,7 @@ function fpDrawVM(){if(!FPG||photoOn||!ready)return;const ps=fpPose();if(!ps)ret
   {const k=FP.inCave,Lt=lightU.L,A=lightU.A,c=FP.cave;let lm=0;if(c){const e=fpEye(),q=(L,s)=>L[3]/(1+((e[0]-L[0])**2+(e[1]-L[1])**2+(e[2]-L[2])**2)*s);lm=(q(c.L1,0.3)+q(c.L2,0.5))*1.8;}
     gl.uniform3f(u.uLight,Lt[0]*(1-k),Lt[1]*(1-k),Lt[2]*(1-k));gl.uniform3f(u.uAmb,A[0]*(1-.82*k)+lm,A[1]*(1-.82*k)+lm*.7,A[2]*(1-.82*k)+lm*.38);}
   gl.uniform1f(u.uNight,lightU.night);
-  gl.uniform1f(u.uShine,ps.kind==='shovel'?FP_SHINE[FP.lv.spd]:ps.kind==='can'?0.35:0.5);gl.uniform1f(u.uGlow,ps.kind==='shovel'&&FP.lv.spd===5?0.9:0);
+  gl.uniform1f(u.uShine,ps.kind==='shovel'?FP_SHINE[FP.lv.spd]:ps.kind==='can'?0.35:ps.kind==='vac'||ps.kind==='jack'?0.6:0.5);gl.uniform1f(u.uGlow,ps.kind==='shovel'&&FP.lv.spd===5?0.9:ps.kind==='vac'||ps.kind==='jack'?0.7:0);
   gl.uniform1f(u.uHeap,ps.heap);{const hl=(0.30+0.04*FP.lv.dep)*0.5,ca=Math.cos(0.42),sa=Math.sin(0.42);gl.uniform3f(u.uHeapC,0,-hl*ca+0.04*sa,hl*sa+0.04*ca);}
   const m=fpVM(ps.kind);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.count);gl.bindVertexArray(null);
   fpArms(u,ps.M,ps.kind);}
@@ -4648,6 +4874,112 @@ function sndClink(){if(!sndOK())return;const t=ac.currentTime;[2600,3900].forEac
   g.gain.setValueAtTime(0.12/(k+1),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(g).connect(master);o.start(t);o.stop(t+0.2);});sndDig('dig',0.4);}
 function sndPour(v){if(!sndOK()||!noiseBuf)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.playbackRate.value=1.2;f.type='bandpass';f.frequency.value=1800;f.Q.value=0.7;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16*v,t+0.05);g.gain.linearRampToValueAtTime(0.12*v,t+0.5);g.gain.linearRampToValueAtTime(0,t+0.8);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5,0.85);}
+
+// ================= first-person: tools better than the shovel — a sand vacuum and a jackhammer, each with its own upgrades =================
+// vp: motor (kg of sand a second), vn: nozzle (radius, m), vr: tube (reach, m), jp: jackhammer power (m³ of rock a second)
+Object.assign(FPC,{vacCost:650,vp:[60,110,190,320,520,850],vpCost:[300,700,1500,3200,6500],vn:[.7,.9,1.1,1.35,1.6,1.9],vnCost:[250,600,1300,2800,5600],
+  vr:[4.2,5,6,7.2,8.5,10],vrCost:[200,480,1050,2300,4800],jackCost:900,jp:[.5,.8,1.25,1.9,2.8,4.0],jpCost:[400,900,2000,4300,9000]});
+const FP_VAC_MAT=['Žlutý','Oranžový','Modrý','Zelený','Stříbrný','Zlatý'],FP_LV0={spd:0,size:0,dep:0,bag:0,boot:0,vp:0,vn:0,vr:0,jp:0};
+const FPV={on:0,t:0,acc:0,accT:0,snd:null,kind:''};
+// held down: the vacuum sucks (main) or blows the sand back out (alt); the jackhammer breaks rock into sand
+function fpCont(which,dt){const t=FP.tool;if(t!=='vac'&&t!=='jack'){if(FPV.on>0.001||FPV.snd)fpContStop();return;}
+  const run=!!which&&!FP.act&&shopEl.hidden&&help.hidden&&menu.hidden&&ready&&!!FP.tgt;
+  FPV.on+=((run?1:0)-FPV.on)*Math.min(1,dt*(run?7:5));FPV.t+=dt;FPV.kind=t;fpContSnd(t,FPV.on);
+  if(!run)return;const x=FP.tgt[0],z=FP.tgt[1];
+  if(fpProt(x,z)){fpMsg('Tady je obchod – kopej kousek dál od jeskyně.');return;}
+  MP.recW=true;try{if(t==='vac')fpVacWork(which,x,z,dt);else fpJackWork(x,z,dt);}finally{MP.recW=false;}}
+function fpVacWork(which,x,z,dt){const L=FP.lv,R=FPC.vn[L.vn],rate=FPC.vp[L.vp]*Math.min(1,FPV.on*1.4);
+  if(which===1){const room=fpBagCap()-FP.sand;if(room<0.5){fpMsg('Batoh je plný! Prodej písek v obchodě v jeskyni, nebo ho vyfoukej.');fpWayShop();return;}
+    const got=fpSuck(x,z,R,Math.min(rate*dt,room)/FPC.kg,dt);
+    if(got>0){const kg=got*FPC.kg;FP.sand=Math.min(fpBagCap(),FP.sand+kg);FPV.acc+=kg;fpVacParts(x,z,R,1);if(FP.sand>=fpBagCap()-0.5)fpWayShop();
+      if(!milestones.has('fpvac')){milestones.add('fpvac');toast('Vysavač nasává písek rovnou do batohu. Drž tlačítko a přejížděj po písku.',4500);}}
+    else if(sim.S[cellOf(x,z)]<0.03)fpMsg(FP.jack?'Tady je skála – vezmi sbíječku.':FP.pick?'Tady je skála – vezmi krumpáč.':'Tady je skála – vysavač nasaje jen písek.');}
+  else{if(FP.sand<0.5){fpMsg('Batoh je prázdný.');return;}const V=Math.min(rate*dt,FP.sand)/FPC.kg;fpBlow(x,z,R,V);FP.sand=Math.max(0,FP.sand-V*FPC.kg);FPV.acc-=V*FPC.kg;fpVacParts(x,z,R,-1);}
+  FPV.accT+=dt;if(FPV.accT>0.7){FPV.accT=0;if(Math.abs(FPV.acc)>=1)fpFloat((FPV.acc>0?'+':'−')+fmtN(Math.abs(FPV.acc))+' kg');FPV.acc=0;}}
+// the nozzle takes sand from a round patch, a little at a time, deepest in the middle
+function fpSuck(x,z,R,V,dt){if(V<=1e-6)return 0;const K=fpKernel(x,z,R),{S,R:RR,H}=sim,lim=0.9*dt;let got=0;
+  for(let k=0;k<K.L.length;k+=2){const i=K.L[k],w=K.L[k+1],take=Math.min(V*w/K.W,lim*w+0.0005,S[i]);if(take>0){S[i]-=take;H[i]=RR[i]+S[i];got+=take;}}
+  if(got>0)sim.markArea(K.x0,K.z0,K.x1,K.z1,11,20);return got;}
+function fpBlow(x,z,R,V){const K=fpKernel(x,z,R*1.2),{S,R:RR,H}=sim;for(let k=0;k<K.L.length;k+=2){const i=K.L[k];S[i]+=V*K.L[k+1]/K.W;H[i]=RR[i]+S[i];}sim.markArea(K.x0,K.z0,K.x1,K.z1,11,30);}
+// sand grains flying up into the nozzle (or out of it)
+function fpNozzleW(){const e=fpEye(),d=fpDir(),fx=Math.sin(FP.yaw),fz=-Math.cos(FP.yaw);return [e[0]+d[0]*.75+fz*-.18,e[1]-.42+d[1]*.75,e[2]+d[2]*.75+fx*.18];}
+function fpVacParts(x,z,R,dir){const nz=fpNozzleW(),n=dir>0?3:2;
+  for(let k=0;k<n&&parts.length<MAXP-30;k++){const a=rng()*6.283,r=R*Math.sqrt(rng()),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,py=hAt(px,pz)+.04,life=.24+rng()*.16,c=[.93+rng()*.05,.78+rng()*.06,.55];
+    if(dir>0)parts.push({x:px,y:py,z:pz,vx:(nz[0]-px)/life,vy:(nz[1]-py)/life,vz:(nz[2]-pz)/life,g:0,life,l0:life,s:.022+rng()*.025,c});
+    else parts.push({x:nz[0],y:nz[1],z:nz[2],vx:(px-nz[0])/life,vy:(py-nz[1])/life+2.2,vz:(pz-nz[2])/life,g:9,life,l0:life,s:.025+rng()*.03,c});}}
+function fpJackWork(x,z,dt){const f=sim.falls&&sim.falls[0];if(f&&(Math.hypot(x-f.lx,z-f.ly)<11||Math.hypot(x-f.bx,z-f.by)<7)){fpMsg('U vodopádu skálu nerozbíjej – vodopád by se pokazil.');return;}
+  const K=fpKernel(x,z,1.15),{S,R}=sim,rate=FPC.jp[FP.lv.jp]*dt*Math.min(1,FPV.on*1.4);let got=0;
+  for(let k=0;k<K.L.length;k+=2){const i=K.L[k],w=K.L[k+1],a=Math.min(rate*w/K.W,0.9*dt*w+0.0004,Math.max(0,R[i]-0.3));if(a>0){R[i]-=a;S[i]+=a;got+=a;}}
+  if(got>0){sim.markArea(K.x0,K.z0,K.x1,K.z1,2,20);
+    for(let k=0;k<2&&parts.length<MAXP-30;k++)if(rng()<dt*24){const life=.3+rng()*.35,px=x+(rng()-.5)*.7,pz=z+(rng()-.5)*.7;
+      parts.push({x:px,y:hAt(px,pz)+.05,z:pz,vx:(rng()-.5)*2.6,vy:1.4+rng()*2.6,vz:(rng()-.5)*2.6,g:9,life,l0:life,s:.025+rng()*.03,c:rng()<.5?[.56,.5,.45]:[.86,.7,.52]});}
+    if(!milestones.has('fpjack')){milestones.add('fpjack');toast('Sbíječka mění skálu na písek. Pak ho nasaješ nebo nakopeš.',4500);}}
+  else fpMsg('Tady není skála – to je písek. Vezmi lopatu nebo vysavač.');}
+// the motor's hum and the hammer's rattle: one looping noise each, the volume follows how hard the tool runs
+function fpContSnd(t,on){if(!ac||!soundOn||ac.state!=='running'||!noiseBuf)return;let S=FPV.snd;
+  if(on<0.004){if(S)fpContStop();return;}
+  if(!S||S.kind!==t){if(S)fpContKill();const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.loop=true;
+    f.type=t==='vac'?'bandpass':'highpass';f.frequency.value=t==='vac'?800:1500;f.Q.value=t==='vac'?0.6:0.4;g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();
+    S=FPV.snd={s,f,g,kind:t,nodes:[s]};
+    if(t==='vac'){const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.value=120;og.gain.value=0;o.connect(og).connect(master);o.start();S.o=o;S.og=og;S.nodes.push(o);}
+    else{const l=ac.createOscillator(),lg=ac.createGain();l.type='square';l.frequency.value=23;lg.gain.value=0;l.connect(lg).connect(g.gain);l.start();S.lg=lg;S.nodes.push(l);}}
+  const now=ac.currentTime;
+  if(t==='vac'){S.g.gain.setTargetAtTime(0.15*on,now,0.04);S.f.frequency.setTargetAtTime(600+900*on,now,0.06);S.og.gain.setTargetAtTime(0.016*on,now,0.05);S.o.frequency.setTargetAtTime(90+150*on,now,0.1);}
+  else{S.g.gain.setTargetAtTime(0.075*on,now,0.03);S.lg.gain.setTargetAtTime(0.07*on,now,0.03);}}
+function fpContStop(){FPV.on=0;const S=FPV.snd;if(!S)return;if(ac){const n=ac.currentTime;S.g.gain.setTargetAtTime(0,n,0.03);if(S.og)S.og.gain.setTargetAtTime(0,n,0.03);if(S.lg)S.lg.gain.setTargetAtTime(0,n,0.03);}
+  clearTimeout(S.kill);S.kill=setTimeout(()=>{if(FPV.snd===S&&FPV.on<0.004)fpContKill();},400);}
+function fpContKill(){const S=FPV.snd;if(!S)return;for(const n of S.nodes)try{n.stop();}catch(e){}FPV.snd=null;}
+
+// ---------- the models in your hands ----------
+// both run along y from the working end (0) to the grip; the arms are drawn to the fists
+Object.assign(MODELS,{
+  // the sand vacuum: a flared nozzle with a rubber lip, a tube (longer with more reach), a glossy body with vents, lights and a dial,
+  // a side handle for the left hand, a D grip at the back and a ribbed hose down to the backpack
+  fpVac(vp,vn,vr,thumb){const g=new Geo(),C=[[.96,.78,.18],[.95,.5,.16],[.2,.48,.86],[.26,.68,.4],[.78,.8,.84],[.98,.76,.26]][vp],D=C.map(v=>v*.62),rub=[.13,.13,.14],steel=[.74,.76,.8],dk=[.06,.06,.07];
+    const rm=.07+.02*vn,ext=.07+.055*vr,y1=.13+ext;
+    // nozzle: a flared mouth, a dark throat inside, a rubber lip
+    g.sheet((u,v)=>{const a=u*Math.PI*2,r=rm+(.042-rm)*Math.pow(v,.7);return [Math.cos(a)*r,v*.13,Math.sin(a)*r*.62];},22,6,(u,v)=>C.map(x=>x*(.9+.1*v)),21);
+    g.sheet((u,v)=>{const a=-u*Math.PI*2,r=(rm-.006)+(.036-rm)*Math.pow(v,.7);return [Math.cos(a)*r,.004+v*.12,Math.sin(a)*r*.6];},22,4,()=>dk,0);
+    g.sheet((u,v)=>{const a=u*Math.PI*2,b=v*Math.PI*2,R=rm+.004+.008*Math.cos(b);return [Math.cos(a)*R,.006*Math.sin(b),Math.sin(a)*R*.62+0*b];},22,6,()=>rub,0);
+    // the tube and its clamp rings
+    g.tube([0,.12,0],[0,y1,0],.038,.036,16,steel,21);for(const y of [.14,y1-.02])g.tube([0,y,0],[0,y+.022,0],.043,.043,16,D,21);
+    // the body: a smooth capsule with a stripe, vents, a light bar, a dial
+    const b0=y1+.02,b1=b0+.46,body=(u,v)=>{const a=u*Math.PI*2,y=b0+v*(b1-b0),r=.042+.05*Math.sin(Math.PI*Math.min(1,v*1.25+.06))+.004;return [Math.cos(a)*r*1.05,y,Math.sin(a)*r];};
+    g.sheet(body,24,14,(u,v)=>{const s=Math.abs(v-.62)<.035?[.12,.12,.13]:C;return s;},21);
+    g.ell(0,b0+.24,.075,.05,.13,.03,D,16,10,21);for(let k=0;k<5;k++)g.box(-.03,b0+.17+k*.03,.097,.03,b0+.18+k*.03,.104,dk,0);
+    for(let k=0;k<3;k++)g.ell(.055,b0+.3+k*.03,.07,.008,.008,.006,k<=vp/2?[.35,1,.55]:[.25,.3,.28],8,5,22);
+    g.ell(-.055,b0+.32,.07,.022,.022,.008,[.97,.97,.95],14,6,0);g.box(-.0565,b0+.316,.077,-.0535,b0+.336,.079,[.85,.12,.1],0);
+    if(vp>=4)g.tube([0,b0+.05,.0],[0,b0+.07,0],.097,.097,24,vp===5?[1,.9,.5]:[.9,.92,.96],21);
+    // side handle for the left hand
+    g.tube([-.07,b0+.12,0],[-.15,b0+.12,0],.018,.018,12,rub,0);g.ell(-.152,b0+.12,0,.02,.02,.02,rub,10,6,0);
+    // the D grip at the back with a trigger
+    const gy=b1+.12;g.path([[0,b1-.02,0],[.04,b1+.02,0],[.075,gy-.04,0],[.075,gy,0]],.016,.016,10,rub,0);g.path([[0,b1-.02,0],[-.04,b1+.02,0],[-.075,gy-.04,0],[-.075,gy,0]],.016,.016,10,rub,0);
+    g.tube([-.078,gy,0],[.078,gy,0],.019,.019,14,rub,0);g.box(-.012,gy-.07,-.03,.012,gy-.03,-.012,[.86,.2,.12],0);
+    // the hose: ribbed, from under the body back to the tank on your back
+    if(!thumb){const P=[[0,b1-.05,-.06],[.04,b1+.1,-.2],[.12,b1+.3,-.42],[.22,b1+.5,-.7],[.3,b1+.7,-1.0]];
+      for(let k=0;k<P.length-1;k++)for(let j=0;j<6;j++){const t0=j/6,t1=(j+1)/6,a=V3.lerp(P[k],P[k+1],t0),b=V3.lerp(P[k],P[k+1],t1);g.tube(a,b,.032,.032,12,(j%2)?[.2,.2,.22]:[.3,.3,.32],0);}}
+    else g.path([[0,b1-.05,-.06],[.03,b1+.05,-.15]],.032,.03,12,[.25,.25,.27],0);
+    if(!thumb){g.fist(0,gy);g.fist(-.13,b0+.12);}
+    g.len=gy;return g;},
+  // the jackhammer: a chisel bit, a ribbed body, a T handle with rubber grips, an air hose
+  fpJack(jp,thumb){const g=new Geo(),C=[[.86,.22,.16],[.95,.55,.12],[.18,.42,.78],[.3,.62,.3],[.8,.82,.86],[.98,.76,.26]][jp],D=C.map(v=>v*.6),steel=[.72,.74,.78],dk=[.12,.12,.13],rub=[.14,.14,.15];
+    g.sheet((u,v)=>{const a=u*Math.PI*2,r=.002+.019*Math.pow(v,.55);return [Math.cos(a)*r,v*.24,Math.sin(a)*r*(jp>=3?.55:1)];},14,8,()=>steel,21);
+    g.tube([0,.24,0],[0,.29,0],.03,.03,16,dk,21);g.tube([0,.29,0],[0,.32,0],.04,.044,16,steel,21);
+    for(let k=0;k<7;k++){const y=.33+k*.045;g.tube([0,y,0],[0,y+.03,0],.062,.062,20,C,21);g.tube([0,y+.03,0],[0,y+.045,0],.056,.056,20,D,21);}
+    g.ell(0,.67,0,.066,.04,.066,C,20,8,21);g.tube([0,.69,0],[0,.79,0],.03,.026,14,dk,21);
+    g.tube([-.2,.8,0],[.2,.8,0],.022,.022,14,steel,21);for(const s of [-1,1])g.tube([s*.12,.8,0],[s*.21,.8,0],.028,.028,14,rub,0);
+    g.box(.03,.74,-.05,.06,.79,-.025,[.85,.15,.1],0);
+    g.ell(0,.5,.066,.026,.026,.008,[.97,.97,.95],12,6,0);for(let k=0;k<=jp;k++)g.ell(-.03+k*.012,.44,.064,.004,.004,.004,[1,.7,.2],6,4,22);
+    if(!thumb){const P=[[0,.72,-.05],[.06,.85,-.25],[.14,.95,-.55],[.2,1.0,-.9]];for(let k=0;k<P.length-1;k++)g.tube(P[k],P[k+1],.016,.016,10,[.12,.12,.13],0);
+      g.fist(.16,.8);g.fist(-.16,.8);}
+    g.len=.8;return g;}
+});
+FP_HANDS.vac=[[0,1,1],[-.13,.5,0]];FP_HANDS.jack=[[-.16,.8,1],[.16,.8,0]];
+// where the hands sit depends on the model's size; set when the model is built
+function fpVacHands(g){const gy=g.len,b0=.13+(.07+.055*FP.lv.vr)+.02;FP_HANDS.vac=[[0,gy,1],[-.13,b0+.12,0]];}
+const FP_TICON={vac:'<svg viewBox="0 0 24 24"><path d="M3.5 19.5l5-5" stroke-width="3.2"/><path d="M8 15l4.5-4.5a3 3 0 0 1 4.2 0l.8.8a3 3 0 0 1 0 4.2L13 20" fill="currentColor"/><path d="M17 7l3-3M19.5 9.5l2-1M14.5 4.5l1-2"/></svg>',
+  jack:'<svg viewBox="0 0 24 24"><path d="M6 4h12M12 4v3"/><path d="M9 7h6v8H9z" fill="currentColor"/><path d="M12 15v5.5"/><path d="M10 21h4"/></svg>'};
+Object.assign(FP_ICON,FP_TICON);
 
 // ================= Liquid Glass UI =================
 // Glass buttons squish under your finger and wobble back on a spring; a soft highlight follows the finger;
@@ -5941,8 +6273,8 @@ async function mpLoadWorld(o){const first=!MP.everLive;
   const buf=MP.buf;MP.buf=[];for(const [m,d] of buf){if(m.pid===MP.hostPid&&m.seq<=o.mpSeq&&m.type!=='p')continue;mpDispatch(m,d,mpPeer(m.pid));}
   if(first){const H=MP.peers.get(MP.hostPid);toast('Připojeno! Hraješ ve světě, který založil'+(H&&H.name?'/a '+H.name:'/a kamarád')+'.',4500);sndChime();}
   mpUi();}
-function mpEcon(){return {money:FP.money,sand:FP.sand,lv:Object.assign({},FP.lv),pick:FP.pick,can:FP.can,seeds:FP.seeds,water:FP.water,tool:FP.tool};}
-function mpEconOf(s){s=s||{};return {money:s.money||0,sand:s.sand||0,lv:Object.assign({spd:0,size:0,dep:0,bag:0,boot:0},s.lv||{}),pick:!!s.pick,can:!!s.can,seeds:s.seeds||0,water:s.water||0,tool:s.tool||'shovel'};}
+function mpEcon(){return {money:FP.money,sand:FP.sand,lv:Object.assign({},FP.lv),pick:FP.pick,can:FP.can,vac:FP.vac,jack:FP.jack,seeds:FP.seeds,water:FP.water,tool:FP.tool};}
+function mpEconOf(s){s=s||{};return {money:s.money||0,sand:s.sand||0,lv:Object.assign({},FP_LV0,s.lv||{}),pick:!!s.pick,can:!!s.can,vac:!!s.vac,jack:!!s.jack,seeds:s.seeds||0,water:s.water||0,tool:s.tool||'shovel'};}
 
 // ---------- players ----------
 function mpPeer(pid,h){let P=MP.peers.get(pid);
@@ -6468,10 +6800,10 @@ function draw(np){
   else{gl.uniform1f(P_T.u.uSkirt,1);gl.bindVertexArray(skirtSouth.vao);gl.drawArrays(gl.TRIANGLES,0,skirtSouth.n);}}
   pmg('g_terrain');drawShadows();
   gl.useProgram(P_P.p);setCommon(P_P);gl.uniform1f(P_P.u.uHip,0);
-  gl.uniform1f(P_P.u.uGrowT,7);gl.uniform1f(P_P.u.uSway,1);drawProps(TREE_M,0);
+  gl.uniform1f(P_P.u.uGrowT,7);gl.uniform1f(P_P.u.uSway,1);drawProps(TREE_M,0);drawProps(TREE_HI,0);
   gl.uniform1f(P_P.u.uGrowT,2.2);gl.uniform1f(P_P.u.uSway,0);drawProps(HOUSE_M,0);gl.uniform1f(P_P.u.uGrowT,.55);drawProps([MD.castle],7);drawProps([MD.flag],8);
   drawProps([MD.tuft,MD.flower],1);
-  drawProps(ROCK_M,5);
+  drawProps(ROCK_M,5);drawProps(ROCK_HI,5);
   gl.uniform1f(P_P.u.uHip,AT.deer.hip);drawProps([MD.deer],2);gl.uniform1f(P_P.u.uHip,AT.rabbit.hip);drawProps([MD.rabbit],2);
   drawProps([MD.bird,MD.gull],3);drawProps([MD.duck],4);gl.uniform1f(P_P.u.uHip,AT.crab.hip);drawProps([MD.crab],6);pmg('g_props');natDraw();natDraw2();pmg('g_nature');vehDraw();avDraw();cloudDraw();pmg('g_veh');
   if(fpOn||drv)fpDrawSky();
@@ -6494,7 +6826,7 @@ function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(ac)ac.suspend().catch(()=>{});}else{last=performance.now();if(ac&&soundOn)ac.resume().catch(()=>{});}});
 window.addEventListener('pagehide',()=>{saveGame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Grafika se přerušila. Obnov stránku – postup je uložený.');saveGame();});
-window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
+window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
   atlasTick:dt=>atlasTick(dt),atlasOpen:()=>atlasOpen(),photoEnter:()=>photoEnter(),photoExit:()=>photoExit(),get photoOn(){return photoOn;},get houses(){return houses;},get flocks(){return flocks;},lifeTick:dt=>lifeTick(dt),bolt:(x,z)=>bolt(x,hAt(x,z),z),get toastT(){return toastT;},setToastT:v=>{toastT=v;},get skyRB(){return skyRB;},get gameTime(){return gameTime;},get milestones(){return milestones;},
   get VP(){return VP;},get vbox(){return vbox;},tileVis,tileWater,computeViewBox:()=>computeViewBox(),updateTileMasks:()=>updateTileMasks(),get castles(){return castles;},get animals(){return animals;},NAT,CAR,POD,weather,lightU,natTick:dt=>natTick(dt),PROF,save:bg=>saveGame(bg),get saveWok(){return saveWok;},saveCmp:async m=>{const o=await store.get(m);if(!o)return 'no save';sqFlush();let bad=0;for(const k of ['R','S','D','G','M','P','W','C','FW']){const a=o[k],b=SQ[k];if(!a||a.length!==b.length){bad+=1e6;continue;}for(let i=0;i<b.length;i++)if(a[i]!==b[i])bad++;}
     return {bad,trees:o.trees.length,liveTrees:trees.filter(t=>!t.died).length,type:o.R&&o.R.constructor.name,reeds:(o.reeds||[]).length};},
