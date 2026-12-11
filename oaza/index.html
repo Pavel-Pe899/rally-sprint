@@ -2441,6 +2441,13 @@ const AV_BUILD=[
     avOrb(g,[0,-.06,.47],[.1,.045,.09],or,[.1,0,0],12,8);avOrb(g,[0,-.12,.44],[.07,.035,.06],[.92,.48,.12],[.1,0,0],10,7);
     for(let k=-1;k<=1;k++)avOrb(g,[k*.06,.5,-.02],[.035,.13,.035],y,[-.3,0,k*.5],8,7);}
 ];
+// a chubby little body for sitting on the rain cloud (the head sits on top of it): torso, one arm, one leg (each drawn twice)
+MODELS.avBody=function(col){const dk=col.map(v=>v*.78),pants=[.25,.3,.46],shoe=[.97,.96,.94],mit=[.99,.98,.96],T=new Geo(),A=new Geo(),L=new Geo();
+  avOrb(T,[0,-.86,0],[.33,.37,.29],col,[0,0,0],20,13);avOrb(T,[0,-.86,.17],[.2,.24,.14],col.map(v=>Math.min(1,v*1.18+.08)),[0,0,0],16,10);   // tummy, a lighter patch
+  avOrb(T,[0,-1.17,0],[.31,.13,.27],pants,[0,0,0],18,9);for(const s of [-1,1])avOrb(T,[s*.13,-.64,.26],[.035,.035,.02],dk,[0,0,0],8,5);   // shorts, two buttons
+  avOrb(A,[0,-.17,0],[.1,.2,.1],col,[0,0,0],12,8);avOrb(A,[0,-.38,.02],[.095,.09,.095],mit,[0,0,0],12,8);   // an arm from the shoulder down, a mitten
+  avOrb(L,[0,0,.17],[.11,.11,.2],pants,[0,0,0],12,8);avOrb(L,[0,-.2,.34],[.095,.2,.095],pants,[0,0,0],12,8);avOrb(L,[0,-.42,.4],[.11,.09,.16],shoe,[0,0,0],12,8);   // thigh forward, shin down, a shoe
+  return {torso:T,arm:A,leg:L};};
 MODELS.avHead=function(k,col){const g=new Geo();AV_BUILD[((k|0)%AV_N+AV_N)%AV_N](g);if(col)avScarf(g,col);return g;};
 
 </script>
@@ -5887,7 +5894,7 @@ VT.monster={wUp:0.22,steerVis:0.8,name:'Monster truck',desc:'Monster truck ze hr
 const VT_ORDER=['bagr','sklapec','dozer','nakladac','radlice','traktor','pickup','monster'];
 // geometry of the Kenney / Rally machines: axles and track width come from the wheels of the model
 function vdSetup(T){if(T.PP)return;const PP=vdParts(T.kd);T.PP=PP;
-  if(T.boat){PP.motor={geo:ribMotorGeo(),pv:[0,0.1,-2.66]};T.wl=[];return;}
+  if(T.boat){PP.motor={geo:ribMotorGeo(),pv:[0,0.1,-2.66]};PP.cap={geo:ribCapGeo(),pv:[0,0,0]};T.wl=[];return;}
   const W=wheelsOf(PP,k=>/front|-f[lr]$/i.test(k));T.wl=W;
   const zf=Math.max(...W.map(w=>w.z)),zr=Math.min(...W.map(w=>w.z));T.ax=[zf,zr];T.hw=Math.max(...W.map(w=>Math.abs(w.x)));
   T.wr=Math.max(...W.map(w=>w.y));
@@ -6192,6 +6199,7 @@ function vehDraw(){if(!VEH.length)return;vhGL();gl.useProgram(P_VH.p);setCommon(
     gl.uniform1f(u.uWet,V.wet);
     for(const [k,m,side] of L){const me=M[k];if(!me)continue;gl.uniformMatrix4fv(u.uM,false,m);
       if(side!==undefined&&T.tracked)gl.uniform2f(u.uTrk,-(V.trk[side]||0),0.4);else gl.uniform2f(u.uTrk,0,-9);
+      if(k==='cap'){gl.colorMask(false,false,false,false);gl.bindVertexArray(me.vao);gl.drawArrays(gl.TRIANGLES,0,me.n);gl.colorMask(true,true,true,true);continue;}
       gl.bindVertexArray(me.vao);gl.drawArrays(gl.TRIANGLES,0,me.n);}}
   gl.bindVertexArray(null);}
 // soft shadows on the ground under the machines (and the rain cloud): a little grid that hugs the terrain
@@ -6359,7 +6367,7 @@ const garOv=$('#garage'),garList=$('#garList');
 function vehThumbGeo(type){const T=VT[type],G=vhGeos(type),V={thumb:1,type,x:0,z:0,y:0,yaw:0,up:[0,1,0],steer:0,wheel:0.3,trk:[0,0],load:0,sw:0,b1:0.62,b2:-2.0,b3:-1.1,bed:0,blade:0.18,la:-0.3,lt:0.35,parts:null};
   if(type==='radlice'){V.parts={shovelM:(()=>{const s=T.PP.shovel,h=T.hinge;return mul(M4.f([1,0,0],[0,1,0],[0,0,1],[0,0,0]),mul(M4.t(s.pv[0]+h[0],s.pv[1]+h[1],s.pv[2]+h[2]),mul(M4.rx(-0.18),M4.t(-h[0],-h[1],-h[2]))));})()};}
   const L=vehPose(V),out=new Geo();
-  for(const [k,m] of L){const g=G[k];if(!g)continue;for(let i=0;i<g.p.length;i+=3){const p=M4.ap(m,g.p[i],g.p[i+1],g.p[i+2]),n=v3.n(M4.av(m,g.n[i],g.n[i+1],g.n[i+2]));out.p.push(p[0],p[1],p[2]);out.n.push(n[0],n[1],n[2]);}
+  for(const [k,m] of L){const g=G[k];if(!g||k==='cap')continue;for(let i=0;i<g.p.length;i+=3){const p=M4.ap(m,g.p[i],g.p[i+1],g.p[i+2]),n=v3.n(M4.av(m,g.n[i],g.n[i+1],g.n[i+2]));out.p.push(p[0],p[1],p[2]);out.n.push(n[0],n[1],n[2]);}
     for(let i=0;i<g.c.length;i+=4){const pt=g.c[i+3];out.c.push(g.c[i],g.c[i+1],g.c[i+2],pt===20||pt===21||pt===22||pt===24?0:pt);}}
   return out;}
 function garOpen(){if(fpOn||!ready)return;if(!garList.childElementCount){
@@ -6385,8 +6393,14 @@ window.__veh={get VEH(){return VEH;},get drv(){return drv;},DRV,VT,spawn:t=>vehS
 
 // ================= the motor boat: it floats and rocks on the water, steers with its outboard motor and leaves a wake =================
 // model: "Boat" by Poly by Google (CC-BY 3.0, poly.pizza/m/8vekojz4Abf); the outboard motor is drawn here
-VT.lod={boat:1,name:'Motorový člun',desc:'Člun (model „Boat“ od Poly by Google, CC-BY). Jezdí po vodě a za sebou nechává vlny.',kd:'rib',ax:[2.25,-2.35],hw:1.15,vmax:12,acc:4.0,turn:1.05,steer:0.6,cam:11,mass:1};
+VT.lod={boat:1,name:'Motorový člun',desc:'Rychlý člun (model „Boat“ od Poly by Google, CC-BY). Skáče po vlnách a za sebou nechává brázdu.',kd:'rib',ax:[2.25,-2.35],hw:1.15,vmax:19,acc:6.6,turn:1.15,steer:0.6,cam:11,mass:1};
 VT_ORDER.push('lod');
+// the inside of the hull at the height of the tubes: drawn only into the depth buffer, so the water surface never shows inside the boat
+function ribCapGeo(){const g=new Geo(),n=22,y=.16,W=z=>z<.9?.98:.98*Math.max(0,Math.cos((z-.9)/1.45*Math.PI/2)),z0=-2.42,z1=2.35;
+  for(let k=0;k<n;k++){const a=z0+(z1-z0)*k/n,b=z0+(z1-z0)*(k+1)/n,wa=W(a),wb=W(b);g.quad([-wa,y,a],[wa,y,a],[wb,y,b],[-wb,y,b],[0,0,0],0);g.quad([-wa,y,a],[-wb,y,b],[wb,y,b],[wa,y,a],[0,0,0],0);}
+  return g;}
+// small choppy waves on open water: the hull slaps over them at speed (and the sea's swell on top)
+function boatChop(x,z,t){return .055*Math.sin(x*.83+t*1.9)+.045*Math.sin(z*1.07-t*2.3+1.7)+.035*Math.sin((x+z)*1.61+t*3.1)+.025*Math.sin((x-z)*2.3-t*3.7);}
 function ribMotorGeo(){const g=new Geo(),bk=[.07,.07,.08],gr=[.5,.52,.56],wh=[.93,.93,.9],rd=[.8,.12,.1];
   g.ell(0,.46,-.04,.19,.22,.26,bk,18,10,11);g.box(-.192,.4,-.28,.192,.43,.2,wh,0);g.box(-.193,.47,-.1,.193,.5,.05,rd,0);   // cowling with stripes
   g.ell(0,.27,.02,.13,.07,.15,bk,14,6,11);g.box(-.04,-.5,-.07,.04,.26,.07,gr,11);g.box(-.06,-.08,-.1,.06,-.03,.1,gr,11);   // shaft and anti-cavitation plate
@@ -6401,7 +6415,7 @@ function boatStep(V,dt,ctl){const T=VT[V.type],W=boatWater(V.x,V.z),afloat=W.d>0
     if(ctl.drive>0&&sp<vmax)sp+=T.acc*(V.boost?1.9:1)*ctl.drive*dt*(1-Math.max(0,sp)/vmax*0.7);
     if(ctl.drive<0&&sp>-vmax)sp-=T.acc*0.6*dt;
     if(ctl.brake){const b=3.2*dt;sp=Math.abs(sp)<b?0:sp-Math.sign(sp)*b;}}
-  sp*=Math.exp(-dt*(afloat?0.32:4));sl*=Math.exp(-dt*1.5);
+  sp*=Math.exp(-dt*(afloat?0.2:4));sl*=Math.exp(-dt*1.5);
   const i=cellOf(V.x,V.z),cu=afloat?sim.U[i]*0.55:0,cv=afloat?sim.V[i]*0.55:0;   // a river carries the boat
   const yr=V.steer*T.turn*Math.min(1,Math.abs(sp)/3+0.2)*(sp<-0.1?-1:1);V.yaw+=yr*dt;V.yr=yr;sl+=-yr*sp*dt*0.22;
   const f=vehFwd(V),l=vehLeft(V);let vx=f[0]*sp+l[0]*sl+cu,vz=f[2]*sp+l[2]*sl+cv;
@@ -6410,14 +6424,24 @@ function boatStep(V,dt,ctl){const T=VT[V.type],W=boatWater(V.x,V.z),afloat=W.d>0
   if(A.d<0.3&&Math.abs(sp)>0.05&&afloat){vx-=f[0]*sp;vz-=f[2]*sp;if(V===drv){if(Math.abs(sp)>2)vehBump(0.5);if(!DRV.hint.shore){DRV.hint.shore=1;toast('Tady je mělko – otoč člun zpátky na vodu.',3200);}}sp*=-0.15;}
   let nx=V.x+vx*dt,nz=V.z+vz*dt;const m=6;nx=Math.min(N-1-m,Math.max(m,nx));nz=Math.min(N-1-m,Math.max(m,nz));
   V.x=nx;V.z=nz;V.sp=sp;V.sl=sl;vehCollide(V);sp=V.sp;
-  // floating: the hull follows the surface on a soft spring and rocks with it; the bow rises with speed
-  const f1=vehFwd(V),l1=vehLeft(V),q=(a,b)=>boatWater(V.x+f1[0]*a+l1[0]*b,V.z+f1[2]*a+l1[2]*b),W2=boatWater(V.x,V.z),wf=q(1.9,0),wb=q(-1.9,0),wl=q(0,1),wr=q(0,-1);
-  const ground=hAt(V.x,V.z)+0.22,ty=Math.max(ground,(wf.s+wb.s+wl.s+wr.s)/4)+Math.sin(gameTime*1.7+V.id)*0.025;
-  V.vy+=((ty-V.y)*26-V.vy*7)*dt;V.y+=V.vy*dt;if(V.y<ground-0.05){V.y=ground-0.05;V.vy=Math.max(0,V.vy);}
-  const sa=Math.abs(sp),pitch=Math.atan2(wf.s-wb.s,3.8)+Math.min(0.13,sa*0.012)*(sp>=0?1:-0.6),roll=Math.atan2(wl.s-wr.s,2)-yr*Math.min(1,sa/7)*0.16;
+  // floating: buoyancy pushes the hull up where it is under the surface (and carries the surface's own rise, so riding up a wave
+  // face at speed throws the boat up); off a crest it flies, then lands with a splash. The floor stays above the water (freeboard),
+  // the bow lifts as the boat starts to plane, and on open water the hull slaps over the small chop.
+  const sa=Math.abs(sp),f1=vehFwd(V),l1=vehLeft(V),q=(a,b)=>{const x=V.x+f1[0]*a+l1[0]*b,z=V.z+f1[2]*a+l1[2]*b,w=boatWater(x,z);return w.d>0.8?w.s+boatChop(x,z,gameTime)*Math.min(1,(w.d-0.8)*1.5):w.s;};
+  const sf=q(2.0,0),sb=q(-2.0,0),sl2=q(0,1),sr=q(0,-1),sm=q(0.3,0);
+  const ground=hAt(V.x,V.z)+0.22,plane=Math.min(0.13,sa*0.008),ty=Math.max(ground,(sf+sb+sl2+sr+sm*2)/6)+0.12+plane+Math.sin(gameTime*1.7+V.id)*0.02;
+  const sv=V.tyP!==undefined&&dt>0?Math.max(-6,Math.min(8,(ty-V.tyP)/dt)):0;V.tyP=ty;
+  const wasAir=V.air;
+  if(V.y<=ty+0.04){V.vy+=((ty-V.y)*34-(V.vy-sv)*7.5)*dt;V.air=0;}else{V.vy-=9.81*dt;V.air=1;}
+  const vy0=V.vy;V.y+=V.vy*dt;if(V.y<ground-0.05){V.y=ground-0.05;V.vy=Math.max(0,V.vy);}
+  if(wasAir&&!V.air){V.airT=0;if(vy0<-1.2&&afloat){const k=Math.min(1,-vy0/5);if(V===drv)vehBump(k);for(let n=0;n<Math.round(6+12*k)&&parts.length<MAXP-4;n++){const a=Math.random()*6.283,r=1+Math.random()*1.4,px=V.x+Math.cos(a)*r,pz=V.z+Math.sin(a)*r;
+      parts.push({x:px,y:boatWater(px,pz).s+0.1,z:pz,vx:Math.cos(a)*(1+2*k),vy:1.5+Math.random()*2.5*k,vz:Math.sin(a)*(1+2*k),g:9,life:0.7,l0:0.7,s:0.1+Math.random()*0.08,c:[0.93,0.97,1]});}}}
+  if(V.air)V.airT=(V.airT||0)+dt;
+  // the hull's tilt: along the waves under it, the bow up while planing, leaning into turns; in the air it keeps its attitude, nose slowly down
+  const pitch=V.air?(V.pAir=(V.pAir===undefined?0:V.pAir)-dt*0.35):(V.pAir=Math.atan2(sf-sb,4.0)+Math.min(0.14,sa*0.011)*(sp>=0?1:-0.6)),roll=V.air?0:Math.atan2(sl2-sr,2)-yr*Math.min(1,sa/7)*0.18;
   const up=v3.n([-f1[0]*Math.sin(pitch)+l1[0]*Math.sin(roll),Math.cos(pitch)*Math.cos(roll),-f1[2]*Math.sin(pitch)+l1[2]*Math.sin(roll)]);
-  V.up=v3.n(v3.add(V.up,v3.k(v3.sub(up,V.up),Math.min(1,dt*5))));V.air=0;V.wet=1;
-  if(afloat)boatWake(V,dt,f1,l1,sa);}
+  V.up=v3.n(v3.add(V.up,v3.k(v3.sub(up,V.up),Math.min(1,dt*(V.air?2:6)))));V.wet=1;
+  if(afloat&&!V.air)boatWake(V,dt,f1,l1,sa);}
 // ---- the wake: a V of foam lines that spread out behind the boat, and white water from the motor ----
 // every few hundredths of a second the stern's place is remembered; old points spread wider and fade
 function boatWake(V,dt,f,l,sa){const K=V.wk||(V.wk=[]),now=gameTime;
@@ -6801,10 +6825,29 @@ function cloudMesh(){if(CLOUD_M)return CLOUD_M;const g=new Geo(),R=mulberry32(7)
   for(let i=0,k=0;i<g.p.length;i+=3,k+=4){const y=g.p[i+1],t=Math.min(1,Math.max(0,(y+1.4)/3.6)),s=0.8+0.2*t;g.c[k]=0.98*s;g.c[k+1]=0.98*s;g.c[k+2]=1.0*s;}
   vhGL();CLOUD_M=vhMesh(g);return CLOUD_M;}
 function cloudDraw(){for(const C of CLOUDS)if(C.on&&C.a>=0.01)cloudDrawC(C);}
+// who sits on a cloud: my own icon on mine, a friend's icon on theirs
+function cloudOwner(C){if(C===CLOUD)return {k:AV.sel,ci:MP.ci};for(const P of MP.peers.values())if(P.cloud===C)return {k:P.ak,ci:P.ci};return null;}
+// the seat: near the cloud's front edge (towards you), on top; the little one faces you
+function cloudSeat(C){const s=(C.r/5.6)*(0.35+0.65*C.a),y=cloudY(C),dx=eye[0]-C.x,dz=eye[2]-C.z,dl=Math.hypot(dx,dz)||1,fx=dx/dl,fz=dz/dl,f=2.15*s;
+  const pop=Math.min(1,Math.max(0,(C.a-0.45)*3.2)),k=pop<1?1+Math.sin(pop*Math.PI)*0.25:1;   // it hops on as the cloud fills
+  const sz=C.r*0.25*pop*k;return {x:C.x+fx*f,y:y+2.3*s*(0.8+0.2*C.a)+1.12*sz,z:C.z+fz*f,yaw:Math.atan2(fx,fz),s:sz,pop};}
+const AVB={};
+function avBodyMesh(ci){if(AVB[ci])return AVB[ci];vhGL();const hx=MP_COL[ci],col=[parseInt(hx.slice(1,3),16)/255,parseInt(hx.slice(3,5),16)/255,parseInt(hx.slice(5,7),16)/255],G=MODELS.avBody(col);
+  return AVB[ci]={torso:vhMesh(G.torso),arm:vhMesh(G.arm),leg:vhMesh(G.leg)};}
+function cloudRider(C){const o=cloudOwner(C);if(!o)return;const S=cloudSeat(C);if(S.s<0.05)return;const u=P_VH.u,t=gameTime;
+  const dr=(m,M)=>{gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n);};
+  const B=mul(M4.t(S.x,S.y+Math.sin(t*2.1+C.r)*0.04*S.s,S.z),mul(M4.ry(S.yaw+Math.sin(t*0.8)*0.18),M4.s(S.s,S.s,S.s))),Bm=avBodyMesh(o.ci);
+  gl.uniform1f(u.uWet,0);
+  dr(Bm.torso,B);
+  // the legs dangle over the edge and kick in turn; the arms: one waves, the other rests on the cloud
+  for(const s of [-1,1])dr(Bm.leg,mul(B,mul(M4.t(s*.14,-1.12,.12),M4.rx(Math.sin(t*3.2+(s>0?0:2.4))*0.42))));
+  dr(Bm.arm,mul(B,mul(M4.t(-.34,-.64,.02),mul(M4.rx(-.25),M4.ry(0)))));
+  const wv=Math.sin(t*5.5)*0.35;dr(Bm.arm,mul(B,mul(M4.t(.34,-.64,.02),mul(M4.rx(-2.6+wv*0.4),M4.rx(0)))));
+  dr(avHeadMesh(o.k,o.ci),mul(B,mul(M4.rx(Math.sin(t*1.3)*0.06),M4.ry(Math.sin(t*0.9)*0.2))));}
 function cloudDrawC(C){vhGL();const m=cloudMesh(),u=P_VH.u;gl.useProgram(P_VH.p);setCommon(P_VH);
   const s=(C.r/5.6)*(0.35+0.65*C.a),y=cloudY(C);gl.uniform1f(u.uWet,0.75*C.rain);gl.uniform2f(u.uTrk,0,-9);
   gl.uniformMatrix4fv(u.uM,false,mul(M4.t(C.x,y,C.z),mul(M4.ry(gameTime*0.05),M4.s(s,s*(0.8+0.2*C.a),s))));
-  gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);}
+  gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n);cloudRider(C);gl.bindVertexArray(null);}
 // rain streaks between the cloud and the ground (drawn after the water)
 const crVS=HEAD+`
 uniform vec4 uC;uniform vec2 uH;out float vA;
@@ -7271,7 +7314,7 @@ function mpTick(dt){if(!MP.on||!MP.live)return;const now=mpNow();
 
 // ---------- friends you can see ----------
 // the floating icon: about the same size on the screen whether you look from near or far, bobbing, turned towards you
-function avIconTick(P,dt){let w=null;
+function avIconTick(P,dt){let w=null;if(P.cloud&&P.cloud.on&&P.cloud.a>0.45){P.ico=null;return;}
   if(P.st==='god'&&P.cur){const c=P.cur,x=c.on?c.x:c.cx,z=c.on?c.z:c.cz;w=[x,hAt(x,z),z,c.on?1.6:1.25];}
   else if(P.st==='drv'&&P.veh){const V=VEH.find(v=>v.gid===P.veh);if(V)w=[V.x,V.y+(VT[V.type].tracked?3.6:3.1),V.z,0.45];}
   if(!w){P.ico=null;return;}
@@ -7311,7 +7354,8 @@ function mpTag(P){if(!P.tag){const d=document.createElement('div');d.className='
 function mpTagsTick(){mpTagsEl.hidden=!MP.on||!MP.live||photoOn;if(mpTagsEl.hidden)return;
   const fov=fpOn?fpFov():drv?DRV_FOV:FOV,kf=ch/(2*Math.tan(fov/2));
   for(const P of MP.peers.values()){if(!P.name)continue;const tag=mpTag(P);let w=null,ring=null;
-    if(P.ico)w=[P.ico.x,P.ico.y+P.ico.s*0.78,P.ico.z];
+    if(P.cloud&&P.cloud.on&&P.cloud.a>0.45){const S=cloudSeat(P.cloud);w=[S.x,S.y+S.s*0.9,S.z];}
+    else if(P.ico)w=[P.ico.x,P.ico.y+P.ico.s*0.78,P.ico.z];
     else if(P.st==='drv'&&P.veh){const V=VEH.find(v=>v.gid===P.veh);if(V)w=[V.x,V.y+(VT[V.type].tracked?4.4:3.8),V.z];}
     else if(P.st==='fp'&&P.av&&P.av.vis)w=[P.av.x,P.av.y+2.3,P.av.z];
     else if(P.cur){const c=P.cur,x=c.on?c.x:c.cx,z=c.on?c.z:c.cz;w=[x,hAt(x,z)+(c.on?1.6:1.2),z];}
@@ -7835,7 +7879,7 @@ function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(ac)ac.suspend().catch(()=>{});}else{last=performance.now();if(ac&&soundOn)ac.resume().catch(()=>{});}});
 window.addEventListener('pagehide',()=>{saveGame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Grafika se přerušila. Obnov stránku – postup je uložený.');saveGame();});
-window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
+window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get CLOUD(){return CLOUD;},get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
   atlasTick:dt=>atlasTick(dt),atlasOpen:()=>atlasOpen(),photoEnter:()=>photoEnter(),photoExit:()=>photoExit(),get photoOn(){return photoOn;},get houses(){return houses;},get flocks(){return flocks;},lifeTick:dt=>lifeTick(dt),bolt:(x,z)=>bolt(x,hAt(x,z),z),get toastT(){return toastT;},setToastT:v=>{toastT=v;},get skyRB(){return skyRB;},get gameTime(){return gameTime;},get milestones(){return milestones;},
   get VP(){return VP;},get vbox(){return vbox;},tileVis,tileWater,computeViewBox:()=>computeViewBox(),updateTileMasks:()=>updateTileMasks(),get castles(){return castles;},get animals(){return animals;},NAT,CAR,POD,weather,lightU,natTick:dt=>natTick(dt),PROF,save:bg=>saveGame(bg),get saveWok(){return saveWok;},saveCmp:async m=>{const o=await store.get(m);if(!o)return 'no save';sqFlush();let bad=0;for(const k of ['R','S','D','G','M','P','W','C','FW']){const a=o[k],b=SQ[k];if(!a||a.length!==b.length){bad+=1e6;continue;}for(let i=0;i<b.length;i++)if(a[i]!==b[i])bad++;}
     return {bad,trees:o.trees.length,liveTrees:trees.filter(t=>!t.died).length,type:o.R&&o.R.constructor.name,reeds:(o.reeds||[]).length};},
