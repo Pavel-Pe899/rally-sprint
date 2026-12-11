@@ -200,6 +200,11 @@ body.fp #toast{top:calc(env(safe-area-inset-top,0px) + 160px)}
 .scard.wide .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.scard.wide .sbuy{width:auto;margin:0;padding:6px 12px;flex:none}
 #shopList{overflow:auto;flex:1;min-height:0;margin:0 -8px 12px;padding:0 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .scat{font-size:12.5px;font-weight:900;color:#9a7f69;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 6px}
+.scard .upic{display:flex;align-items:center;justify-content:center}.scard .upic span{font-size:46px;line-height:1;filter:drop-shadow(0 3px 4px rgba(90,50,20,.25))}
+.upgNote{font-size:12px;font-weight:700;color:#8c7462;margin:10px 4px 2px;line-height:1.35}
+#upg{z-index:7}.dupg{display:flex;align-items:center;gap:4px;font-weight:900;cursor:pointer}.dupg b{font-size:14px}
+#coinW{display:inline-flex;align-items:center;gap:2px}#coinW .coinI{font-size:12px}
+#dAct [data-k="nitro"]{background:linear-gradient(90deg,rgba(255,140,40,.92) var(--ch,100%),rgba(255,255,255,.55) var(--ch,100%));color:#5a2205}
 .dots{display:flex;gap:4px;margin-top:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#e6d6bd}.dots i.on{background:var(--teal)}.dots.many{gap:3px;flex-wrap:wrap}.dots.many i{width:7px;height:7px}
 .sbuy{border:0;border-radius:12px;background:#f6b545;color:var(--ink);font:inherit;font-size:14px;font-weight:900;padding:8px 10px;min-height:40px;cursor:pointer;flex:none;white-space:nowrap;box-shadow:0 2px 0 rgba(120,70,20,.3)}
 .sbuy:disabled{background:#eadfcd;color:#a8927f;box-shadow:none}
@@ -392,6 +397,7 @@ body.driving #mpB{display:none!important}
           <span title="Stromy"><svg viewBox="0 0 24 24" style="color:#3f8a2a"><path d="M12 21c.6-4 .6-7.5 0-11"/><path d="M12 10C10 7 7 6 4 7.2M12 10c2-3 5-4 8-2.8M12 10c-.6-3 .2-5 2.2-6.6M12 10c-3 .2-5.6 2-6.6 4.8M12 10c3 .2 5.6 2 6.6 4.8"/></svg><span id="tc">0</span></span>
           <span title="Zvířata"><svg viewBox="0 0 24 24" style="color:#9a5b2a"><circle cx="6" cy="10" r="1.9" fill="currentColor" stroke="none"/><circle cx="10" cy="6.3" r="1.9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="6.3" r="1.9" fill="currentColor" stroke="none"/><circle cx="18" cy="10" r="1.9" fill="currentColor" stroke="none"/><ellipse cx="12" cy="15.4" rx="4.3" ry="3.6" fill="currentColor" stroke="none"/></svg><span id="acn">0</span></span>
           <span title="Domy"><svg viewBox="0 0 24 24" style="color:#b0442a"><path d="M4 11.5 12 5l8 6.5V20H4z" fill="currentColor" stroke="none"/><path d="M10 20v-5h4v5" stroke="#fff"/></svg><span id="hcn">0</span></span>
+          <span title="Mince za práci strojů a za zeleň" id="coinW" hidden><span class="coinI">💰</span><span id="coinN">0</span></span>
         </span>
       </span>
     </div>
@@ -417,7 +423,7 @@ body.driving #mpB{display:none!important}
   </div>
   <div id="drvHud" hidden>
     <div class="dtop"><button class="pill" id="dExit"><svg viewBox="0 0 24 24"><path d="M14 5 7 12l7 7"/></svg>Vystoupit</button>
-      <div class="pill dinfo"><b id="dName">Bagr</b><span id="dLoad" hidden><span class="bar"><i id="dLoadBar"></i></span><em id="dLoadT">0 m³</em></span></div></div>
+      <button class="pill dupg" id="dUpg" aria-label="Vylepšit stroj"><span>🔧</span><b id="dUpgN">0</b><span>💰</span></button><div class="pill dinfo"><b id="dName">Bagr</b><span id="dLoad" hidden><span class="bar"><i id="dLoadBar"></i></span><em id="dLoadT">0 m³</em></span></div></div>
     <div class="dz l" id="dzL"><button class="dbtn steer" data-k="left" aria-label="Doleva"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="dbtn steer" data-k="right" aria-label="Doprava"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <div class="dz r" id="dzR"><button class="dbtn brake" data-k="brake">BRZDA</button><button class="dbtn gas" data-k="gas">PLYN</button></div>
     <div class="dact" id="dAct"></div>
@@ -540,6 +546,13 @@ body.driving #mpB{display:none!important}
     <p id="photoNote"></p>
     <button class="big" id="photoSave">Uložit fotku</button>
     <div class="prow"><button class="mi" id="photoShare" hidden>Sdílet</button><button class="mi" id="photoMore">Fotit dál</button></div>
+  </div>
+</div>
+<div class="ov" id="upg" hidden>
+  <div class="card shopC">
+    <div class="sh"><h2 id="upgT">Vylepšení</h2><b id="upgCoins">0 💰</b><button class="shX" id="upgX" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="upgList"></div>
+    <button class="mi" id="upgClose" style="text-align:center">Zavřít</button>
   </div>
 </div>
 <div class="ov" id="shop" hidden>
@@ -5620,21 +5633,21 @@ function vehStep(V,dt,ctl){const T=VT[V.type];if(T.boat){boatStep(V,dt,ctl);retu
   let sp=V.sp,sl=V.sl;const cell=cellOf(V.x,V.z),onSand=sim.S[cell]>0.3,green=sim.G?sim.G[cell]>0.5:false,wd=sim.D[cell];
   const slope=v3.n(v3.sub(f0,v3.k(G.up,v3.dot(f0,G.up))))[1];   // how steep the ground is along the heading: + uphill, - downhill
   if(ctl&&!V.air){
-    const vmax=T.vmax*(V.rev?0.45:1)*(wd>0.4?0.55:1),a=T.acc*(T.tracked?1:onSand?0.85:1);
+    const vmax=T.vmax*(V.rev?0.45:1)*(wd>0.4?0.55:1)*(V.boost?1.38:1),a=T.acc*(T.tracked?1:onSand?0.85:1)*(V.boost?1.9:1);
     if(ctl.drive>0&&sp<vmax)sp+=a*ctl.drive*dt*(1-Math.max(0,sp)/vmax*0.6);
     if(ctl.drive<0&&sp>-vmax)sp-=a*dt*(1-Math.max(0,-sp)/vmax*0.6);
     if(ctl.brake){const b=7*dt;sp=Math.abs(sp)<b?0:sp-Math.sign(sp)*b;}
   }
   if(!V.air){
     const hold=(!ctl||!ctl.drive)&&Math.abs(sp)<1.2&&Math.abs(slope)<0.55&&(T.tracked||T.mass>=2||!ctl||Math.abs(sp)<0.4);
-    if(hold){sp*=Math.exp(-dt*8);}else sp-=9.81*slope*dt*(T.tracked?0.55:0.7);   // hills pull: uphill slows, downhill speeds up (a machine standing without gas holds)
+    if(hold){sp*=Math.exp(-dt*8);}else sp-=9.81*slope*dt*(T.tracked?0.55:0.7)*(T.climbK||1);   // hills pull: uphill slows, downhill speeds up (a machine standing without gas holds)
     const rr=(T.tracked?0.3:onSand?0.6:green?0.25:0.3)*dt;sp=Math.abs(sp)<rr?0:sp-Math.sign(sp)*rr;
     if(wd>0.25){const k=Math.exp(-dt*Math.min(3,wd*1.6));sp*=k;}
     // too steep to climb: the wheels spin in the sand and the machine slides back a little (so you see why it doesn't go)
-    if(ctl&&ctl.drive&&Math.abs(sp)<0.35&&slope*Math.sign(ctl.drive)>0.12&&T.acc*(T.tracked?1:onSand?0.85:1)-9.81*Math.abs(slope)*(T.tracked?0.55:0.7)-(T.tracked?0.3:onSand?0.6:green?0.25:0.3)<0.1){sp=-Math.sign(ctl.drive)*0.3;V.wheel+=ctl.drive*dt*(T.tracked?3:10);if(T.tracked)V.trk[0]=V.trk[1]=(V.trk[0]+ctl.drive*dt*2);
+    if(ctl&&ctl.drive&&Math.abs(sp)<0.35&&slope*Math.sign(ctl.drive)>0.12&&T.acc*(T.tracked?1:onSand?0.85:1)-9.81*Math.abs(slope)*(T.tracked?0.55:0.7)*(T.climbK||1)-(T.tracked?0.3:onSand?0.6:green?0.25:0.3)<0.1){sp=-Math.sign(ctl.drive)*0.3;V.wheel+=ctl.drive*dt*(T.tracked?3:10);if(T.tracked)V.trk[0]=V.trk[1]=(V.trk[0]+ctl.drive*dt*2);
       V.spinT=(V.spinT||0)+dt;if(V.spinT>0.12){V.spinT=0;vehDust(V,f0,l0,true,0);}
       if(V===drv&&!DRV.hint.steep){DRV.hint.steep=1;toast('Tenhle svah je moc prudký – couvni a vezmi to z rozjezdu, nebo jinudy.',4500);}}
-    const grip=T.tracked?9:(onSand?3.4:5.5)*(T.soft?0.8:1);sl*=Math.exp(-grip*dt);
+    const grip=(T.tracked?9:(onSand?3.4:5.5)*(T.soft?0.8:1))*(T.gripK||1);sl*=Math.exp(-grip*dt);
   }
   // turning
   let yr;if(T.tracked)yr=V.steer*T.turn*(1-0.35*Math.min(1,Math.abs(sp)/T.vmax));
@@ -5699,7 +5712,8 @@ function vehDust(V,f,l,onSand,wd){const T=VT[V.type];if(parts.length>MAXP-20)ret
 // ---- digging, pouring, pushing ----
 function noLevee(fn){const lv=sim.p.levee;sim.p.levee=0;try{return fn();}finally{sim.p.levee=lv;}}
 function brushW(x,z,r){const ir2=1/(r*r);let w=0;for(let y=Math.floor(z-r);y<=Math.ceil(z+r);y++)for(let xx=Math.floor(x-r);xx<=Math.ceil(x+r);xx++){const q=((xx-x)**2+(y-z)**2)*ir2;if(q<1)w+=(1-q)*(1-q);}return w;}
-function sandDig(x,z,r,amt,lim,maxVol){if(x<4||z<4||x>N-5||z>N-5||amt<=0)return 0;if(maxVol!==undefined){const w=brushW(x,z,r);if(w>0)amt=Math.min(amt,maxVol/w);if(amt<=1e-5)return 0;}const got=noLevee(()=>sim.brush(x,z,r,amt,-1,0,lim||9));if(got>0.002&&Math.random()<0.35)sandSettle(x,z,2.5,0.85,1);return got;}
+function sandDig(x,z,r,amt,lim,maxVol){const got=sandDig0(x,z,r,amt,lim,maxVol);if(got>0&&drv)vupEarn(got*3);return got;}
+function sandDig0(x,z,r,amt,lim,maxVol){if(x<4||z<4||x>N-5||z>N-5||amt<=0)return 0;if(maxVol!==undefined){const w=brushW(x,z,r);if(w>0)amt=Math.min(amt,maxVol/w);if(amt<=1e-5)return 0;}const got=noLevee(()=>sim.brush(x,z,r,amt,-1,0,lim||9));if(got>0.002&&Math.random()<0.35)sandSettle(x,z,2.5,0.85,1);return got;}
 // exactly this much sand lands here (the brush's weights summed over the real cells, not the ideal disc)
 function sandDrop(x,z,vol,r){if(vol<=0||x<4||z<4||x>N-5||z>N-5)return;r=r||1.2;const ir2=1/(r*r);let w=0;
   for(let y=Math.floor(z-r);y<=Math.ceil(z+r);y++)for(let xx=Math.floor(x-r);xx<=Math.ceil(x+r);xx++){const q=((xx-x)**2+(y-z)**2)*ir2;if(q<1)w+=(1-q)*(1-q);}
@@ -5743,7 +5757,7 @@ function bagrArm(V,dt){const j=DRV.joyL,r=DRV.joyR,k=DRV.keys;
   const mouthN=M4.av(A.bucket,0,-1,0),mouthUp=mouthN[1];
   if(below>0.05){
     const room=T.cap-V.load;
-    if(room>0.01&&mv>0.05&&mouthUp>-0.35){const amt=Math.min(below,1.9*dt*Math.min(1.5,mv));const got=sandDig(A.tip[0],A.tip[2],0.85,amt,9,room);V.load+=got;if(got>0.005){V.digT=gameTime;if(Math.random()<0.5)burst(A.tip[0],A.tip[2],'sand',1);}}
+    if(room>0.01&&mv>0.05&&mouthUp>-0.35){const amt=Math.min(below,1.9*dt*Math.min(1.5,mv)*(T.workK||1));const got=sandDig(A.tip[0],A.tip[2],0.85,amt,9,room);V.load+=got;if(got>0.005){V.digT=gameTime;if(Math.random()<0.5)burst(A.tip[0],A.tip[2],'sand',1);}}
     if(below>0.45&&below>below0+0.002){V.b1=old[1];V.b2=old[2];V.b3=old[3];}
   }
   // pouring: the mouth turned down
@@ -5756,7 +5770,7 @@ function sklapecBed(V,dt){const k=DRV.keys;const up=V===drv&&(k.act||k.space);V.
   if(up&&V.bed<0.92)sndHyd(0.6);}
 // a blade (dozer, tractor): below the ground and moving forward, it cuts the sand and pushes it ahead as a growing pile
 function bladeWork(V,dt,pts,ahead){if(V.sp<0.15)return;let cut=0;
-  for(const p of pts){const g=hAt(p[0],p[2]),d=g-p[1];if(d>0.02)cut+=sandDig(p[0],p[2],0.78,Math.min(d,0.55*V.sp*dt+0.01),9);}
+  const wk=VT[V.type].workK||1;for(const p of pts){const g=hAt(p[0],p[2]),d=g-p[1];if(d>0.02)cut+=sandDig(p[0],p[2],0.78,Math.min(d,(0.55*V.sp*dt+0.01)*wk),9);}
   V.push=(V.push||0)+cut;
   if(V.push>0.002){const n=ahead.length,give=V.push*Math.min(1,dt*5);V.push-=give;for(const a of ahead)sandDrop(a[0],a[2],give/n,0.9);
     if(Math.random()<0.4)burst(ahead[(Math.random()*n)|0][0],ahead[(Math.random()*n)|0][2],'sand',1);}
@@ -5892,9 +5906,9 @@ function drvHudTick(dt){const V=drv,T=VT[V.type];if(photoOn){vehExit();return;}
 const dLoad=$('#dLoad'),dLoadBar=$('#dLoadBar'),dLoadT=$('#dLoadT'),dAct=$('#dAct'),dJoyL=$('#dJoyL'),dJoyR=$('#dJoyR'),dzL=$('#dzL'),dzR=$('#dzR');
 const ACTS={bagr:[['arm','Rameno','mode'],['scoop','Nabrat','tap'],['dumpB','Vysypat','tap']],sklapec:[['act','Vyklopit','act']],dozer:[['up','Radlice ▲'],['down','Radlice ▼']],radlice:[['up','Radlice ▲'],['down','Radlice ▼']],
   nakladac:[['up','Rameno ▲'],['down','Rameno ▼'],['curl','Nabrat'],['dump','Vysypat']],pickup:[['act','Vysypat','act']],traktor:[['horn','Troubit']],monster:[['horn','Troubit']]};
-function drvBuildActions(V){dAct.innerHTML='';for(const [k,l,c] of ACTS[V.type]||[]){const b=document.createElement('button');b.className='dbtn a'+(c?' '+c:'');b.textContent=l;
+function drvBuildActions(V){dAct.innerHTML='';const AL=(ACTS[V.type]||[]).concat(typeof vupNitro==='function'&&vupNitro(V.type)&&vupLv(V.type,'work')>0?[['nitro','NITRO','nitro']]:[]);for(const [k,l,c] of AL){const b=document.createElement('button');b.className='dbtn a'+(c?' '+c:'');b.textContent=l;
     if(k==='arm')b.id='dArm',b.addEventListener('click',()=>drvSetArm(!DRV.arm));else b.dataset.k=k;dAct.appendChild(b);}
-  dAct.classList.toggle('four',(ACTS[V.type]||[]).length>=4);
+  dAct.classList.toggle('four',AL.length>=4);
   dLoad.hidden=!VT[V.type].cap;drvSetArm(false);}
 function drvSetArm(on){DRV.arm=on&&drv&&drv.type==='bagr';document.body.classList.toggle('armmode',!!DRV.arm);const b=$('#dArm');if(b){b.textContent=DRV.arm?'Jízda':'Rameno';b.classList.toggle('on',DRV.arm);}
   dJoyL.hidden=dJoyR.hidden=!DRV.arm;dzL.hidden=dzR.hidden=DRV.arm;DRV.keys={};for(const j of [DRV.joyL,DRV.joyR]){j.x=j.y=0;j.id=null;}
@@ -5929,7 +5943,7 @@ function drvPtr(e,kind){
     else if(DP.size===2&&dpGest){const [a,b]=[...DP.values()];const d=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));DRV.camZoom=Math.min(2.6,Math.max(0.45,dpGest.z*dpGest.d/d));}return;}
   DP.delete(e.pointerId);if(DP.size<2)dpGest=null;if(!DP.size)DRV.look=false;}
 function drvKey(e,down){const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'gas',w:'gas',W:'gas',ArrowDown:'brake',s:'brake',S:'brake',' ':'space',
-  q:'q',e:'e',r:'r',f:'f',t:'t',g:'g',y:'y2',h:'h',z:'y2',x:'act',c:'up',v:'down',b:'curl',n:'dump'}[e.key];
+  q:'q',e:'e',r:'r',f:'f',t:'t',g:'g',y:'y2',h:'h',z:'y2',x:'act',c:'up',v:'down',b:'curl',n:'dump',Shift:'nitro'}[e.key];
   if(down&&e.key==='Escape'){vehExit();return true;}
   if(down&&(e.key==='Tab'||e.key==='m')){drvSetArm(!DRV.arm);e.preventDefault();return true;}
   if(!m)return false;DRV.keys[m]=down;if(m==='space')DRV.keys.act=down;e.preventDefault();return true;}
@@ -6012,10 +6026,10 @@ $('#garClear').addEventListener('click',()=>{if(drv)vehExit();
   if(MP.on){const keep=VEH.filter(V=>V.by&&V.by!==MP.pid&&MP.peers.has(V.by));for(const V of VEH)if(!keep.includes(V))mpSend('v',{a:'del',g:V.gid});VEH=keep;}else VEH=[];garOv.hidden=true;toast('Stroje odjely z mapy.',2500);});
 
 // ---- saving ----
-function vehSave(o){o.veh=VEH.map(V=>[VT_ORDER.indexOf(V.type),+V.x.toFixed(2),+V.z.toFixed(2),+V.yaw.toFixed(3),+V.load.toFixed(2),+V.sw.toFixed(3),+V.b1.toFixed(3),+V.b2.toFixed(3),+V.b3.toFixed(3),+V.blade.toFixed(3),+V.la.toFixed(3),+V.lt.toFixed(3),V.gid]);}
+function vehSave(o){vupSave(o);o.veh=VEH.map(V=>[VT_ORDER.indexOf(V.type),+V.x.toFixed(2),+V.z.toFixed(2),+V.yaw.toFixed(3),+V.load.toFixed(2),+V.sw.toFixed(3),+V.b1.toFixed(3),+V.b2.toFixed(3),+V.b3.toFixed(3),+V.blade.toFixed(3),+V.la.toFixed(3),+V.lt.toFixed(3),V.gid]);}
 function vehLoad(o){vehReset();for(const a of o.veh||[]){const t=VT_ORDER[a[0]];if(!t)continue;const V=vehNew(t,a[1],a[2],a[3]);V.load=a[4]||0;
-    if(a.length>=12){V.sw=a[5];V.b1=a[6];V.b2=a[7];V.b3=a[8];V.blade=a[9];V.la=a[10];V.lt=a[11];}if(typeof a[12]==='string')V.gid=a[12];const G=vehGround(V);V.y=G.y;V.up=G.up;V.born=-10;}}
-function vehReset(){if(drv)vehExit();VEH=[];}
+    if(a.length>=12){V.sw=a[5];V.b1=a[6];V.b2=a[7];V.b3=a[8];V.blade=a[9];V.la=a[10];V.lt=a[11];}if(typeof a[12]==='string')V.gid=a[12];const G=vehGround(V);V.y=G.y;V.up=G.up;V.born=-10;if(VT[t].boat){V.y=boatWater(V.x,V.z).s;V.up=[0,1,0];}}vupLoad(o);}
+function vehReset(){if(drv)vehExit();VEH=[];vupReset();}
 window.__veh={get VEH(){return VEH;},get drv(){return drv;},DRV,VT,spawn:t=>vehSpawn(t),enter:V=>vehEnter(V),exit:()=>vehExit(),tick:dt=>vehTick(dt),pose:V=>vehPose(V),bagrPose:V=>bagrPose(V,vehFrame(V)),hit:(x,y)=>vehHit(x,y),proj:P=>vehProj(P)};
 
 // ================= the motor boat: it floats and rocks on the water, steers with its outboard motor and leaves a wake =================
@@ -6032,8 +6046,8 @@ function ribMotorGeo(){const g=new Geo(),bk=[.07,.07,.08],gr=[.5,.52,.56],wh=[.9
 // the water's surface and depth at a point (out at sea: the swell)
 function boatWater(x,z){const i=cellOf(x,z),d=sim.D[i];if(sim.salt&&z>sim.yMax&&d>0.003){const e=seaEtaJS(x,z);return {s:(sim.curSea||sim.seaLevel)+e[0],d};}return {s:sim.H[i]+d,d};}
 function boatStep(V,dt,ctl){const T=VT[V.type],W=boatWater(V.x,V.z),afloat=W.d>0.32;let sp=V.sp,sl=V.sl;
-  if(ctl&&afloat){const vmax=T.vmax*(V.rev?0.35:1);
-    if(ctl.drive>0&&sp<vmax)sp+=T.acc*ctl.drive*dt*(1-Math.max(0,sp)/vmax*0.7);
+  if(ctl&&afloat){const vmax=T.vmax*(V.rev?0.35:1)*(V.boost?1.4:1);
+    if(ctl.drive>0&&sp<vmax)sp+=T.acc*(V.boost?1.9:1)*ctl.drive*dt*(1-Math.max(0,sp)/vmax*0.7);
     if(ctl.drive<0&&sp>-vmax)sp-=T.acc*0.6*dt;
     if(ctl.brake){const b=3.2*dt;sp=Math.abs(sp)<b?0:sp-Math.sign(sp)*b;}}
   sp*=Math.exp(-dt*(afloat?0.32:4));sl*=Math.exp(-dt*1.5);
@@ -6111,6 +6125,57 @@ Object.assign(VT.dozer,{poly:1,desc:'Buldozer (model „Bulldozer“ od Poly by 
   build(){const D=VEH_DATA.pdozer;return {base:vdGeo(D.parts[0],false),blade:vdGeo(D.parts[1],false)};}});
 VT.dzip={name:'Džíp',desc:'Rychlý džíp bez střechy (model „Jeep“ od Poly by Google, CC BY). Skáče po dunách.',kd:'jeep',vmax:17,acc:5.4,steer:0.6,cam:10,mass:1,wUp:0.1};
 VT_ORDER.push('dzip');
+
+// ================= upgrades for every machine: the motor, the tyres (tracks, propeller), and the tool – bucket, bed, blade – or nitro =================
+// coins (💰) come from the work: sand the machines dig, big jumps, the way driven, and every bit of green in the land
+const VUP={coins:0,lv:{},green:-1,dist:0,air:0},VUP_COST=[60,180,450],VUP_MAX=3;
+function vupLv(t,k){const L=VUP.lv[t];return L&&L[k]||0;}
+function vupTracks(t){const T=VT[t],tool={bagr:['Lžíce','🪣','Větší lžíce a rychlejší ruka: nabere víc písku.'],nakladac:['Lžíce','🪣','Větší lžíce: nabere víc písku najednou.'],
+    sklapec:['Korba','📦','Větší korba: uveze víc písku.'],pickup:['Korba','📦','Větší korba: uveze víc písku.'],dozer:['Radlice','🚜','Ostřejší radlice: shrne víc písku najednou.'],radlice:['Radlice','🚜','Ostřejší radlice: shrne víc písku najednou.']}[t]
+    ||['Nitro','🔥','Podrž NITRO a stroj vystřelí dopředu. Každá úroveň vydrží déle.'];
+  return [['eng','Motor','⚙️',T.boat?'Silnější motor: rychlejší člun.':'Silnější motor: vyšší rychlost a rychlejší rozjezd.'],
+    ['grip',T.boat?'Lodní šroub':T.tracked?'Pásy':'Pneumatiky',T.boat?'🌀':'⛰️',T.boat?'Lepší šroub: člun zatáčí ostřeji.':T.tracked?'Širší pásy: vyjede prudší svah a méně klouže.':'Terénní pneumatiky: vyjede prudší svah a v zatáčkách tolik neklouže.'],
+    ['work',tool[0],tool[1],tool[2]]];}
+const vupNitro=t=>!['bagr','nakladac','sklapec','pickup','dozer','radlice'].includes(t);
+// the upgrades change the machine type's numbers (base values kept aside)
+function vupApply(){for(const k in VT){const T=VT[k],L=VUP.lv[k]||{};if(T.vmax0===undefined){T.vmax0=T.vmax;T.acc0=T.acc;T.cap0=T.cap;T.turn0=T.turn;}
+  const e=L.eng||0,g=L.grip||0,w=L.work||0;T.vmax=T.vmax0*(1+0.12*e);T.acc=T.acc0*(1+0.18*e);T.gripK=1+0.18*g;T.climbK=1-0.12*g;
+  if(T.turn0!==undefined&&T.boat)T.turn=T.turn0*(1+0.15*g);if(T.cap0)T.cap=T.cap0*(1+0.3*w);T.workK=vupNitro(k)?1:1+0.25*w;}}
+function vupEarn(n,why){if(!(n>0)||fpOn)return;VUP.coins+=n;vupHud();}
+// green land pays too: a coin for every 0.02 % of new green (the first look at a map only sets where we start counting)
+function vupTick(dt){if(fpOn||!ready)return;const g=sim.green||0;if(VUP.green<0)VUP.green=g;else if(g>VUP.green+0.0002){const n=Math.floor((g-VUP.green)/0.0002);VUP.green+=n*0.0002;vupEarn(n);}
+  const V=drv;if(V){VUP.dist+=Math.abs(V.sp)*dt;if(VUP.dist>60){VUP.dist-=60;vupEarn(1);}
+    if(V.air)VUP.air+=dt;else if(VUP.air>0){if(VUP.air>0.6){const n=Math.round(VUP.air*3);vupEarn(n);floatCoin('+'+n+' 💰 skok!');}VUP.air=0;}
+    nitroTick(V,dt);}}
+const coinW=$('#coinW'),coinN=$('#coinN'),dUpgN=$('#dUpgN');
+function vupHud(){const c=Math.floor(VUP.coins);if(coinN)coinN.textContent=fmtN(c);if(coinW)coinW.hidden=fpOn||c<=0&&!Object.keys(VUP.lv).length;if(dUpgN)dUpgN.textContent=fmtN(c);}
+function floatCoin(t){toast(t,1400);}
+// ---- nitro: hold the button; the charge runs out and fills up again ----
+function nitroMax(t){return 1.2+0.9*vupLv(t,'work');}
+function nitroTick(V,dt){if(!vupNitro(V.type)||!vupLv(V.type,'work'))return;const mx=nitroMax(V.type),on=!!DRV.keys.nitro&&V.nitro>0.02;
+  V.nitro=V.nitro===undefined?mx:V.nitro;if(on){V.nitro=Math.max(0,V.nitro-dt);V.boost=1;}else{V.nitro=Math.min(mx,V.nitro+dt*0.3);V.boost=0;}
+  const b=document.querySelector('#dAct [data-k="nitro"]');if(b)b.style.setProperty('--ch',(100*V.nitro/mx).toFixed(0)+'%');
+  if(on&&parts.length<MAXP-10){const T=VT[V.type],f=vehFwd(V),e=T.exh||[0,1.2,-(T.ax?-T.ax[1]+0.6:2)],p=T.exh?M4.ap(V.parts.Mv,e[0],e[1],e[2]):[V.x-f[0]*2.4,V.y+0.6,V.z-f[2]*2.4];
+    for(let k=0;k<2;k++){const life=0.25+Math.random()*0.2;parts.push({x:p[0],y:p[1],z:p[2],vx:-f[0]*6+(Math.random()-.5),vy:0.6+Math.random(),vz:-f[2]*6+(Math.random()-.5),g:-1,life,l0:life,s:0.22+Math.random()*0.15,c:Math.random()<0.5?[1.6,0.7,0.2]:[1.4,1.1,0.4]});}}}
+// ---- the panel: three upgrades for the machine you sit in ----
+const upgEl=$('#upg'),upgList=$('#upgList');
+function upgOpen(){if(!drv)return;upgRender();upgEl.hidden=false;}
+function upgRender(){const V=drv;if(!V)return;const t=V.type,T=VT[t];$('#upgT').textContent=T.name;$('#upgCoins').textContent=fmtN(Math.floor(VUP.coins))+' 💰';
+  let h='<div class="sgrid">';
+  for(const [k,name,ic,desc] of vupTracks(t)){const lv=vupLv(t,k),cost=lv<VUP_MAX?VUP_COST[lv]:null;
+    h+='<div class="scard'+(cost==null?' done':'')+'"><div class="spic upic"><span>'+ic+'</span></div><b>'+name+'</b><small>'+desc+'</small><span class="dots">'+[0,1,2].map(i=>'<i'+(i<lv?' class="on"':'')+'></i>').join('')+'</span>'+
+      (cost==null?'<em class="own">✓ Max</em>':'<button class="sbuy" data-u="'+k+'"'+(VUP.coins<cost?' disabled':'')+'>'+fmtN(cost)+' 💰</button>')+'</div>';}
+  h+='</div><p class="upgNote">Mince vyděláš prací: písek, který stroje vykopou a nahrnou, skoky, ujetá cesta a každá nová zeleň.</p>';upgList.innerHTML=h;}
+function upgBuy(k){const V=drv;if(!V)return;const t=V.type,lv=vupLv(t,k);if(lv>=VUP_MAX)return;const cost=VUP_COST[lv];if(VUP.coins<cost)return;
+  VUP.coins-=cost;(VUP.lv[t]||(VUP.lv[t]={}))[k]=lv+1;vupApply();sndCoin();vupHud();upgRender();drvBuildActions(V);
+  toast(vupTracks(t).find(q=>q[0]===k)[1]+': úroveň '+(lv+1)+'!',2400);}
+upgList.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)upgBuy(b.dataset.u);});
+$('#upgX').addEventListener('click',()=>{upgEl.hidden=true;});$('#upgClose').addEventListener('click',()=>{upgEl.hidden=true;});
+$('#dUpg').addEventListener('click',e=>{e.stopPropagation();upgOpen();});
+function vupSave(o){o.vup={c:Math.round(VUP.coins*10)/10,lv:VUP.lv,g:VUP.green};}
+function vupLoad(o){const s=o.vup||{};VUP.coins=+s.c||0;VUP.lv=s.lv&&typeof s.lv==='object'?s.lv:{};VUP.green=isFinite(s.g)?+s.g:-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
+function vupReset(){VUP.coins=0;VUP.lv={};VUP.green=-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
+vupApply();
 
 // ================= Déšť: a rain cloud you hold over the landscape =================
 // With the Déšť tool, keep a finger on the landscape: a cloud gathers above that spot and rains on it. The water is
@@ -6949,7 +7014,7 @@ function frame(now){
   gameTime+=rdt;frameNo++;
   if(camFly&&fpOn){fpWay(camFly);camFly=null;}
   if(camFly){camFly.t+=rdt;const k=Math.min(1,rdt*2.5);cam.tx+=(camFly.x-cam.tx)*k;cam.tz+=(camFly.z-cam.tz)*k;if(camFly.d)cam.dist+=(camFly.d-cam.dist)*k;if(camFly.t>2.2)camFly=null;}
-  MP.rec=MP.on&&MP.live;applyBrush(rdt);liftTick(rdt);if(fpOn)fpTick(rdt);if(VEH.length)vehTick(rdt);MP.rec=false;cloudTick(rdt);if(MP.on)mpTick(rdt);if((frameNo&15)===0)uiTick();pm('brush');
+  MP.rec=MP.on&&MP.live;applyBrush(rdt);liftTick(rdt);if(fpOn)fpTick(rdt);if(VEH.length)vehTick(rdt);vupTick(rdt);MP.rec=false;cloudTick(rdt);if(MP.on)mpTick(rdt);if((frameNo&15)===0)uiTick();pm('brush');
   const t0=performance.now();
   const sps=sim.salt?32:110;
   acc+=rdt*sps*speed;if(mpG())acc=Math.max(0,acc+mpSimNudge());let n=Math.floor(acc);acc-=n;n=Math.min(n,(sim.salt?1:2)*speed+1);if(acc>1)acc=1;
@@ -7116,7 +7181,7 @@ function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(ac)ac.suspend().catch(()=>{});}else{last=performance.now();if(ac&&soundOn)ac.resume().catch(()=>{});}});
 window.addEventListener('pagehide',()=>{saveGame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Grafika se přerušila. Obnov stránku – postup je uložený.');saveGame();});
-window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),get DRV(){return DRV;},get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
+window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
   atlasTick:dt=>atlasTick(dt),atlasOpen:()=>atlasOpen(),photoEnter:()=>photoEnter(),photoExit:()=>photoExit(),get photoOn(){return photoOn;},get houses(){return houses;},get flocks(){return flocks;},lifeTick:dt=>lifeTick(dt),bolt:(x,z)=>bolt(x,hAt(x,z),z),get toastT(){return toastT;},setToastT:v=>{toastT=v;},get skyRB(){return skyRB;},get gameTime(){return gameTime;},get milestones(){return milestones;},
   get VP(){return VP;},get vbox(){return vbox;},tileVis,tileWater,computeViewBox:()=>computeViewBox(),updateTileMasks:()=>updateTileMasks(),get castles(){return castles;},get animals(){return animals;},NAT,CAR,POD,weather,lightU,natTick:dt=>natTick(dt),PROF,save:bg=>saveGame(bg),get saveWok(){return saveWok;},saveCmp:async m=>{const o=await store.get(m);if(!o)return 'no save';sqFlush();let bad=0;for(const k of ['R','S','D','G','M','P','W','C','FW']){const a=o[k],b=SQ[k];if(!a||a.length!==b.length){bad+=1e6;continue;}for(let i=0;i<b.length;i++)if(a[i]!==b[i])bad++;}
     return {bad,trees:o.trees.length,liveTrees:trees.filter(t=>!t.died).length,type:o.R&&o.R.constructor.name,reeds:(o.reeds||[]).length};},
