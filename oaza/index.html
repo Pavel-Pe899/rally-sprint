@@ -8211,9 +8211,11 @@ function roadGrade(r){const K=ROAD_K[r.kind],hw=K.hw,band=hw+K.sh,R=band+12;let 
     for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const d=Math.hypot(x+0.5-cx,z+0.5-cz),k=(z-z0)*W+(x-x0);if(d<best[k]){best[k]=d;bi[k]=i;}}}
   if(typeof undoTouch==='function')undoTouch(x0,z0,x1,z1);
   const {R:Rk,S,H,D}=sim;
+  // which bridge samples are near a bridge end (within 4 m of the land)
+  r.bEnd=new Uint8Array(r.n);for(let i=0;i<r.n;i++)if(r.b[i]){for(let k=-8;k<=8;k++){const q=i+k;if(q>=0&&q<r.n&&!r.b[q]){r.bEnd[i]=1;break;}}}
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const k=(z-z0)*W+(x-x0),i=bi[k];if(i<0)continue;const d=best[k];if(d>R)continue;
-    if(r.b[i]){continue;}   // under a bridge the river stays as it is
-    const c=z*N+x;if(D[c]>0.06&&d>hw)continue;   // and so does any water beside the road
+    const c=z*N+x;
+    if(r.b[i]&&(D[c]>0.03||!r.bEnd||!r.bEnd[i]))continue;   // under a bridge the river stays as it is (only the dry bank at its ends is built up)if(D[c]>0.06&&d>hw)continue;   // and so does any water beside the road
     const og=ROAD.grid[c];if(og&&og!==r.id)continue;   // another road's surface stays as it is
     // the banks at the sides: about 1 in 2.2, so a high embankment or a deep cutting gets wide gentle sides
     const tgt=r.y[i]-0.03,Rs=Math.max(4.5,2.2*Math.abs(tgt-H[c]));if(d>band+Rs)continue;const t=d<=band?0:Math.min(1,(d-band)/Rs),f=t*t*(3-2*t),nh=tgt*(1-f)+H[c]*f,dh=nh-H[c];if(Math.abs(dh)<0.002)continue;
@@ -8332,7 +8334,10 @@ function roadMesh(r,draft){const K=ROAD_K[r.kind],hw=K.hw,sh=K.sh,U=r.kind?[-hw-
   for(let i=0;i<n;i++){const nx=-r.tz[i],nz=r.tx[i];
     for(let j=0;j<nu;j++){const u=U[j],x=r.x[i]+nx*u,z=r.z[i]+nz*u,o=(i*nu+j);let y,ny=1,gx=0,gz=0;
       if(r.b[i]&&!draft){y=r.y[i]+(Math.abs(u)>hw?-0.02:0);}
-      else{const g=hAt(x,z);y=(draft?Math.max(g,hAt(x,z)+sim.D[cellOf(x,z)]):g)+(Math.abs(u)>hw?off*0.5:off);gx=(hAt(x+0.6,z)-hAt(x-0.6,z))/1.2;gz=(hAt(x,z+0.6)-hAt(x,z-0.6))/1.2;}
+      else{const g=hAt(x,z),au=Math.abs(u);
+        // the road keeps its own height: where the land under it dips (a river bank right before a bridge, a hollow in the grid) the surface doesn't
+        y=draft?Math.max(g,g+sim.D[cellOf(x,z)])+off:au<=hw+0.01?Math.max(g,r.y[i]-0.03)+off:Math.max(g,r.y[i]-0.35)+off*0.5;
+        gx=(hAt(x+0.6,z)-hAt(x-0.6,z))/1.2;gz=(hAt(x,z+0.6)-hAt(x,z-0.6))/1.2;if(!draft&&y>g+off+0.02){gx*=0.2;gz*=0.2;}}
       P[o*3]=x;P[o*3+1]=y;P[o*3+2]=z;const l=Math.hypot(gx,1,gz);Nn[o*3]=-gx/l;Nn[o*3+1]=ny/l;Nn[o*3+2]=-gz/l;
       UV[o*4]=u;UV[o*4+1]=r.s[i];UV[o*4+2]=hw;UV[o*4+3]=mk2[i];
       // the gravel edge is not drawn over another road
@@ -8362,16 +8367,16 @@ function roadBridgeGeo(r){const runs=[];let a=-1;for(let i=0;i<=r.n;i++){const o
     const y0=r.y[i]+v0,y1=r.y[i]+v1,q=[P(-w,-w,0),P(w,-w,0),P(w,w,0),P(-w,w,0)];for(let k=0;k<4;k++){const k2=(k+1)%4;g.quad([q[k][0],y0,q[k][2]],[q[k2][0],y0,q[k2][2]],[q[k2][0],y1,q[k2][2]],[q[k][0],y1,q[k][2]],col,part);}
     g.quad([q[0][0],y1,q[0][2]],[q[1][0],y1,q[1][2]],[q[2][0],y1,q[2][2]],[q[3][0],y1,q[3][2]],col,part);};
   const pier=(i,u,r0,col,sides)=>{const c=at(i,u,0),top=r.y[i]-(wood?0.25:0.7),bot=Math.min(top-0.5,hAt(c[0],c[2])-0.6);g.cyl([[c[0],bot,c[2]],[c[0],top,c[2]]],r0,r0*0.92,sides||10,col,col,0);};
-  for(const [a0,b0] of runs){const a=Math.max(0,a0-2),b=Math.min(r.n-1,b0+2),L=r.s[b]-r.s[a];
+  for(const [a0,b0] of runs){const a=Math.max(0,a0-1),b=Math.min(r.n-1,b0+1),L=r.s[b]-r.s[a];
     if(!wood){
       // the deck slab, the kerbs, the railings
-      beam(a,b,-hw-0.55,hw+0.55,-0.75,-0.02,CON,0);
+      beam(a,b,-hw-0.55,hw+0.55,-0.75,-0.05,CON,0);
       for(const sd of [-1,1]){const u0=sd<0?-hw-0.55:hw+0.15,u1=sd<0?-hw-0.15:hw+0.55;beam(a,b,u0,u1,-0.02,0.32,CON,0);
         for(const v of [0.82,1.12])beam(a,b,sd*(hw+0.38)-0.04,sd*(hw+0.38)+0.04,v,v+0.07,MET,11);
         for(let s=r.s[a];s<=r.s[b]+0.01;s+=2.4){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.38),0.3,1.2,0.05,MET,11);}}
       // piers about every 11 m (not right at the banks), and the abutments at both ends
       const np=Math.max(0,Math.round(L/11)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.55,0.5,COND,12);beam(i-1,i+1,-hw*0.8,hw*0.8,-1.05,-0.75,COND,0);}
-      for(const i of [a,b]){const c=at(i,0,0),bot=hAt(c[0],c[2])-0.8;if(r.y[i]-0.75>bot+0.2){const j=i===a?Math.min(b,a+1):Math.max(a,b-1);beam(Math.min(i,j),Math.max(i,j),-hw-0.55,hw+0.55,bot-r.y[i],-0.75,COND,0);}}
+      for(const i of [a0,b0]){let bot=1e9;for(const u of [-hw,0,hw]){const c=at(i,u,0);bot=Math.min(bot,hAt(c[0],c[2])-0.6);}if(r.y[i]-0.75>bot+0.1){const j=i===a0?Math.max(0,a0-1):Math.min(r.n-1,b0+1);beam(Math.min(i,j),Math.max(i,j),-hw-0.55,hw+0.55,bot-r.y[i],-0.75,COND,0);}}
     }else{
       // planks on two beams, railings of posts and rails, piles in pairs
       beam(a,b,-hw-0.2,hw+0.2,-0.14,-0.02,WD,0);for(const sd of [-1,1])beam(a,b,sd*hw*0.62-0.16,sd*hw*0.62+0.16,-0.44,-0.14,WDD,0);
