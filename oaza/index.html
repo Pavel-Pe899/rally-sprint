@@ -69,6 +69,10 @@ body.driving #fwB,body.fp #fwB{display:none!important}#nightB svg{width:22px;hei
 .avs .av img{width:62px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,40,20,.25))}
 .avs .av.on{background:linear-gradient(180deg,rgba(214,247,240,.95),rgba(178,232,222,.78));box-shadow:inset 0 1px 0 #fff,0 0 0 2.5px rgba(19,163,159,.85),0 4px 12px rgba(14,130,126,.2)}
 #moldP{width:min(430px,calc(100vw - 16px));padding:12px 10px 10px}
+#roadP{width:min(360px,calc(100vw - 16px));padding:12px 10px 10px}
+.rks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rks button{border:0;border-radius:16px;background:rgba(255,255,255,.75);padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(240,226,204,.9)}
+.rks svg{width:64px;height:40px}.rks b{font-size:14px}.rks small{font-size:11px;font-weight:700;color:#8c7462;line-height:1.2;text-align:center}
 .molds{display:flex;gap:6px;justify-content:space-between}
 .molds .mold{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;border:0;border-radius:16px;font:inherit;font-size:12.5px;font-weight:800;color:var(--gink);cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(90,60,30,.14),0 4px 12px rgba(90,60,30,.08);transition:transform .15s}
@@ -146,7 +150,7 @@ body.photo .hud,body.photo .vig{display:none}
 #photoNote{min-height:18px;margin:0 0 8px;font-size:13.5px;text-align:center}
 .prow{display:flex;gap:8px;margin-top:8px}.prow .mi{margin:0;text-align:center;padding:0 8px}.prow .mi[hidden]{display:none}
 .mode.f{background:#f5dccb}
-body.fp .dock,body.fp #undoB,body.fp #brushP,body.fp #moldP,body.fp .vig,body.fp #garB{display:none!important}
+body.fp .dock,body.fp #undoB,body.fp #brushP,body.fp #moldP,body.fp #roadP,body.fp .vig,body.fp #garB{display:none!important}
 #fpHud{position:absolute;inset:0;pointer-events:none}
 #fpHud[hidden]{display:none}
 .fpStat{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 74px);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -221,6 +225,14 @@ body.fp #toast{top:calc(env(safe-area-inset-top,0px) + 160px)}
 #shopList{overflow:auto;flex:1;min-height:0;margin:0 -8px 12px;padding:0 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .scat{font-size:12.5px;font-weight:900;color:#9a7f69;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 6px}
 .scard .upic{display:flex;align-items:center;justify-content:center}.scard .upic span{font-size:46px;line-height:1;filter:drop-shadow(0 3px 4px rgba(90,50,20,.25))}
+.paintBox{margin:10px 2px 0;background:#fff;border-radius:18px;padding:9px 9px 10px;box-shadow:0 1px 0 rgba(120,80,40,.1),0 0 0 1px #f1e3cc inset}
+.paintBox>b{display:block;font-size:14px;margin:0 2px 7px;color:#5a3d26}
+.pswat{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.pc{border:0;background:#fbf4ea;border-radius:14px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer;color:#5a3d26}
+.pc i{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 7px rgba(0,0,0,.25),inset 0 3px 5px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
+.pc.met i{background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 38%,rgba(0,0,0,.35) 100%),var(--c)}
+.pc span{font-size:10.5px;font-weight:800;line-height:1.1}.pc em{font-style:normal;font-size:10px;font-weight:900;color:#b06a12}
+.pc.on{background:#ffe9b8;box-shadow:0 0 0 2px #f0a92c inset}
 .upgNote{font-size:12px;font-weight:700;color:#8c7462;margin:10px 4px 2px;line-height:1.35}
 #upg{z-index:7}.dupg{display:flex;align-items:center;gap:4px;font-weight:900;cursor:pointer}.dupg b{font-size:14px}
 #coinW{display:inline-flex;align-items:center;gap:2px}#coinW .coinI{font-size:12px}
@@ -365,7 +377,7 @@ body.noglass .mtile{background:#fff6e8}
 @media (prefers-reduced-motion:reduce){.blob{transition:none}}
 
 /* ================= machines: driving controls (like Rally Sprint) and the garage ================= */
-body.driving .dock,body.driving #undoB,body.driving #brushP,body.driving #moldP,body.driving .top .prog,body.driving #garB,body.driving #atlasB,body.driving #nightB{display:none!important}
+body.driving .dock,body.driving #undoB,body.driving #brushP,body.driving #moldP,body.driving #roadP,body.driving .top .prog,body.driving #garB,body.driving #atlasB,body.driving #nightB{display:none!important}
 #drvHud{position:absolute;inset:0;pointer-events:none}
 #drvHud[hidden]{display:none}
 .dtop{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:8px;align-items:center;pointer-events:auto;max-width:calc(100vw - 80px)}
@@ -437,6 +449,8 @@ body.driving #mpB{display:none!important}
 .gcard b{font-size:15.5px;font-weight:900}.gcard small{font-size:12px;font-weight:700;color:#8c7462;line-height:1.25}
 @media (min-width:620px){.garList{grid-template-columns:repeat(3,1fr)}}
 .dock button{min-width:50px;padding:6px 2px 5px}
+@media (max-width:470px){.dock button{min-width:43px;font-size:10.5px;padding:6px 1px 5px}.dock button svg{width:22px;height:22px}}
+@media (max-width:385px){.dock button{min-width:39px;font-size:9.6px}.dock button svg{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -495,12 +509,16 @@ body.driving #mpB{display:none!important}
     <div class="lbl">Hloubka kopání (a výška sypání)</div>
     <div class="seg"><button data-depth="0">0,5 m</button><button data-depth="1" class="on">1 m</button><button data-depth="2">2 m</button><button data-depth="3">4 m</button></div>
   </div>
+  <div class="pop" id="roadP" hidden><div class="lbl">Co postavit</div><div class="rks">
+    <button data-rk="0"><svg viewBox="0 0 64 40"><path d="M22 2 6 38h52L42 2z" fill="#4a4a4f"/><path d="M23.6 4.5 10 36M40.4 4.5 54 36" stroke="#f4f4ef" stroke-width="1.6"/><path d="M32 5v6M32 16v8M32 29v8" stroke="#f4f4ef" stroke-width="2"/></svg><b>Silnice</b><small>asfalt, čáry, betonový most</small></button>
+    <button data-rk="1"><svg viewBox="0 0 64 40"><path d="M26 2 12 38h40L38 2z" fill="#c69b6d"/><path d="M28.5 3 19 38M35.5 3 45 38" stroke="#9c744c" stroke-width="3.2"/><path d="M32 3v35" stroke="#d9b98f" stroke-width="3"/></svg><b>Polní cesta</b><small>vyjeté koleje, dřevěný most</small></button></div></div>
   <div class="pop" id="moldP" hidden><div class="lbl">Vyber bábovku</div><div class="molds" id="moldL"></div></div>
   <div class="dock" role="toolbar" aria-label="Nástroje">
     <button data-t="dig" class="on"><svg viewBox="0 0 24 24"><path d="M15 3.5l5.5 5.5M17.7 6.2l-7.5 7.5"/><path d="M10.6 13.4l-2-2-4.2 4.2c-1.2 1.2-1.2 3.2 0 4.4s3.2 1.2 4.4 0z" fill="currentColor"/></svg>Kopat</button>
     <button data-t="raise"><svg viewBox="0 0 24 24"><path d="M5.5 9h13l-1.5 10.4a2 2 0 0 1-2 1.6H9a2 2 0 0 1-2-1.6z" fill="currentColor"/><path d="M7.5 9a4.5 4.5 0 0 1 9 0"/></svg>Sypat</button>
     <button data-t="castle"><svg viewBox="0 0 24 24"><path d="M5 21h14l-1.3-10H6.3z" fill="currentColor"/><path d="M6.3 11V8h2.4v1.6h2.1V8h2.4v1.6h2.1V8h2.4v3"/><path d="M12 8V3l4 1.3L12 5.6"/></svg>Bábovka</button>
     <button data-t="flat"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M7 4v9M4.5 10.5 7 13l2.5-2.5M17 4v9M14.5 10.5 17 13l2.5-2.5"/></svg>Srovnat</button>
+    <button data-t="road"><svg viewBox="0 0 24 24"><path d="M9.2 3 4 21M14.8 3 20 21"/><path d="M12 4.5v2.6M12 10.4v3.2M12 17v3.5" stroke-width="2.2"/></svg><span>Silnice</span></button>
     <button data-t="rain"><svg viewBox="0 0 24 24"><path d="M7 15.5h10a3.6 3.6 0 0 0 .4-7.2A5.2 5.2 0 0 0 7.3 9.2 3.2 3.2 0 0 0 7 15.5z" fill="currentColor" stroke="none"/><path d="M8.5 18l-1 2.4M12.5 18l-1 2.4M16.5 18l-1 2.4"/></svg>Déšť</button>
     <button data-t="cam"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>Posun</button>
     <span class="sep"></span>
@@ -2622,6 +2640,9 @@ vec2 seaGrad(vec2 p){float c1=uW1.x*cos(uW1.y*uSea.y+uW1.z*p.y-p.x*.018),c2=uW2.
 // stops and slides back (a smaller wave in between); each one reaches a little differently far along the beach.
 // x: height now, y: the top this big wave reaches, z: where in its run the big wave is (0 = it has just broken), w: the small wave's run
 float tri(float x){return abs(fract(x)-.5)*2.;}
+uniform vec4 uCoast[16];
+// how much this place belongs to the sea shore (the coast line is kept every few metres; 0 inland and on other maps)
+float seaZone(vec2 p){if(uW1.w<.5)return 0.;float f=clamp(p.x/uW2.w,0.,62.999);int i=int(f),k=i+1;float c=mix(uCoast[i>>2][i&3],uCoast[k>>2][k&3],fract(f));return smoothstep(c-30.,c-18.,p.y);}
 vec4 swash(vec2 p){float j=.1*tri(p.x*.0175)-.05;
   float c1=(uW1.y*uSea.y+uW1.z*p.y-p.x*.018-1.5708)*.159155+j,w1=floor(c1),u1=c1-w1;
   float pk1=(.08+.28*uW1.x)*(.62+.6*tri(w1*.618034+p.x*.008));
@@ -2721,9 +2742,10 @@ void main(){
     col*=1.-.025*lee*gk*rk2;}
   // the sea beach: dark wet sand up to where the waves (and the tide just gone) reach, the swash running over it
   float bWet=0.,bFilm=0.,bEdge=0.,bGlaze=0.,bU=0.;
-  if(uSea.z>.5&&uSkirt<.5&&!cv){float hs=vPos.y-uSea.x,hi=max(uSea.w-uSea.x,0.);
+  float bz=uSea.z>.5&&uSkirt<.5&&!cv?seaZone(wp):0.;
+  if(bz>0.){float hs=vPos.y-uSea.x,hi=max(uSea.w-uSea.x,0.);
     if(hs>-.8&&hs<hi+.45){
-      bWet=1.-smoothstep(hi+.2,hi+.34,hs+.08*(mid-.5)+.05*(big-.5));
+      bWet=(1.-smoothstep(hi+.2,hi+.34,hs+.08*(mid-.5)+.05*(big-.5)))*bz;
       // the wrack line: bits of seaweed and shell left at the top of the wet sand
       float wr=(1.-smoothstep(.0,.035,abs(hs-hi-.3+.05*(big-.5))))*fineK;
       if(wr>0.){vec2 g=wp*3.3,gi=floor(g);float hh=hash12(gi+3.3);if(hh>.55){vec2 cc=vec2(hash12(gi+1.1),hash12(gi+2.2))*.6+.2;float m=1.-smoothstep(.07,.19,length(fract(g)-cc));
@@ -2732,7 +2754,8 @@ void main(){
       bFilm=1.-smoothstep(R-.012,R+.003,hs);
       float act=max(smoothstep(.0,.04,sw.z)*(1.-smoothstep(.55,.62,sw.z)),smoothstep(.0,.04,sw.w)*(1.-smoothstep(.5,.55,sw.w)));
       bEdge=(1.-smoothstep(.0,.02,abs(hs-R)))*act*mix(1.,.5,smoothstep(.14,.3,sw.z));
-      bGlaze=(1.-smoothstep(sw.y-.012,sw.y+.008,hs))*(1.-bFilm)*smoothstep(.14,.2,sw.z)*(1.-smoothstep(.25,.95,sw.z));}}
+      bGlaze=(1.-smoothstep(sw.y-.012,sw.y+.008,hs))*(1.-bFilm)*smoothstep(.14,.2,sw.z)*(1.-smoothstep(.25,.95,sw.z));
+      bFilm*=bz;bEdge*=bz;bGlaze*=bz;}}
   float wetA=max(max(clamp(vWet,0.,1.),uWetR*.75*(1.-ck)),bWet*.9);col=mix(col,col*vec3(.66,.62,.58),wetA*.85);
   if(vG>.005){
   float gn=fbm(wp*.35)*.7+vnoise(wp*1.9)*.3;
@@ -2886,10 +2909,11 @@ void main(){
   shore=smoothstep(.05,.6,vEdge)*(1.-smoothstep(lapW*.35,lapW,d))*.85;}
   float fast=smoothstep(3.,5.5,spd)*smoothstep(.06,.25,d);
   float surf=0.;
-  if(uSea.z>.5&&uSkirt<.5&&d<2.8){vec4 sw=swash(wp);float u=sw.z,zone=1.-smoothstep(1.3,2.8,d);
+  float sz=uSea.z>.5&&uSkirt<.5&&d<2.8&&abs(vPos.y-uSea.x)<1.3?seaZone(wp):0.;
+  if(sz>0.){vec4 sw=swash(wp);float u=sw.z,zone=1.-smoothstep(1.3,2.8,d);
     float brk=smoothstep(.3,.62,tri(wp.x*.021+sw.y*5.3)*.6+tri(wp.x*.057-wp.y*.031+sw.y*3.1)*.4);      // the crest breaks in stretches, different with each wave
     float crest=exp(-pow(min(u,1.-u)*15.,2.)),wash=exp(-u*6.)*(1.-smoothstep(.3,1.3,d));       // the breaking line, the white water left behind it
-    float u2=sw.w;surf=(crest*brk*.85+wash*(.28+.3*brk))*zone+exp(-pow(min(u2,1.-u2)*17.,2.))*(1.-smoothstep(.3,1.1,d))*.42;}
+    float u2=sw.w;surf=((crest*brk*.85+wash*(.28+.3*brk))*zone+exp(-pow(min(u2,1.-u2)*17.,2.))*(1.-smoothstep(.3,1.1,d))*.42)*sz;}
   float fa=clamp(min(vFoam,1.)*.75+shore*.55+fast*.35+surf,0.,1.);
   float foam=0.;if(fa>0.){float fn=(vnoise(p0*2.5)*w0+vnoise(p1*2.5)*(1.-w0))*.6+vnoise(wp*4.3-vel*uTime*.35)*.4;
   foam=smoothstep(.66-fa*.5,.78-fa*.5,fn)*min(1.,fa*2.2);
@@ -3343,7 +3367,7 @@ let trees=[],castles=[],houses=[],animals=[],flocks=[],treeSeq=0;
 const occ=new Int32Array(NN);
 let treesDirty=true,counters={tree:false,house:false,animal:false};
 function addTree(x,z,type,s,rot,seed,h0,born){const t={id:++treeSeq,x,z,type,s,rot,seed,h0,born,died:0,dry:0,wet:0,cell:cellOf(x,z)};trees.push(t);occ[t.cell]=t.id;treesDirty=true;return t;}
-function canPlace(cx,cy,rad){for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++){if(x<1||y<1||x>=N-1||y>=N-1)continue;if(occ[y*N+x])return false;}return true;}
+function canPlace(cx,cy,rad){const rg=ROAD.grid&&ROAD.list.length?ROAD.grid:null;for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++){if(x<1||y<1||x>=N-1||y>=N-1)continue;if(occ[y*N+x]||(rg&&rg[y*N+x]))return false;}return true;}
 function treesNear(cx,cy,rad){let n=0;for(let y=Math.max(1,cy-rad);y<=Math.min(N-2,cy+rad);y++)for(let x=Math.max(1,cx-rad);x<=Math.min(N-2,cx+rad);x++)if(occ[y*N+x])n++;return n;}
 function nearFlow(x,y){const U=sim.U,V=sim.V;for(let k=0;k<8;k++){const a=k*0.785,r=k&1?3:2,i=cellOf(x+Math.cos(a)*r,y+Math.sin(a)*r);if(freshAt(i)&&U[i]*U[i]+V[i]*V[i]>0.06)return true;}return false;}
 function randVegCell(){if(!sim.nVeg)return -1;const t=sim.vlist[(rng()*sim.nVeg)|0],tx=t%sim.NT,ty=(t/sim.NT)|0,x=(tx<<4)+((rng()*16)|0),y=(ty<<4)+((rng()*16)|0);if(x<3||y<3||x>N-4||y>N-4)return -1;return y*N+x;}
@@ -3506,8 +3530,9 @@ function rebuildGrass(){
   const {G,D}=sim;let nt=0,nf=0;const td=MD.tuft.data,fd=MD.flower.data;
   if(cam.dist>250&&!fpOn&&!drv){MD.tuft.n=0;MD.flower.n=0;return;}
   const gb=fpOn?fpGrassBox():drv?drvGrassBox():vbox,bx0=Math.max(2,gb[0]|0),bx1=Math.min(N-2,Math.ceil(gb[1])),by0=Math.max(2,gb[2]|0),by1=Math.min(N-2,Math.ceil(gb[3]));
+  const RG=ROAD.list.length?ROAD.grid:null;
   for(let y=by0;y<by1;y++)for(let x=bx0;x<bx1;x++){
-    const i=y*N+x,g=G[i];if(g<0.42||D[i]>0.01||FIELDM[i])continue;
+    const i=y*N+x,g=G[i];if(g<0.42||D[i]>0.01||FIELDM[i]||(RG&&RG[i]))continue;
     const h1=((x*73856093)^(y*19349663))>>>0,r1=(h1%1000)/1000,r2=((h1>>>10)%1000)/1000,r3=((h1>>>20)%1000)/1000;
     const thr=0.42+0.4*r1;if(g<thr)continue;
     const sc=(0.6+0.55*r2)*Math.min(1,(g-thr)/0.18+0.3)*(fpOn?0.68:1);
@@ -3563,9 +3588,9 @@ const fmtM=v=>(v<1?String(v).replace('.',','):v)+' m';
 function setTool(t){tool=t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));updBrushBtn();}
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
 const brushB=$('#brushB'),brushP=$('#brushP');
-function updBrushBtn(){brushB.dataset.s=sizeIdx;$('#brushLbl').textContent=tool==='castle'||tool==='rain'?['Malá','Střední','Velká'][sizeIdx]:fmtM(DEPTHS[depthIdx]);
+function updBrushBtn(){brushB.dataset.s=tool==='road'?(ROAD.kind?0:2):sizeIdx;$('#brushLbl').textContent=tool==='road'?(ROAD.kind?'Cesta':'Asfalt'):tool==='castle'||tool==='rain'?['Malá','Střední','Velká'][sizeIdx]:fmtM(DEPTHS[depthIdx]);
   document.querySelectorAll('[data-size]').forEach(x=>x.classList.toggle('on',+x.dataset.size===sizeIdx));document.querySelectorAll('[data-depth]').forEach(x=>x.classList.toggle('on',+x.dataset.depth===depthIdx));}
-brushB.addEventListener('click',()=>{brushP.hidden=!brushP.hidden;});
+brushB.addEventListener('click',()=>{if(tool==='road'){const rp=$('#roadP');rp.hidden=!rp.hidden;brushP.hidden=true;return;}brushP.hidden=!brushP.hidden;});
 document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{sizeIdx=+b.dataset.size;updBrushBtn();}));
 document.querySelectorAll('[data-depth]').forEach(b=>b.addEventListener('click',()=>{depthIdx=+b.dataset.depth;updBrushBtn();}));
 let speed=1;
@@ -3600,7 +3625,7 @@ canvas.addEventListener('pointerdown',e=>{
     if(e.button===1||e.button===2||tool==='cam'||photoOn){gest={type:1,w:pickPlane(e.clientX,e.clientY,cam.ty)};stroke=null;}
     else if(VEH.length&&!photoOn&&(vehTap=vehTapAt(e))){stroke=null;gest=null;}
     else{stroke={id:e.pointerId,x:e.clientX,y:e.clientY,last:null,sid:sim.newStroke(),stamp:null,arm:performance.now()+(lc?LIFT.ms+40:e.pointerType==='touch'?70:0)};gest=null;}
-  }else if(ptrs.size===2){stroke=null;gest=Object.assign({type:2},g2());LIFT.cand=null;}
+  }else if(ptrs.size===2){if(ROAD.draft)roadDraftEnd(false);stroke=null;gest=Object.assign({type:2},g2());LIFT.cand=null;}
 });
 canvas.addEventListener('pointermove',e=>{
   if(fpOn){fpPtrMove(e);return;}if(drv){drvPtr(e,'move');return;}
@@ -3616,6 +3641,7 @@ canvas.addEventListener('pointermove',e=>{
 function endPtr(e){if(fpOn){fpPtrUp(e);return;}if(drv){drvPtr(e,'up');return;}ptrs.delete(e.pointerId);if(liftUp(e)){if(ptrs.size===0)gest=null;return;}
   if(vehTap&&vehTap.id===e.pointerId){const t=vehTap;vehTap=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<14)vehEnter(t.v);return;}
   if(stroke&&stroke.id===e.pointerId){
+    if(ROAD.draft)roadDraftEnd(e.type==='pointerup'&&ptrs.size===0);
     if(!stroke.began&&ptrs.size===0&&ready&&help.hidden&&e.type==='pointerup'){const p=pickTerrain(stroke.x,stroke.y);if(p){stroke.began=true;if(tool==='rain')cloudTap(p);else if(!(tool!=='flat'&&tryLift(p))&&tool==='castle')stampCastle(p,stroke);}}
     stroke=null;}if(ptrs.size<2&&gest&&gest.type===2)gest=null;if(ptrs.size===0)gest=null;}
 canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
@@ -3658,6 +3684,7 @@ function applyBrush(rdt){
   if(!stroke||performance.now()<stroke.arm)return;
   const p=pickTerrain(stroke.x,stroke.y);if(!p){stroke.last=null;return;}
   if(tool==='rain'){stroke.began=true;cloudHold(p);brushVis=[CLOUD.x,CLOUD.z,CLOUD.r,0.4];return;}
+  if(tool==='road'){stroke.began=true;roadDraftAdd(p);brushVis=[p[0],p[2],ROAD_K[ROAD.kind].hw,1];return;}
   if(!stroke.began){stroke.began=true;if(tool!=='flat'&&tryLift(p))stroke.done=true;}
   if(stroke.done)return;
   const r=tool==='castle'?CASTLE_R[sizeIdx]:SIZES[sizeIdx];brushVis=[p[0],p[2],r,1];
@@ -3665,6 +3692,7 @@ function applyBrush(rdt){
     if(stroke.stamp&&Math.hypot(p[0]-stroke.stamp[0],p[2]-stroke.stamp[2])<r*1.9)return;
     stampCastle(p,stroke);return;
   }
+  if(ROAD.list.length){let on=false;for(let a=0;a<6&&!on;a++){const q=a/6*6.283;on=!!roadOn(p[0]+Math.cos(q)*r*0.8,p[2]+Math.sin(q)*r*0.8);}if(on||roadOn(p[0],p[2]))roadCut(p[0],p[2],r);}
   const mode0=tool==='raise'?1:-1,lim=DEPTHS[depthIdx];
   const onRock=sim.S[cellOf(p[0],p[2])]<0.05;
   let moved=0;
@@ -4617,7 +4645,8 @@ function undoDo(){
       sim.wCnt[t]=w;
       if(tc){ch+=tc;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X+15);y1=Math.max(y1,Y+15);}}
     const nc=castles.length;castles=castles.filter(c=>c.born<r.t0);   // castles built by this stroke go away with it
-    if(ch||castles.length!==nc){if(ch)sim.markArea(x0,y0,x1,y1,11,40);treesDirty=true;natStaticDirty=true;sndDig('raise',0.7);break;}
+    const nr=ROAD.list.length;if(nr){for(const q of ROAD.list)if(q.born>=r.t0)roadFree(q.M);ROAD.list=ROAD.list.filter(q=>q.born<r.t0);if(ROAD.list.length!==nr){roadRaster();for(const q of ROAD.list){roadFree(q.M);q.M=null;}}}   // and so do its roads
+    if(ch||castles.length!==nc||ROAD.list.length!==nr){if(ch)sim.markArea(x0,y0,x1,y1,11,40);treesDirty=true;natStaticDirty=true;sndDig('raise',0.7);break;}
   }
   undoUI();
 }
@@ -4981,7 +5010,7 @@ function fpMove(dt){
     if(!swim&&rise>run*1.15+0.04&&!(climb&&rise<1.7))return false;FP.x=nx;FP.z=nz;return true;};
   const dx=FP.vx*dt,dz=FP.vz*dt;if(dx||dz){if(!go(FP.x+dx,FP.z+dz)&&!go(FP.x+dx,FP.z)&&!go(FP.x,FP.z+dz)&&(ix||iz))FP.stuck=(FP.stuck||0)+dt;else FP.stuck=0;}
   fpPush();
-  const g=hAt(FP.x,FP.z),surf=g+sim.D[cellOf(FP.x,FP.z)],floor=surf-g>1.25?surf-1.25:g;   // in deep water you float with your head above it
+  const g=gAt(FP.x,FP.z,FP.y),onB=g>hAt(FP.x,FP.z)+0.01,surf=onB?g:g+sim.D[cellOf(FP.x,FP.z)],floor=surf-g>1.25?surf-1.25:g;   // in deep water you float with your head above it
   if(FP.y>floor+0.03){FP.vy-=18*dt;FP.y+=FP.vy*dt;if(FP.y<floor){FP.y=floor;FP.vy=0;}}else{FP.y+=(floor-FP.y)*Math.min(1,dt*14);FP.vy=0;}
   const spd=Math.hypot(FP.vx,FP.vz),ph=FP.bob;FP.walkK+=((spd>0.4?1:0)-FP.walkK)*Math.min(1,dt*6);FP.bob+=spd*dt*1.9;
   if(spd>0.6&&Math.floor(FP.bob/Math.PI)!==Math.floor(ph/Math.PI))sndStep(wd>0.04);
@@ -6045,8 +6074,10 @@ uniform mat4 uM;out vec3 vPos,vN,vCol;out vec2 vL;out float vSh,vPt;
 void main(){vec4 w=uM*vec4(aPos,1.);vPos=w.xyz;vN=mat3(uM)*aNor;vCol=aCol.rgb;vPt=aCol.a;vL=aPos.yz;
   vSh=shadowAt(vPos+vec3(0,.3,0))*cloudSh(vPos.xz);gl_Position=uVP*w;}`;
 const vhFS=HEAD+`
-in vec3 vPos,vN,vCol;in vec2 vL;in float vSh,vPt;uniform vec2 uTrk;uniform float uWet;out vec4 o;
-void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vCol;float p=vPt;
+in vec3 vPos,vN,vCol;in vec2 vL;in float vSh,vPt;uniform vec2 uTrk;uniform float uWet;uniform vec4 uPaintF,uPaintT;out vec4 o;
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vCol;float p=vPt,met=0.;
+  // a new paint: the panels in the machine's own colour (its darker shades too) take the new one; w 2 = metallic
+  if(uPaintT.w>.5&&(p<.5||(p>13.5&&p<14.5))){float l=dot(c,vec3(.3,.59,.11));if(l>.03&&distance(c/l,uPaintF.rgb)<.32){c=uPaintT.rgb*min(1.5,l/uPaintF.w);met=uPaintT.w-1.;}}
   if(p>11.5&&p<12.5){float s=vL.x>uTrk.y?vL.y:-vL.y;c*=.62+.5*step(.42,fract((s+uTrk.x)*3.3));}   // pads of the moving track
   if(p>12.5&&p<13.5)c*=mix(1.,.72,uWet);
   bool cl=p>15.5&&p<16.5;if(cl)c*=mix(1.,mix(.5,1.,smoothstep(-.4,.6,n.y)),uWet);
@@ -6054,8 +6085,9 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vCol;float p=vPt
   vec3 lit=c*(vec3(1.,.93,.82)*1.1*ndl*vSh*uLight+mix(vec3(.40,.34,.29),vec3(.54,.62,.70),n.y*.5+.5)*.7*uAmb);
   if(cl){lit=c*(vec3(1.,.97,.92)*(.55+.55*ndl)*uLight+vec3(.78,.8,.86)*.8*uAmb);o=vec4(mix(lit,uFog,clamp(1.-exp(-max(0.,length(vPos-uEye)-uFogS)*uFogD),0.,1.)),1.);return;}
   vec3 V=normalize(uEye-vPos),h=normalize(uSun+V);bool gl9=p>8.5&&p<9.5,mt=p>10.5&&p<11.5;
-  float sp=pow(max(dot(n,h),0.),gl9?80.:mt?36.:28.)*(gl9?1.2:mt?.7:.3);
+  float sp=pow(max(dot(n,h),0.),gl9?80.:mt?36.:met>.5?70.:28.)*(gl9?1.2:mt?.7:met>.5?1.4:.3);
   lit+=vec3(1.,.96,.9)*sp*vSh*uLight;
+  if(met>.5){float f=pow(1.-max(dot(n,V),0.),2.);lit=lit*.8+c*mix(vec3(.55,.62,.7),vec3(1.,.95,.85),n.y*.5+.5)*(uAmb*.35+uLight*.25)+vec3(.7,.78,.9)*f*.25*(uAmb+uLight*.4);}
   if(gl9){float f=pow(1.-max(dot(n,V),0.),3.);lit=mix(lit,mix(vec3(.62,.72,.8),vec3(.2,.24,.36),uNight)*(uAmb*.6+uLight*.5),f*.6);}
   if(p>9.5&&p<10.5)lit=mix(lit,vec3(1.,.93,.72)*1.7,uNight*.95);
   if(p>16.5&&p<17.5)lit=mix(lit,vec3(1.,.16,.1)*1.5,.25+.7*uNight);
@@ -6089,17 +6121,18 @@ function vehNew(type,x,z,yaw){const T=VT[type];if(T.kd)vdSetup(T);const y=hAt(x,
     sw:0,b1:0.55,b2:-2.2,b3:-1.0,bed:0,blade:0.25,la:0.05,lt:0.35,rev:false,brakeT:0,sid:0,sidT:0,rutT:0,dustT:0,born:gameTime,M:null,parts:null,wet:0};
   if(type==='bagr'){V.y=y;}
   V.gid=MP.pid.toString(36)+'.'+V.id;V.own=MP.on?MP.pid:0;V.by=0;   // (in a game with friends: whose phone moves it, who sits in it)
+  V.pc=paintOf(type);
   VEH.push(V);return V;}
 const vehFwd=V=>[Math.sin(V.yaw),0,Math.cos(V.yaw)],vehLeft=V=>[Math.cos(V.yaw),0,-Math.sin(V.yaw)];
 function vehFrame(V){const u=V.up,f0=vehFwd(V);let f=v3.n(v3.sub(f0,v3.k(u,v3.dot(f0,u))));const l=v3.n(v3.x(u,f));return M4.f(l,u,f,[V.x,V.y,V.z]);}
 // where the ground is under the machine: heights at the four corners
 function vehGround(V){const T=VT[V.type],f=vehFwd(V),l=vehLeft(V),zf=T.ax[0],zr=T.ax[1],w=T.hw;
-  const h=(a,b)=>{const x=V.x+f[0]*a+l[0]*b,z=V.z+f[2]*a+l[2]*b;return hAt(x,z);};
+  const h=(a,b)=>{const x=V.x+f[0]*a+l[0]*b,z=V.z+f[2]*a+l[2]*b;return gAt(x,z,V.y);};
   const hfl=h(zf,w),hfr=h(zf,-w),hrl=h(zr,w),hrr=h(zr,-w);
   const sf=[f[0]*(zf-zr),(hfl+hfr-hrl-hrr)/2,f[2]*(zf-zr)],sl=[l[0]*2*w,(hfl+hrl-hfr-hrr)/2,l[2]*2*w];
   let up=v3.n(v3.x(sf,sl));if(up[1]<0)up=v3.k(up,-1);
   // the ground under the centre along the up vector (a crest between the axles lifts it)
-  const hc=Math.max((hfl+hfr+hrl+hrr)/4,hAt(V.x,V.z)-0.25);
+  const hc=Math.max((hfl+hfr+hrl+hrr)/4,gAt(V.x,V.z,V.y)-0.25);
   return {y:hc,up,hfl,hfr,hrl,hrr};}
 
 // ---- driving ----
@@ -6115,10 +6148,11 @@ function vehInput(V,dt){const k=DRV.keys,T=VT[V.type];
 function vehStep(V,dt,ctl){const T=VT[V.type];if(T.boat){boatStep(V,dt,ctl);return;}
   const G=vehGround(V),f0=vehFwd(V),l0=vehLeft(V);
   // speed along the heading and sideways
-  let sp=V.sp,sl=V.sl;const cell=cellOf(V.x,V.z),onSand=sim.S[cell]>0.3,green=sim.G?sim.G[cell]>0.5:false,wd=sim.D[cell];
+  let sp=V.sp,sl=V.sl;const cell=cellOf(V.x,V.z),rd=roadOn(V.x,V.z),onDeck=rd&&ROAD.deck[cell]>-1e8&&V.y>ROAD.deck[cell]-1.3,onSand=!rd&&sim.S[cell]>0.3,green=sim.G?sim.G[cell]>0.5:false,wd=onDeck?0:sim.D[cell];
   const slope=v3.n(v3.sub(f0,v3.k(G.up,v3.dot(f0,G.up))))[1];   // how steep the ground is along the heading: + uphill, - downhill
   if(ctl&&!V.air){
-    const vmax=T.vmax*(V.rev?0.45:1)*(wd>0.4?0.55:1)*(V.boost?1.38:1),a=T.acc*(T.tracked?1:onSand?0.85:1)*(V.boost?1.9:1);
+    const vmax=T.vmax*(V.rev?0.45:1)*(wd>0.4?0.55:1)*(V.boost?1.38:1)*(rd?1.3:1),a=T.acc*(T.tracked?1:onSand?0.85:1)*(V.boost?1.9:1)*(rd?1.15:1);
+    if(rd&&V===drv&&!DRV.hint.road){DRV.hint.road=1;toast('Po silnici to jede rychleji!',2600);}
     if(ctl.drive>0&&sp<vmax)sp+=a*ctl.drive*dt*(1-Math.max(0,sp)/vmax*0.6);
     if(ctl.drive<0&&sp>-vmax)sp-=a*dt*(1-Math.max(0,-sp)/vmax*0.6);
     if(ctl.brake){const b=7*dt;sp=Math.abs(sp)<b?0:sp-Math.sign(sp)*b;}
@@ -6126,13 +6160,13 @@ function vehStep(V,dt,ctl){const T=VT[V.type];if(T.boat){boatStep(V,dt,ctl);retu
   if(!V.air){
     const hold=(!ctl||!ctl.drive)&&Math.abs(sp)<1.2&&Math.abs(slope)<0.55&&(T.tracked||T.mass>=2||!ctl||Math.abs(sp)<0.4);
     if(hold){sp*=Math.exp(-dt*8);}else sp-=9.81*slope*dt*(T.tracked?0.55:0.7)*(T.climbK||1);   // hills pull: uphill slows, downhill speeds up (a machine standing without gas holds)
-    const rr=(T.tracked?0.3:onSand?0.6:green?0.25:0.3)*dt;sp=Math.abs(sp)<rr?0:sp-Math.sign(sp)*rr;
+    const rr=(T.tracked?0.3:rd?0.18:onSand?0.6:green?0.25:0.3)*dt;sp=Math.abs(sp)<rr?0:sp-Math.sign(sp)*rr;
     if(wd>0.25){const k=Math.exp(-dt*Math.min(3,wd*1.6));sp*=k;}
     // too steep to climb: the wheels spin in the sand and the machine slides back a little (so you see why it doesn't go)
     if(ctl&&ctl.drive&&Math.abs(sp)<0.35&&slope*Math.sign(ctl.drive)>0.12&&T.acc*(T.tracked?1:onSand?0.85:1)-9.81*Math.abs(slope)*(T.tracked?0.55:0.7)*(T.climbK||1)-(T.tracked?0.3:onSand?0.6:green?0.25:0.3)<0.1){sp=-Math.sign(ctl.drive)*0.3;V.wheel+=ctl.drive*dt*(T.tracked?3:10);if(T.tracked)V.trk[0]=V.trk[1]=(V.trk[0]+ctl.drive*dt*2);
       V.spinT=(V.spinT||0)+dt;if(V.spinT>0.12){V.spinT=0;vehDust(V,f0,l0,true,0);}
       if(V===drv&&!DRV.hint.steep){DRV.hint.steep=1;toast('Tenhle svah je moc prudký – couvni a vezmi to z rozjezdu, nebo jinudy.',4500);}}
-    const grip=(T.tracked?9:(onSand?3.4:5.5)*(T.soft?0.8:1))*(T.gripK||1);sl*=Math.exp(-grip*dt);
+    const grip=(T.tracked?9:(rd?6.6:onSand?3.4:5.5)*(T.soft?0.8:1))*(T.gripK||1);sl*=Math.exp(-grip*dt);
   }
   // turning
   let yr;if(T.tracked)yr=V.steer*T.turn*(1-0.35*Math.min(1,Math.abs(sp)/T.vmax));
@@ -6143,8 +6177,8 @@ function vehStep(V,dt,ctl){const T=VT[V.type];if(T.boat){boatStep(V,dt,ctl);retu
   if(!T.tracked&&!V.air){const lat=-yr*sp*dt*(onSand?0.18:0.08);sl+=lat;}
   const f1=vehFwd(V),l1=vehLeft(V);let vx=f1[0]*sp+l1[0]*sl,vz=f1[2]*sp+l1[2]*sl;
   // steep walls stop the machine (a step higher than it can climb right in front)
-  const za=sp>=0?T.ax[0]:T.ax[1],zt=za+(sp>=0?0.75:-0.75),fx=V.x+f1[0]*zt,fz=V.z+f1[2]*zt,step=hAt(fx,fz)-hAt(V.x+f1[0]*za,V.z+f1[2]*za);
-  const deep=sim.D[cellOf(fx,fz)]>(T.soft?1.5:1.05)&&sim.D[cellOf(fx,fz)]>wd+0.05;   // deep water ahead: the machine stops at the shore
+  const za=sp>=0?T.ax[0]:T.ax[1],zt=za+(sp>=0?0.75:-0.75),fx=V.x+f1[0]*zt,fz=V.z+f1[2]*zt,step=gAt(fx,fz,V.y)-gAt(V.x+f1[0]*za,V.z+f1[2]*za,V.y);
+  const fdk=roadDeckAt(fx,fz),deep=!(fdk>-1e8&&V.y>fdk-1.3)&&sim.D[cellOf(fx,fz)]>(T.soft?1.5:1.05)&&sim.D[cellOf(fx,fz)]>wd+0.05;   // (a bridge goes over it)   // deep water ahead: the machine stops at the shore
   if(step>(T.tracked?0.9:0.62)||deep){vx-=f1[0]*sp;vz-=f1[2]*sp;sp*=deep?0:-0.15;
     if(ctl&&ctl.drive&&!deep&&V===drv){V.wheel+=ctl.drive*dt*6;if(!DRV.hint.wall){DRV.hint.wall=1;toast('Tudy to nepůjde – je tu moc vysoký schod. Couvni: podrž BRZDU.',4500);}}if(Math.abs(V.sp)>2&&V===drv&&!deep)vehBump(0.6);if(deep&&V===drv&&!DRV.hint.deep){DRV.hint.deep=1;toast('Tady je voda moc hluboká.',2200);}}
   let nx=V.x+vx*dt,nz=V.z+vz*dt;
@@ -6293,7 +6327,7 @@ function pickupWork(V,dt){const k=DRV.keys;if(V.load>0.001&&V===drv&&(k.act||k.s
 // ---- the parts' matrices for drawing (and the beds for loading) ----
 function vehPose(V){const T=VT[V.type],Mv=vehFrame(V),P=V.parts||(V.parts={});P.Mv=Mv;const L=[];
   const wUp=T.wUp!==undefined?T.wUp:T.kd?0.06:0.1;
-  const wOff=(x,y,z,r)=>{if(V.thumb)return 0;const c=M4.ap(Mv,x,y,z),g=hAt(c[0],c[2]);return Math.max(-0.3,Math.min(wUp,(g+r-c[1])*0.9));};
+  const wOff=(x,y,z,r)=>{if(V.thumb)return 0;const c=M4.ap(Mv,x,y,z),g=gAt(c[0],c[2],V.y);return Math.max(-0.3,Math.min(wUp,(g+r-c[1])*0.9));};
   const wheelM=(w,x,y,z,steer,mirror)=>{const o=wOff(x,y,z,y);return mul(Mv,mul(M4.t(x,y+o,z),mul(M4.ry(steer?V.steer*(T.steer||0.5)*0.9:0),M4.rx(V.wheel*(mirror?-1:1)))));};
   if(T.kd){const PP=T.PP;
     for(const k in PP){const p=PP[k];if(/wheel/i.test(k)){const fr=/front|-f[lr]$/i.test(k),o=wOff(p.pv[0],p.pv[1],p.pv[2],p.pv[1]);L.push([k,mul(Mv,mul(M4.t(p.pv[0],p.pv[1]+o,p.pv[2]),mul(M4.ry(fr?V.steer*(T.steer||0.5)*(T.steerVis||0.55):0),M4.rx(V.wheel))))]);}
@@ -6332,7 +6366,8 @@ function ramM(a,b,len,rod){const d=v3.sub(b,a),l=v3.len(d)||1,f=v3.k(d,1/l);let 
 function vehVisible(V){if(drv===V)return true;const R=9;return V.x>vbox[0]-R&&V.x<vbox[1]+R&&V.z>vbox[2]-R&&V.z<vbox[3]+R;}
 function vehDraw(){if(!VEH.length)return;vhGL();gl.useProgram(P_VH.p);setCommon(P_VH);const u=P_VH.u;
   for(const V of VEH){if(!vehVisible(V))continue;const M=vhType(V.type),L=V.parts&&V.parts.L||vehPose(V),T=VT[V.type];
-    gl.uniform1f(u.uWet,V.wet);
+    gl.uniform1f(u.uWet,V.wet);const PF=paintFrom(V.type),PC=V.pc?PAINT[V.pc]:null;
+    if(PF&&PC){gl.uniform4f(u.uPaintF,PF[0],PF[1],PF[2],PF[3]);gl.uniform4f(u.uPaintT,PC.c[0],PC.c[1],PC.c[2],PC.m?2:1);}else gl.uniform4f(u.uPaintT,0,0,0,0);
     for(const [k,m,side] of L){const me=M[k];if(!me)continue;gl.uniformMatrix4fv(u.uM,false,m);
       if(side!==undefined&&T.tracked)gl.uniform2f(u.uTrk,-(V.trk[side]||0),0.4);else gl.uniform2f(u.uTrk,0,-9);
       if(k==='cap'){gl.colorMask(false,false,false,false);gl.bindVertexArray(me.vao);gl.drawArrays(gl.TRIANGLES,0,me.n);gl.colorMask(true,true,true,true);continue;}
@@ -6861,7 +6896,22 @@ delete VT.pickup.kd;
 
 // ================= upgrades for every machine: the motor, the tyres (tracks, propeller), and the tool – bucket, bed, blade – or nitro =================
 // coins (💰) come from the work: sand the machines dig, big jumps, the way driven, and every bit of green in the land
-const VUP={coins:0,lv:{},green:-1,dist:0,air:0},VUP_COST=[60,180,450],VUP_MAX=3;
+const VUP={coins:0,lv:{},green:-1,dist:0,air:0,pc:{}},VUP_COST=[60,180,450],VUP_MAX=3;
+// ---- paint: every machine can be painted; a colour costs coins once per machine, then you switch between your colours for free ----
+const PAINT=[{n:'Původní'},{n:'Červená',c:[.84,.1,.08]},{n:'Oranžová',c:[1,.45,.06]},{n:'Žlutá',c:[.99,.76,.1]},{n:'Zelená',c:[.16,.58,.2]},{n:'Tyrkysová',c:[.05,.6,.64]},
+  {n:'Modrá',c:[.1,.34,.85]},{n:'Fialová',c:[.45,.2,.75]},{n:'Růžová',c:[.95,.42,.66]},{n:'Bílá',c:[.94,.94,.92]},{n:'Černá',c:[.12,.12,.14]},
+  {n:'Zlatá',c:[.98,.72,.26],m:1},{n:'Stříbrná',c:[.8,.82,.86],m:1}];
+const PAINT_COST=c=>c.m?90:30;
+// the machine's own paint colour: the saturated colour that covers most of its painted panels (found once from the model)
+function paintFrom(t){const T=VT[t];if(T.paintF!==undefined)return T.paintF;let G=null;try{G=vhGeos(t);}catch(e){}if(!G)return T.paintF=null;const bins=new Map();
+  const lumOf=(r,g,b)=>.3*r+.59*g+.11*b;
+  for(const k in G){const g=G[k];if(!g||!g.c||k==='cap')continue;for(let i=0;i<g.c.length;i+=4){const pt=g.c[i+3];if(!(pt<0.5||(pt>13.5&&pt<14.5)))continue;const r=g.c[i],gg=g.c[i+1],b=g.c[i+2],l=lumOf(r,gg,b),mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+    if(l<0.06||mx-mn<0.28*mx)continue;const key=[r/l,gg/l,b/l].map(v=>Math.round(v/0.12)).join(',');const e=bins.get(key)||{n:0,r:0,g:0,b:0,l:0};e.n++;e.r+=r/l;e.g+=gg/l;e.b+=b/l;e.l+=l;bins.set(key,e);}}
+  let best=null;for(const e of bins.values())if(!best||e.n>best.n)best=e;if(!best||best.n<30)return T.paintF=null;
+  return T.paintF=[best.r/best.n,best.g/best.n,best.b/best.n,best.l/best.n];}
+function paintOf(t){const P=VUP.pc[t];return P&&P.sel||0;}
+function paintOwn(t,i){const P=VUP.pc[t];return i===0||!!(P&&P.own&&P.own.includes(i));}
+function paintSet(t,i){const P=VUP.pc[t]||(VUP.pc[t]={sel:0,own:[]});P.sel=i;for(const V of VEH)if(V.type===t&&(!MP.on||V.by===MP.pid||!V.by||V===drv))V.pc=i;}
 function vupLv(t,k){const L=VUP.lv[t];return L&&L[k]||0;}
 function vupTracks(t){const T=VT[t],tool={bagr:['Lžíce','🪣','Větší lžíce a rychlejší ruka: nabere víc písku.'],nakladac:['Lžíce','🪣','Větší lžíce: nabere víc písku najednou.'],
     sklapec:['Korba','📦','Větší korba: uveze víc písku.'],pickup:['Korba','📦','Větší korba: uveze víc písku.'],dozer:['Radlice','🚜','Ostřejší radlice: shrne víc písku najednou.'],radlice:['Radlice','🚜','Ostřejší radlice: shrne víc písku najednou.']}[t]
@@ -6898,16 +6948,26 @@ function upgRender(){const V=drv;if(!V)return;const t=V.type,T=VT[t];$('#upgT').
   for(const [k,name,ic,desc] of vupTracks(t)){const lv=vupLv(t,k),cost=lv<VUP_MAX?VUP_COST[lv]:null;
     h+='<div class="scard'+(cost==null?' done':'')+'"><div class="spic upic"><span>'+ic+'</span></div><b>'+name+'</b><small>'+desc+'</small><span class="dots">'+[0,1,2].map(i=>'<i'+(i<lv?' class="on"':'')+'></i>').join('')+'</span>'+
       (cost==null?'<em class="own">✓ Max</em>':'<button class="sbuy" data-u="'+k+'"'+(VUP.coins<cost?' disabled':'')+'>'+fmtN(cost)+' 💰</button>')+'</div>';}
-  h+='</div><p class="upgNote">Mince vyděláš prací: písek, který stroje vykopou a nahrnou, skoky, ujetá cesta a každá nová zeleň.</p>';upgList.innerHTML=h;}
+  h+='</div>';
+  // paint
+  const PF=paintFrom(t);if(PF){const sel=paintOf(t);h+='<div class="paintBox"><b>Barva</b><div class="pswat">';
+    PAINT.forEach((P,i)=>{const c=i?P.c:[PF[0]*PF[3],PF[1]*PF[3],PF[2]*PF[3]],own=paintOwn(t,i),css='rgb('+c.map(v=>Math.round(Math.min(1,v)*255)).join(',')+')';
+      h+='<button class="pc'+(i===sel?' on':'')+(P.m?' met':'')+'" data-pc="'+i+'" style="--c:'+css+'" aria-label="'+P.n+'"><i></i><span>'+P.n+'</span>'+(own?'':'<em>'+PAINT_COST(P)+' 💰</em>')+'</button>';});
+    h+='</div></div>';}
+  h+='<p class="upgNote">Mince vyděláš prací: písek, který stroje vykopou a nahrnou, skoky, ujetá cesta a každá nová zeleň.</p>';upgList.innerHTML=h;}
+function paintPick(i){const V=drv;if(!V||!PAINT[i])return;const t=V.type,P=PAINT[i];
+  if(!paintOwn(t,i)){const cost=PAINT_COST(P);if(VUP.coins<cost){toast('Na '+P.n.toLowerCase()+' barvu potřebuješ '+cost+' 💰.',2600);return;}
+    VUP.coins-=cost;const Q=VUP.pc[t]||(VUP.pc[t]={sel:0,own:[]});Q.own.push(i);sndCoin();vupHud();toast(VT[t].name+': '+P.n.toLowerCase()+' barva!',2400);}
+  paintSet(t,i);V.pc=i;upgRender();}
 function upgBuy(k){const V=drv;if(!V)return;const t=V.type,lv=vupLv(t,k);if(lv>=VUP_MAX)return;const cost=VUP_COST[lv];if(VUP.coins<cost)return;
   VUP.coins-=cost;(VUP.lv[t]||(VUP.lv[t]={}))[k]=lv+1;vupApply();sndCoin();vupHud();upgRender();drvBuildActions(V);
   toast(vupTracks(t).find(q=>q[0]===k)[1]+': úroveň '+(lv+1)+'!',2400);}
-upgList.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)upgBuy(b.dataset.u);});
+upgList.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)upgBuy(b.dataset.u);const p=e.target.closest('[data-pc]');if(p)paintPick(+p.dataset.pc);});
 $('#upgX').addEventListener('click',()=>{upgEl.hidden=true;});$('#upgClose').addEventListener('click',()=>{upgEl.hidden=true;});
 $('#dUpg').addEventListener('click',e=>{e.stopPropagation();upgOpen();});
-function vupSave(o){o.vup={c:Math.round(VUP.coins*10)/10,lv:VUP.lv,g:VUP.green};}
-function vupLoad(o){const s=o.vup||{};VUP.coins=+s.c||0;VUP.lv=s.lv&&typeof s.lv==='object'?s.lv:{};VUP.green=isFinite(s.g)?+s.g:-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
-function vupReset(){VUP.coins=0;VUP.lv={};VUP.green=-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
+function vupSave(o){o.vup={c:Math.round(VUP.coins*10)/10,lv:VUP.lv,g:VUP.green,pc:VUP.pc};}
+function vupLoad(o){const s=o.vup||{};VUP.coins=+s.c||0;VUP.lv=s.lv&&typeof s.lv==='object'?s.lv:{};VUP.pc={};if(s.pc&&typeof s.pc==='object')for(const t in s.pc){const P=s.pc[t];if(VT[t]&&P&&Array.isArray(P.own))VUP.pc[t]={sel:Math.max(0,Math.min(PAINT.length-1,P.sel|0)),own:P.own.filter(i=>i>0&&i<PAINT.length).map(i=>i|0)};}VUP.green=isFinite(s.g)?+s.g:-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
+function vupReset(){VUP.coins=0;VUP.lv={};VUP.pc={};VUP.green=-1;VUP.dist=0;VUP.air=0;vupApply();vupHud();}
 vupApply();
 
 // ================= Déšť: a rain cloud you hold over the landscape =================
@@ -7363,7 +7423,7 @@ function mpCloud(P,cl){let C=P.cloud;if(!cl){if(C){C.until=-1;C.held=-9;}return;
 // ---------- machines ----------
 function vehState(V){const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
   const s={g:V.gid,t:V.type,x:r2(V.x),y:r2(V.y),z:r2(V.z),yw:r3(V.yaw),u:[r3(V.up[0]),r3(V.up[1]),r3(V.up[2])],sp:r2(V.sp),st:r2(V.steer),wh:r2(V.wheel),tk:[r2(V.trk[0]),r2(V.trk[1])],ld:r2(V.load),
-    sw:r3(V.sw),b1:r3(V.b1),b2:r3(V.b2),b3:r3(V.b3),bd:r3(V.bed),bl:r3(V.blade),la:r3(V.la),lt:r3(V.lt),wt:r2(V.wet||0),a:V.air?1:0};
+    sw:r3(V.sw),b1:r3(V.b1),b2:r3(V.b2),b3:r3(V.b3),bd:r3(V.bed),bl:r3(V.blade),la:r3(V.la),lt:r3(V.lt),wt:r2(V.wet||0),a:V.air?1:0,pc:V.pc|0};
   if(V.fxP){s.fx=[r2(V.fxP[0]),r2(V.fxP[1]),r2(V.fxP[2])];V.fxP=null;}
   return s;}
 function vehFromState(V,s){V.x=s.x;V.y=s.y;V.z=s.z;V.yaw=s.yw;V.up=v3.n(s.u);V.sp=s.sp;V.steer=s.st;V.wheel=s.wh;V.trk=[s.tk[0],s.tk[1]];V.load=s.ld;
@@ -7376,7 +7436,7 @@ function mpVehState(s,from,driver,seq){if(!vehStateOk(s))return null;let V=VEH.f
   if(!V){if(VEH.length>=12)return null;const T=VT[s.t];if(T.kd)vdSetup(T);V=vehNew(s.t,s.x,s.z,s.yw);V.gid=s.g;V.born=-10;vehFromState(V,s);}
   if(V===drv){if(driver&&driver!==MP.pid&&driver<MP.pid){vehExit();toast('Tenhle stroj právě řídí '+mpName(driver)+'.',3000);}else return V;}
   if(V.own===MP.pid&&!driver&&from!==MP.pid&&MP.host)return V;   // a late report about a machine I now look after myself
-  V.own=from;if(driver)V.by=driver;V.net=s;V.netFrom=from;V.netSeq=seq;
+  V.own=from;if(driver)V.by=driver;V.net=s;V.netFrom=from;V.netSeq=seq;if(isFinite(s.pc))V.pc=Math.max(0,Math.min(PAINT.length-1,s.pc|0));
   if(Array.isArray(s.fx)&&s.fx.every(isFinite)){V.fxN=s.fx;V.fxT=gameTime;}
   return V;}
 function mpName(pid){const P=MP.peers.get(pid);return P&&P.name?P.name:'kamarád';}
@@ -7425,6 +7485,7 @@ function mpGuestClean(){const n0=trees.length;trees=trees.filter(t=>{if(t.died&&
   const h0=houses.length;houses=houses.filter(h=>!(h.died&&gameTime>h.died+5.5));if(trees.length!==n0||houses.length!==h0)treesDirty=true;}
 // small events
 function mpOnEvt(P,d){const f=v=>isFinite(v)?+v:NaN;
+  if(d.a==='road'){if(Array.isArray(d.p)&&d.p.length>=2&&d.p.length<3000){const p=[];for(const q of d.p){if(!Array.isArray(q)||!isFinite(q[0])||!isFinite(q[1]))return;p.push([Math.max(1,Math.min(N-2,+q[0])),Math.max(1,Math.min(N-2,+q[1]))]);}roadBuild(p,d.k?1:0,true);}return;}
   if(d.a==='fw'){const x=f(d.x),z=f(d.z);if(x>0&&z>0&&x<N&&z<N)fwShow(x,z,Math.min(16,Math.max(1,d.n|0)),d.seed>>>0,true);return;}
   if(d.a==='castle'){const x=f(d.x),z=f(d.z),r=f(d.r);if(!(x>0&&z>0&&x<N&&z<N&&r>0&&r<8))return;if(castles.some(c=>!c.died&&Math.hypot(c.x-x,c.z-z)<0.3))return;
     castles.push({x,z,r,k:Math.min(4,Math.max(0,d.k|0)),rot:f(d.rot)||0,seed:f(d.seed)||0,born:gameTime,died:0,base:f(d.base),floor:f(d.floor),ys:1,grace:gameTime+2.5});treesDirty=true;}
@@ -7815,7 +7876,7 @@ function plzSpot(any){const sea=sim.curSea||sim.seaLevel,t=sim.time;
       if(hh<(any?0.1:0.22)&&hh>-0.05&&sim.D[i]<0.02&&inBox(x,zz)&&(any||hh<swashJS(x,zz,t)))return [x,zz];break;}}}
   return null;}
 function plzTick(dt){
-  if(!sim.salt){if(PLZ.it.length)PLZ.it.length=0;return;}
+  if(!sim.salt||!sim.coastY){if(PLZ.it.length)PLZ.it.length=0;if(PLZ.tr.length){PLZ.tr.length=0;PLZ.trDirty=true;}return;}
   PLZ.acc=(PLZ.acc||0)+dt;if(PLZ.acc<1/30)return;dt=PLZ.acc;PLZ.acc=0;
   const sea=sim.curSea||sim.seaLevel,t=sim.time;
   // the wet sand remembers how high the tide came a little while ago
@@ -7848,10 +7909,269 @@ function plzBuild(){for(const m of PLZ_M())m.n=0;
   // the turtles' nests, marked with a stick; when the little ones hatch the mound slumps and the stick stays a while
   for(const n of NAT.nests)if(inBox(n.x,n.z))put8(MD.tnest,n.x,n.z,1.7*Math.min(1,(gameTime-(n.born||0))/1.5+0.05),n.x*1.7,0.08,0,0.5,shadowAtCPU(n.x,n.z));
   for(const g of PLZ.gone)if(inBox(g.x,g.z))put8(MD.tnest,g.x,g.z,1.7*Math.max(0.01,1-(gameTime-g.t)/25),g.x*1.7,0.08+(gameTime-g.t)*0.02,0,0.5,shadowAtCPU(g.x,g.z));
-  if(sim.salt)for(const it of PLZ.it){if(!inBox(it.x,it.z))continue;const K=PLZ_K[it.k];
+  if(sim.salt&&sim.coastY)for(const it of PLZ.it){if(!inBox(it.x,it.z))continue;const K=PLZ_K[it.k];
     put8(MD[K[0]],it.x,it.z,it.s*Math.max(0.01,it.sc),it.rot,K[3],0,it.seed,shadowAtCPU(it.x,it.z));}
   for(const m of PLZ_M())flush(m);}
 function plzDraw(){drawProps(PLZ_M(),5);if(MD.track.n)drawProps([MD.track],5);}
+
+// ================= Silnice a mosty =================
+// Draw a road with your finger. When you let go it is laid out in smooth curves, graded into the land (cut through humps,
+// built up over hollows, with gentle banks at the sides), paved and marked – and where it crosses water it becomes a bridge
+// high enough for a boat to pass under. Machines go faster on it. Hold the Silnice button to pick a country track instead
+// (packed earth with wheel ruts, and a wooden bridge).
+const ROAD={list:[],seq:0,kind:0,grid:null,deck:null,hard0:null,draft:null,P:null,nDeck:0,hint:0};
+const ROAD_K=[{n:'Silnice',hw:3.1,sh:0.9,clr:1.8},{n:'Polní cesta',hw:1.75,sh:0.7,clr:1.3}];
+try{ROAD.kind=Math.min(1,Math.max(0,(+localStorage.getItem('oaza-road'))|0));}catch(e){}
+// ---------- which cells are road, and where the bridge decks are ----------
+function roadGrids(){if(ROAD.grid&&ROAD.grid.length===N*N)return;ROAD.grid=new Uint16Array(N*N);ROAD.deck=new Float32Array(N*N).fill(-1e9);ROAD.hard0=sim.HARD.slice();}
+function roadRaster(){roadGrids();const G=ROAD.grid,Dk=ROAD.deck,H0=ROAD.hard0;G.fill(0);Dk.fill(-1e9);ROAD.nDeck=0;
+  for(const r of ROAD.list){const hw=ROAD_K[r.kind].hw;
+    for(let i=0;i<r.n;i++){const x0=r.x[i],z0=r.z[i],nx=-r.tz[i],nz=r.tx[i];
+      for(let u=-hw-0.3;u<=hw+0.31;u+=0.45){const x=x0+nx*u,z=z0+nz*u;if(x<0||z<0||x>=N||z>=N)continue;const c=(z|0)*N+(x|0);
+        if(r.b[i]){if(r.y[i]>Dk[c])Dk[c]=r.y[i];ROAD.nDeck++;}else if(Math.abs(u)<=hw)G[c]=r.id;}}}
+  for(let i=0;i<N*N;i++)sim.HARD[i]=(H0[i]||G[i])?1:0;}
+// is there a road (or a bridge) here
+function roadOn(x,z){if(!ROAD.grid||!ROAD.list.length||x<0||z<0||x>=N||z>=N)return 0;const c=(z|0)*N+(x|0);return ROAD.grid[c]||(ROAD.deck[c]>-1e8?1:0);}
+// the top of a bridge deck here (smooth across the deck, -1e9 where there is none)
+function roadDeckAt(x,z){if(!ROAD.nDeck||x<0||z<0||x>=N-1||z>=N-1)return -1e9;const D=ROAD.deck,x0=Math.floor(x),z0=Math.floor(z),fx=x-x0,fz=z-z0,i=z0*N+x0;
+  const a=D[i],b=D[i+1],c=D[i+N],d=D[i+N+1];
+  if(a>-1e8&&b>-1e8&&c>-1e8&&d>-1e8)return (a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz;
+  const k=(fz<0.5?(fx<0.5?a:b):(fx<0.5?c:d));return k>-1e8?k:Math.max(a,b,c,d);}
+// the ground for anything that drives or walks: the land, or a bridge deck when you are up on it (a boat passes under)
+function gAt(x,z,y){const h=hAt(x,z);if(!ROAD.nDeck)return h;const d=roadDeckAt(x,z);return d>h&&(y===undefined||y>d-1.3)?d+0.05:h;}
+// ---------- laying out the line ----------
+function roadNearest(x,z,skip){let best=null;for(const r of ROAD.list){if(r===skip)continue;for(let i=0;i<r.n;i+=2){const d=Math.hypot(r.x[i]-x,r.z[i]-z);if(!best||d<best.d)best={r,i,d};}}return best;}
+function roadPath(raw){let p=[];for(const q of raw)if(!p.length||Math.hypot(q[0]-p[p.length-1][0],q[1]-p[p.length-1][1])>1.2)p.push([q[0],q[1]]);
+  const last=raw[raw.length-1];if(p.length&&Math.hypot(last[0]-p[p.length-1][0],last[1]-p[p.length-1][1])>0.3)p.push([last[0],last[1]]);
+  if(p.length<2)return null;
+  // the ends join a road that is already there
+  for(const e of [0,p.length-1]){const nb=roadNearest(p[e][0],p[e][1]);if(nb&&nb.d<ROAD_K[nb.r.kind].hw+3){p[e]=[nb.r.x[nb.i],nb.r.z[nb.i]];}}
+  // smooth curves: corner cutting, then even steps of half a metre, then a gentle pull towards a smooth line
+  for(let it=0;it<3;it++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}q.push(p[p.length-1]);p=q;}
+  const rs=(p)=>{const o=[p[0]];let carry=0;for(let i=1;i<p.length;i++){let ax=p[i-1][0],az=p[i-1][1];const bx=p[i][0],bz=p[i][1];let L=Math.hypot(bx-ax,bz-az),t=0.5-carry;
+      while(t<=L){o.push([ax+(bx-ax)*t/L,az+(bz-az)*t/L]);t+=0.5;}carry=L-(t-0.5);}
+    const e=p[p.length-1];if(Math.hypot(e[0]-o[o.length-1][0],e[1]-o[o.length-1][1])>0.05)o.push([e[0],e[1]]);return o;};
+  p=rs(p);for(let it=0;it<40;it++)for(let i=1;i<p.length-1;i++){p[i][0]+=0.5*((p[i-1][0]+p[i+1][0])/2-p[i][0]);p[i][1]+=0.5*((p[i-1][1]+p[i+1][1])/2-p[i][1]);}
+  p=rs(p);for(const q of p){q[0]=Math.max(3,Math.min(N-4,q[0]));q[1]=Math.max(3,Math.min(N-4,q[1]));}
+  if(p.length>1400)p.length=1400;   // 700 m at most
+  return p;}
+function roadNew(pts,kind,id){const n=pts.length,r={id,kind,n,x:new Float32Array(n),z:new Float32Array(n),tx:new Float32Array(n),tz:new Float32Array(n),y:new Float32Array(n),b:new Uint8Array(n),s:new Float32Array(n),born:gameTime,M:null};
+  for(let i=0;i<n;i++){r.x[i]=pts[i][0];r.z[i]=pts[i][1];}
+  for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);let dx=r.x[b]-r.x[a],dz=r.z[b]-r.z[a];const l=Math.hypot(dx,dz)||1;r.tx[i]=dx/l;r.tz[i]=dz/l;if(i)r.s[i]=r.s[i-1]+Math.hypot(r.x[i]-r.x[i-1],r.z[i]-r.z[i-1]);}
+  return r;}
+// the height of the road along its line: smooth grades (cut and fill), and over water a deck high enough above it
+function roadProfile(r){const n=r.n,K=ROAD_K[r.kind],g=new Float32Array(n),wet=new Uint8Array(n),need=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=r.x[i],z=r.z[i],c=cellOf(x,z),h=hAt(x,z),d=sim.D[c];g[i]=h;wet[i]=d>0.06?1:0;need[i]=h+d+K.clr;}
+  // a wet patch under 2 m is a ford; a dry bar under 3 m between two waters is bridged too
+  const runs=(v)=>{const o=[];let a=-1;for(let i=0;i<=n;i++){const on=i<n&&wet[i]===v;if(on&&a<0)a=i;if(!on&&a>=0){o.push([a,i-1]);a=-1;}}return o;};
+  for(const [a,b] of runs(1))if(b-a<4)for(let i=a;i<=b;i++)wet[i]=0;
+  for(const [a,b] of runs(0))if(a>0&&b<n-1&&b-a<6)for(let i=a;i<=b;i++)wet[i]=1;
+  const y=g.slice();
+  for(const [a,b] of runs(1)){let deck=-1e9;for(let i=a;i<=b;i++)deck=Math.max(deck,need[i]);
+    const ha=a>0?g[Math.max(0,a-3)]:-1e9,hb=b<n-1?g[Math.min(n-1,b+3)]:-1e9;deck=Math.max(deck,Math.min(Math.max(ha,hb),deck+2.5));
+    for(let i=a;i<=b;i++){y[i]=deck;r.b[i]=1;}}
+  // smooth the land part of the line (5 m each way), the decks stay
+  const tmp=new Float32Array(n);
+  for(let pass=0;pass<5;pass++){let acc=0;const R=10,pre=new Float64Array(n+1);for(let i=0;i<n;i++){acc+=y[i];pre[i+1]=acc;}
+    for(let i=0;i<n;i++){const a=Math.max(0,i-R),b=Math.min(n-1,i+R);tmp[i]=(pre[b+1]-pre[a])/(b-a+1);}
+    for(let i=0;i<n;i++)if(!r.b[i])y[i]=tmp[i];}
+  // no steeper than 1 in 7, up to the bridges as well
+  const gr=0.5/7;for(let it=0;it<2;it++){for(let i=1;i<n;i++)if(!r.b[i])y[i]=Math.max(y[i-1]-gr,Math.min(y[i-1]+gr,y[i]));for(let i=n-2;i>=0;i--)if(!r.b[i])y[i]=Math.max(y[i+1]-gr,Math.min(y[i+1]+gr,y[i]));}
+  // the ends meet the land (or the road they join) without a step
+  for(let i=0;i<n;i++){const e=Math.min(i,n-1-i);if(e<8&&!r.b[i]){const k=(8-e)/8;y[i]=y[i]*(1-k*0.85)+g[i]*k*0.85;}}
+  for(const end of [0,n-1]){const nb=roadNearest(r.x[end],r.z[end],r);if(nb&&nb.d<1.2&&!nb.r.b[nb.i]){const t=nb.r.y[nb.i];for(let k=0;k<12;k++){const i=end===0?k:n-1-k;if(r.b[i])break;const f=1-k/12;y[i]=y[i]*(1-f)+t*f;}}}
+  r.y=y;}
+// grade the land under the road: flat across, the road's height along it, banks blending into the land at the sides
+function roadGrade(r){const K=ROAD_K[r.kind],hw=K.hw,band=hw+K.sh,R=band+12;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+  for(let i=0;i<r.n;i++){x0=Math.min(x0,r.x[i]);x1=Math.max(x1,r.x[i]);z0=Math.min(z0,r.z[i]);z1=Math.max(z1,r.z[i]);}
+  x0=Math.max(1,Math.floor(x0-R-1));z0=Math.max(1,Math.floor(z0-R-1));x1=Math.min(N-2,Math.ceil(x1+R+1));z1=Math.min(N-2,Math.ceil(z1+R+1));
+  const W=x1-x0+1,Hh=z1-z0+1,best=new Float32Array(W*Hh).fill(1e9),bi=new Int32Array(W*Hh).fill(-1);
+  for(let i=0;i<r.n;i++){const cx=r.x[i],cz=r.z[i],ax=Math.max(x0,Math.floor(cx-R)),bx=Math.min(x1,Math.ceil(cx+R)),az=Math.max(z0,Math.floor(cz-R)),bz=Math.min(z1,Math.ceil(cz+R));
+    for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const d=Math.hypot(x+0.5-cx,z+0.5-cz),k=(z-z0)*W+(x-x0);if(d<best[k]){best[k]=d;bi[k]=i;}}}
+  if(typeof undoTouch==='function')undoTouch(x0,z0,x1,z1);
+  const {R:Rk,S,H,D}=sim;
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const k=(z-z0)*W+(x-x0),i=bi[k];if(i<0)continue;const d=best[k];if(d>R)continue;
+    if(r.b[i]){continue;}   // under a bridge the river stays as it is
+    const c=z*N+x;if(D[c]>0.06&&d>hw)continue;   // and so does any water beside the road
+    // the banks at the sides: about 1 in 2.2, so a high embankment or a deep cutting gets wide gentle sides
+    const tgt=r.y[i]-0.03,Rs=Math.max(4.5,2.2*Math.abs(tgt-H[c]));if(d>band+Rs)continue;const t=d<=band?0:Math.min(1,(d-band)/Rs),f=t*t*(3-2*t),nh=tgt*(1-f)+H[c]*f,dh=nh-H[c];if(Math.abs(dh)<0.002)continue;
+    if(dh>0)S[c]+=dh;else{const s=S[c]+dh;if(s>=0)S[c]=s;else{S[c]=0;Rk[c]+=s;}}
+    H[c]=Rk[c]+S[c];if(D[c]>0&&dh>0&&d<=band)D[c]=Math.max(0,D[c]-dh);}
+  sim.markArea(x0,z0,x1,z1,11,40);
+  // what stood in the way: trees, cacti, reeds
+  for(const t of trees)if(!t.died){const c=t.cell;if(ROAD.grid[c]===r.id){t.died=gameTime;treesDirty=true;}}
+  for(const L of [NAT.cacti,NAT.reeds])for(const q of L)if(!q.died&&ROAD.grid[cellOf(q.x,q.z)]===r.id)q.died=gameTime;
+  for(const b of sim.boulders)if(!b.dead&&ROAD.grid[cellOf(b.x,b.y)]===r.id){b.dead=1;treesDirty=true;}
+  natStaticDirty=true;}
+// build one road (from your finger, or from a friend's game)
+function roadBuild(raw,kind,net){if(!ready)return null;const pts=roadPath(raw);if(!pts||pts.length<10){if(!net)toast('Silnici táhni prstem kus dál.',2200);return null;}
+  roadGrids();const r=roadNew(pts,kind,++ROAD.seq);roadProfile(r);ROAD.list.push(r);roadRaster();roadGrade(r);roadRaster();
+  for(const q of ROAD.list)q.M=null;   // junction markings change on the roads it meets
+  if(!net&&MP.on)mpSend('x',{a:'road',k:kind,p:raw.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)])});
+  if(!net){sndDig('raise',0.8);let br=0;for(let i=0;i<r.n;i++)br|=r.b[i];
+    if(!ROAD.hint){ROAD.hint=1;toast(br?'Silnice i s mostem! Stroje po ní jezdí rychleji.':'Silnice je hotová! Stroje po ní jezdí rychleji. Podrž ikonu a vyber polní cestu.',4500);}
+    else if(br&&!milestones.has('bridge')){milestones.add('bridge');toast('Most přes vodu – člun pod ním proplave.',3500);}}
+  return r;}
+// remove the roads a brush ran over (the land there is being dug or built up)
+function roadCut(x,z,rad){if(!ROAD.list.length)return;let hit=false;
+  for(let k=ROAD.list.length-1;k>=0;k--){const r=ROAD.list[k];let ix=-1;for(let i=0;i<r.n;i++)if(!r.b[i]&&Math.hypot(r.x[i]-x,r.z[i]-z)<rad+ROAD_K[r.kind].hw*0.6){ix=i;break;}
+    if(ix<0)continue;hit=true;
+    // the road is split where it was dug through: the two pieces stay, the dug part goes
+    let a=ix,b=ix;while(a>0&&Math.hypot(r.x[a-1]-x,r.z[a-1]-z)<rad+ROAD_K[r.kind].hw)a--;while(b<r.n-1&&Math.hypot(r.x[b+1]-x,r.z[b+1]-z)<rad+ROAD_K[r.kind].hw)b++;
+    ROAD.list.splice(k,1);
+    for(const [s,e] of [[0,a-1],[b+1,r.n-1]])if(e-s>=10){const q=roadNew([...Array(e-s+1)].map((_,j)=>[r.x[s+j],r.z[s+j]]),r.kind,++ROAD.seq);for(let j=0;j<q.n;j++){q.y[j]=r.y[s+j];q.b[j]=r.b[s+j];}q.born=r.born;ROAD.list.push(q);}}
+  if(hit){roadRaster();for(const q of ROAD.list)q.M=null;}}
+// ---------- drawing: the road surface (its own shader: asphalt or packed earth, lines, wet sheen) ----------
+const roadVS=HEAD+`
+layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec4 aUV;layout(location=3) in vec2 aX;
+out vec3 vPos,vN;out vec4 vUV;out vec2 vX;out float vSh;
+void main(){vPos=aPos;vN=aNor;vUV=aUV;vX=aX;vSh=shadowAt(aPos+vec3(0,.3,0))*cloudSh(aPos.xz);gl_Position=uVP*vec4(aPos,1.);}`;
+const roadFS=HEAD+`
+in vec3 vPos,vN;in vec4 vUV;in vec2 vX;in float vSh;uniform vec4 uRd;out vec4 o;
+float band(float d,float w){float f=fwidth(d)*.75+.003;return 1.-smoothstep(w-f,w+f,d);}
+void main(){vec3 n=normalize(vN);vec2 wp=vPos.xz;float u=vUV.x,s=vUV.y,hw=vUV.z,mk=vUV.w,au=abs(u),br=vX.x;
+  float fine=vnoise(wp*7.3),mid=vnoise(wp*.55),big=vnoise(wp*.08),grain=hash12(floor(wp*22.));
+  vec3 c;float gloss=.08,sh=0.;
+  if(uRd.x<.5){
+    // asphalt: dark, fine stones in it, patches, darker smooth strips where the wheels run
+    c=vec3(.25,.25,.26)*(.86+.26*fine)*(.9+.16*mid)*(.95+.1*big)*(.92+.16*grain);
+    float lane=hw*.5,wt=max(band(abs(au-lane-.6),.38),band(abs(au-lane+.6),.38));c*=1.-.13*wt;gloss+=.22*wt;
+    sh=smoothstep(hw-.03,hw+.06,au+.05*(fine-.5));
+    vec3 gr=vec3(.66,.61,.54)*(.72+.5*fine)*(.85+.3*grain);
+    if(br>.5)gr=vec3(.7,.69,.66)*(.9+.12*fine);   // on a bridge: the concrete kerb
+    c=mix(c,gr,sh);
+    // white lines: a solid one along each edge, a dashed one down the middle
+    float ln=band(abs(au-(hw-.33)),.075)+band(au,.07)*step(fract(s/9.),.37);
+    float wear=.78+.22*smoothstep(.2,.6,vnoise(wp*2.3));
+    c=mix(c,vec3(.94,.94,.91)*wear,clamp(ln,0.,1.)*mk*(1.-sh));
+    if(uNight>.01)c+=vec3(.5)*clamp(ln,0.,1.)*mk*(1.-sh)*uNight*.25;   // the lines shine a little in the dark
+  }else{
+    // a country track: packed earth, two wheel ruts, a lighter hump between them
+    c=vec3(.76,.62,.45)*(.84+.26*fine)*(.9+.16*mid)*(.92+.14*grain);
+    float rut=band(abs(au-.82),.3);c*=1.-.17*rut;gloss+=.1*rut;
+    c=mix(c,vec3(.82,.7,.52)*(.85+.3*fine),band(au,.34)*.55);
+    sh=smoothstep(hw-.2,hw+.15,au+.1*(fine-.5));c=mix(c,c*vec3(1.06,1.05,1.02),sh);
+    if(br>.5){// a wooden bridge: planks across, gaps between them, nail heads
+      float pl=fract(s/.32),gap=smoothstep(.0,.06,pl)*smoothstep(1.,.94,pl),ph=hash12(vec2(floor(s/.32),3.1));
+      c=vec3(.56,.41,.27)*(.8+.3*ph)*(.88+.2*fine)*(.55+.45*gap);sh=0.;}
+  }
+  // wet after rain: darker and shiny
+  float wet=uWetR*(1.-br*.5);c*=1.-.3*wet;gloss+=.5*wet;
+  float ndl=max(dot(n,uSun),0.);vec3 V=normalize(uEye-vPos),h=normalize(uSun+V);
+  vec3 lit=c*(vec3(1.,.93,.82)*1.1*ndl*vSh*uLight+mix(vec3(.40,.34,.29),vec3(.54,.62,.70),n.y*.5+.5)*.7*uAmb);
+  lit+=vec3(1.,.96,.9)*pow(max(dot(n,h),0.),40.+80.*wet)*gloss*vSh*uLight;
+  if(wet>.01){float fr=pow(1.-max(dot(n,V),0.),4.);lit=mix(lit,mix(vec3(.75,.84,.92),vec3(.1,.13,.22),uNight)*(uAmb*.5+uLight*.4),fr*.35*wet);}
+  // the gravel at the side fades into the land; the draft (while you draw) is a light band
+  float a=vX.y*(1.-smoothstep(hw+.15,hw+uRd.z,au)*(1.-br));
+  if(uRd.y>.5){lit=mix(lit,vec3(1.,.95,.75),.55);a*=.55+.15*sin(uTime*6.);}
+  o=vec4(fogIt(lit,vPos),a);}`;
+function roadGL(){if(ROAD.P)return;ROAD.P=program(roadVS,roadFS);gl.useProgram(ROAD.P.p);[...TEXN,'tNz','tBl'].forEach(n=>{if(ROAD.P.u[n])gl.uniform1i(ROAD.P.u[n],tex[n].u);});}
+// the mesh of one road: cross-sections every half metre, draped on the graded land, or on the deck over water
+function roadMesh(r,draft){const K=ROAD_K[r.kind],hw=K.hw,sh=K.sh,U=r.kind?[-hw-sh,-hw,-0.82,0,0.82,hw,hw+sh]:[-hw-sh,-hw,-hw*0.5,0,hw*0.5,hw,hw+sh],nu=U.length,n=r.n;
+  const P=new Float32Array(n*nu*3),Nn=new Float32Array(n*nu*3),UV=new Float32Array(n*nu*4),X=new Float32Array(n*nu*2);
+  // markings stop where another road joins, and a little before the ends
+  const mk=new Float32Array(n);for(let i=0;i<n;i++){let j=0;if(!draft&&ROAD.grid){const R=hw+1.6;for(let a=-R;a<=R&&!j;a+=1)for(let b=-R;b<=R;b+=1){const x=r.x[i]+a,z=r.z[i]+b;if(x<0||z<0||x>=N||z>=N)continue;const g=ROAD.grid[(z|0)*N+(x|0)];if(g&&g!==r.id){j=1;break;}}}
+    mk[i]=j?0:1;}
+  const mk2=new Float32Array(n);for(let i=0;i<n;i++){let s=0,c=0;for(let k=-5;k<=5;k++){const q=i+k;if(q<0||q>=n)continue;s+=mk[q];c++;}mk2[i]=Math.min(s/c,Math.min(1,Math.min(i,n-1-i)/3));}
+  const off=draft?0.12:0.045;
+  for(let i=0;i<n;i++){const nx=-r.tz[i],nz=r.tx[i];
+    for(let j=0;j<nu;j++){const u=U[j],x=r.x[i]+nx*u,z=r.z[i]+nz*u,o=(i*nu+j);let y,ny=1,gx=0,gz=0;
+      if(r.b[i]&&!draft){y=r.y[i]+(Math.abs(u)>hw?-0.02:0);}
+      else{const g=hAt(x,z);y=(draft?Math.max(g,hAt(x,z)+sim.D[cellOf(x,z)]):g)+(Math.abs(u)>hw?off*0.5:off);gx=(hAt(x+0.6,z)-hAt(x-0.6,z))/1.2;gz=(hAt(x,z+0.6)-hAt(x,z-0.6))/1.2;}
+      P[o*3]=x;P[o*3+1]=y;P[o*3+2]=z;const l=Math.hypot(gx,1,gz);Nn[o*3]=-gx/l;Nn[o*3+1]=ny/l;Nn[o*3+2]=-gz/l;
+      UV[o*4]=u;UV[o*4+1]=r.s[i];UV[o*4+2]=hw;UV[o*4+3]=mk2[i];
+      // the gravel edge is not drawn over another road
+      let al=1;if(Math.abs(u)>hw&&!draft&&ROAD.grid&&x>=0&&z>=0&&x<N&&z<N){const g=ROAD.grid[(z|0)*N+(x|0)];if(g&&g!==r.id)al=0;}
+      X[o*2]=r.b[i]&&!draft?1:0;X[o*2+1]=al;}}
+  // two index lists: the gravel edges (drawn first, under everything) and the road itself
+  const core=[],side=[];for(let i=0;i<n-1;i++)for(let j=0;j<nu-1;j++){const a=i*nu+j,b=a+1,c=a+nu,d=c+1,L=(j===0||j===nu-2)?side:core;L.push(a,c,b,b,c,d);}
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const bufs=[];
+  const put=(loc,arr,size)=>{const b=gl.createBuffer();bufs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);};
+  put(0,P,3);put(1,Nn,3);put(2,UV,4);put(3,X,2);
+  const ib=gl.createBuffer();bufs.push(ib);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);const I=new Uint16Array(core.length+side.length);I.set(side,0);I.set(core,side.length);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  const M={vao,bufs,nSide:side.length,nCore:core.length,x0:1e9,z0:1e9,x1:-1e9,z1:-1e9,t:gameTime};for(let i=0;i<n;i+=4){M.x0=Math.min(M.x0,r.x[i]);M.x1=Math.max(M.x1,r.x[i]);M.z0=Math.min(M.z0,r.z[i]);M.z1=Math.max(M.z1,r.z[i]);}
+  if(!draft)M.br=roadBridgeGeo(r);
+  return M;}
+function roadFree(M){if(!M)return;for(const b of M.bufs)gl.deleteBuffer(b);gl.deleteVertexArray(M.vao);if(M.br){for(const b of M.br.bufs||[])gl.deleteBuffer(b);if(M.br.vao)gl.deleteVertexArray(M.br.vao);}}
+// ---------- the bridges: a concrete one with railings and piers, or a wooden one on piles ----------
+function roadBridgeGeo(r){const runs=[];let a=-1;for(let i=0;i<=r.n;i++){const on=i<r.n&&r.b[i];if(on&&a<0)a=i;if(!on&&a>=0){runs.push([a,i-1]);a=-1;}}
+  if(!runs.length)return null;const g=new Geo(),K=ROAD_K[r.kind],hw=K.hw,wood=r.kind===1;
+  const CON=[.74,.73,.7],COND=[.6,.59,.56],MET=[.64,.68,.72],WD=[.5,.36,.23],WDD=[.4,.29,.18];
+  const at=(i,u,v)=>{const nx=-r.tz[i],nz=r.tx[i];return [r.x[i]+nx*u,r.y[i]+v,r.z[i]+nz*u];};
+  // a beam along the bridge: a box whose cross-section (u0..u1 across, v0..v1 up from the deck) follows the line
+  const beam=(i0,i1,u0,u1,v0,v1,col,part)=>{for(let i=i0;i<i1;i++){const A=[at(i,u0,v0),at(i,u1,v0),at(i,u1,v1),at(i,u0,v1)],B=[at(i+1,u0,v0),at(i+1,u1,v0),at(i+1,u1,v1),at(i+1,u0,v1)];
+      for(let k=0;k<4;k++){const k2=(k+1)%4;g.quad(A[k],B[k],B[k2],A[k2],col,part);}}
+    const cap=(i)=>{const C=[at(i,u0,v0),at(i,u1,v0),at(i,u1,v1),at(i,u0,v1)];g.quad(C[0],C[1],C[2],C[3],col,part);};cap(i0);cap(i1);};
+  const post=(i,u,v0,v1,w,col,part)=>{const t=[r.tx[i],0,r.tz[i]],nn=[-r.tz[i],0,r.tx[i]],c=at(i,u,0);const P=(a,b,y)=>[c[0]+t[0]*a+nn[0]*b,y,c[2]+t[2]*a+nn[2]*b];
+    const y0=r.y[i]+v0,y1=r.y[i]+v1,q=[P(-w,-w,0),P(w,-w,0),P(w,w,0),P(-w,w,0)];for(let k=0;k<4;k++){const k2=(k+1)%4;g.quad([q[k][0],y0,q[k][2]],[q[k2][0],y0,q[k2][2]],[q[k2][0],y1,q[k2][2]],[q[k][0],y1,q[k][2]],col,part);}
+    g.quad([q[0][0],y1,q[0][2]],[q[1][0],y1,q[1][2]],[q[2][0],y1,q[2][2]],[q[3][0],y1,q[3][2]],col,part);};
+  const pier=(i,u,r0,col,sides)=>{const c=at(i,u,0),top=r.y[i]-(wood?0.25:0.7),bot=Math.min(top-0.5,hAt(c[0],c[2])-0.6);g.cyl([[c[0],bot,c[2]],[c[0],top,c[2]]],r0,r0*0.92,sides||10,col,col,0);};
+  for(const [a0,b0] of runs){const a=Math.max(0,a0-2),b=Math.min(r.n-1,b0+2),L=r.s[b]-r.s[a];
+    if(!wood){
+      // the deck slab, the kerbs, the railings
+      beam(a,b,-hw-0.55,hw+0.55,-0.75,-0.02,CON,0);
+      for(const sd of [-1,1]){const u0=sd<0?-hw-0.55:hw+0.15,u1=sd<0?-hw-0.15:hw+0.55;beam(a,b,u0,u1,-0.02,0.32,CON,0);
+        for(const v of [0.82,1.12])beam(a,b,sd*(hw+0.38)-0.04,sd*(hw+0.38)+0.04,v,v+0.07,MET,11);
+        for(let s=r.s[a];s<=r.s[b]+0.01;s+=2.4){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.38),0.3,1.2,0.05,MET,11);}}
+      // piers about every 11 m (not right at the banks), and the abutments at both ends
+      const np=Math.max(0,Math.round(L/11)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.55,0.5,COND,12);beam(i-1,i+1,-hw*0.8,hw*0.8,-1.05,-0.75,COND,0);}
+      for(const i of [a,b]){const c=at(i,0,0),bot=hAt(c[0],c[2])-0.8;if(r.y[i]-0.75>bot+0.2){const j=i===a?Math.min(b,a+1):Math.max(a,b-1);beam(Math.min(i,j),Math.max(i,j),-hw-0.55,hw+0.55,bot-r.y[i],-0.75,COND,0);}}
+    }else{
+      // planks on two beams, railings of posts and rails, piles in pairs
+      beam(a,b,-hw-0.2,hw+0.2,-0.14,-0.02,WD,0);for(const sd of [-1,1])beam(a,b,sd*hw*0.62-0.16,sd*hw*0.62+0.16,-0.44,-0.14,WDD,0);
+      for(const sd of [-1,1]){for(let s=r.s[a];s<=r.s[b]+0.01;s+=1.6){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.08),-0.1,1.0,0.07,WDD,0);}
+        beam(a,b,sd*(hw+0.08)-0.05,sd*(hw+0.08)+0.05,0.92,1.04,WD,0);beam(a,b,sd*(hw+0.08)-0.04,sd*(hw+0.08)+0.04,0.48,0.56,WD,0);}
+      const np=Math.max(0,Math.round(L/5)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.62,0.15,WDD,8);}
+    }}
+  // (like vhMesh, but keeping the buffers so a rebuilt bridge frees the old ones)
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const bufs=[];
+  const put=(loc,arr,size)=>{const b=gl.createBuffer();bufs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);};
+  put(0,g.p,3);put(1,g.n,3);put(2,g.c,4);gl.disableVertexAttribArray(3);gl.bindVertexArray(null);return {vao,bufs,n:g.p.length/3};}
+// ---------- each frame: keep the road on the land if the land under it changed, draw ----------
+function roadTick(dt){if(!ROAD.list.length)return;ROAD.t=(ROAD.t||0)+dt;if(ROAD.t<1.2)return;ROAD.t=0;
+  // a road whose land moved (rain, sand, digging nearby) is laid on it again
+  for(const r of ROAD.list){if(!r.M||!r.chk)continue;let dz=0;for(const q of r.chk){dz=Math.max(dz,Math.abs(hAt(q[0],q[1])-q[2]));if(dz>0.03)break;}if(dz>0.03){roadFree(r.M);r.M=null;}}}
+function roadDraw(){const vis=ROAD.list.length||ROAD.draft;if(!vis)return;roadGL();const P=ROAD.P,u=P.u;
+  gl.useProgram(P.p);setCommon(P);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.POLYGON_OFFSET_FILL);
+  const list=ROAD.list.filter(r=>{if(!r.M){r.M=roadMesh(r);r.chk=[];for(let i=0;i<r.n;i+=12)if(!r.b[i])r.chk.push([r.x[i],r.z[i],hAt(r.x[i],r.z[i])]);}const M=r.M;return M.x1>=vbox[0]-8&&M.x0<=vbox[1]+8&&M.z1>=vbox[2]-8&&M.z0<=vbox[3]+8;});
+  // first the gravel edges of all roads, then the roads themselves (so a junction is clean asphalt)
+  gl.polygonOffset(-1,-2);for(const r of list){gl.uniform4f(u.uRd,r.kind,0,ROAD_K[r.kind].sh,0);gl.bindVertexArray(r.M.vao);gl.drawElements(gl.TRIANGLES,r.M.nSide,gl.UNSIGNED_SHORT,0);}
+  list.forEach((r,k)=>{gl.polygonOffset(-1,-4-3*(k%5));gl.uniform4f(u.uRd,r.kind,0,ROAD_K[r.kind].sh,0);gl.bindVertexArray(r.M.vao);gl.drawElements(gl.TRIANGLES,r.M.nCore,gl.UNSIGNED_SHORT,r.M.nSide*2);});
+  if(ROAD.draft&&ROAD.draft.M){const D=ROAD.draft;gl.polygonOffset(-2,-30);gl.uniform4f(u.uRd,D.kind,1,ROAD_K[D.kind].sh,0);gl.bindVertexArray(D.M.vao);gl.drawElements(gl.TRIANGLES,D.M.nSide+D.M.nCore,gl.UNSIGNED_SHORT,0);}
+  gl.disable(gl.POLYGON_OFFSET_FILL);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+  // the bridges (with the machines' shader)
+  const bl=list.filter(r=>r.M.br);if(bl.length){vhGL();gl.useProgram(P_VH.p);setCommon(P_VH);const v=P_VH.u;gl.uniform1f(v.uWet,0);gl.uniform2f(v.uTrk,0,-9);gl.uniform4f(v.uPaintT,0,0,0,0);gl.uniformMatrix4fv(v.uM,false,M4ID);
+    for(const r of bl){gl.bindVertexArray(r.M.br.vao);gl.drawArrays(gl.TRIANGLES,0,r.M.br.n);}gl.bindVertexArray(null);}}
+const M4ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+// ---------- drawing a road with your finger ----------
+function roadDraftAdd(p){const D=ROAD.draft||(ROAD.draft={pts:[],kind:ROAD.kind,M:null,t:0});const L=D.pts[D.pts.length-1];
+  if(L&&Math.hypot(p[0]-L[0],p[2]-L[1])<0.9)return;D.pts.push([p[0],p[2]]);
+  if(D.pts.length>=2&&(gameTime-D.t>0.08||!D.M)){D.t=gameTime;if(D.M)roadFree(D.M);D.M=null;const pts=roadPath(D.pts);if(pts&&pts.length>2){const r=roadNew(pts,D.kind,0);D.M=roadMesh(r,true);}}}
+function roadDraftEnd(ok){const D=ROAD.draft;ROAD.draft=null;if(!D)return;if(D.M)roadFree(D.M);if(ok&&D.pts.length>=2)roadBuild(D.pts,D.kind,false);}
+// ---------- saving ----------
+function roadSave(o){o.roads=ROAD.list.map(r=>{const p=[],y=[];for(let i=0;i<r.n;i++){p.push(+r.x[i].toFixed(2),+r.z[i].toFixed(2));y.push(+r.y[i].toFixed(2));}let b='';for(let i=0;i<r.n;i++)b+=r.b[i]?'1':'0';return {k:r.kind,p,y,b};});}
+function roadLoad(o){roadReset();if(!Array.isArray(o.roads))return;roadGrids();
+  for(const s of o.roads){if(!s||!Array.isArray(s.p)||s.p.length<4)continue;const pts=[];for(let i=0;i+1<s.p.length;i+=2)if(isFinite(s.p[i])&&isFinite(s.p[i+1]))pts.push([s.p[i],s.p[i+1]]);
+    const r=roadNew(pts,s.k?1:0,++ROAD.seq);for(let i=0;i<r.n;i++){r.y[i]=isFinite(s.y&&s.y[i])?s.y[i]:hAt(r.x[i],r.z[i]);r.b[i]=s.b&&s.b[i]==='1'?1:0;}r.born=-100;ROAD.list.push(r);}
+  roadRaster();}
+function roadReset(){for(const r of ROAD.list)roadFree(r.M);ROAD.list=[];ROAD.seq=0;if(ROAD.draft&&ROAD.draft.M)roadFree(ROAD.draft.M);ROAD.draft=null;
+  if(ROAD.hard0&&ROAD.grid&&ROAD.hard0.length===sim.HARD.length&&ROAD.grid.length===N*N){}   // the map's own hard ground comes back with the new map
+  ROAD.grid=null;ROAD.deck=null;ROAD.hard0=null;ROAD.nDeck=0;}
+// ---------- the button: tap for the road, hold to choose the kind ----------
+const roadBtn=document.querySelector('[data-t="road"]'),roadP=$('#roadP');
+function roadIcon(){if(roadBtn)roadBtn.classList.toggle('dirt',ROAD.kind===1);const l=roadBtn&&roadBtn.querySelector('span');if(l)l.textContent=ROAD.kind?'Cesta':'Silnice';}
+function roadPick(k){ROAD.kind=k;try{localStorage.setItem('oaza-road',k);}catch(e){}roadIcon();setTool('road');updBrushBtn();if(roadP)roadP.hidden=true;toast((k?'Polní cesta':'Silnice')+' – táhni prstem, kudy má vést.',2400);}
+if(roadBtn&&roadP){let hold=null,eat=false;
+  roadBtn.addEventListener('pointerdown',()=>{eat=false;clearTimeout(hold);hold=setTimeout(()=>{hold=null;eat=true;brushP.hidden=true;roadP.hidden=false;try{navigator.vibrate&&navigator.vibrate(14);}catch(_){}},420);});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])roadBtn.addEventListener(ev,()=>{clearTimeout(hold);hold=null;});
+  roadBtn.addEventListener('click',e=>{if(eat){eat=false;e.stopImmediatePropagation();e.preventDefault();return;}
+    if(!milestones.has('roadhint')){milestones.add('roadhint');setTimeout(()=>toast('Táhni prstem, kudy povede silnice. Podrž ikonu a vybereš polní cestu.',4200),300);}},true);
+  roadBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  roadP.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(b){e.stopPropagation();roadPick(+b.dataset.rk);}});
+  document.addEventListener('pointerdown',e=>{if(!roadP.hidden&&!roadP.contains(e.target)&&e.target!==roadBtn&&!roadBtn.contains(e.target)&&!brushB.contains(e.target))roadP.hidden=true;},true);}
+roadIcon();
 
 // ================= world setup, save / load =================
 let springsGiven=0;const SPRING_AT=[1.5,4,8,13,19,27,36,46];
@@ -7862,7 +8182,7 @@ function seedOasis(sp,count,quick){
     if(sim.D[i]>0.003||!canPlace(x|0,z|0,2)||Math.abs(sim.H[i]-sp.level)>3)continue;addTree(x,z,placed<count-2?(!sim.salt&&placed%3===1?5:0):2,0.9+0.3*rng(),rng()*6.283,rng(),sim.H[i],-100);placed++;}
 }
 function defaultDist(){const a=cw/ch;return a<1?Math.min(240,62/(2*Math.tan(FOV/2)*a)):95;}
-function resetEntities(){if(typeof NOC!=='undefined')NOC.lan.clear();if(typeof FW!=='undefined'){FW.q.length=0;FW.rk.length=0;FW.flash=null;}if(typeof PLZ!=='undefined')plzReset();vehReset();cloudReset();lakeT=null;halfDebt=0;trees=[];castles=[];houses=[];animals=[];flocks=[];occ.fill(0);parts.length=0;treesDirty=true;natReset();weather.on=false;weather.rain=0;weather.wet=0;weather.rbT=0;weather.next=150+rng()*150;counters={tree:false,house:false,animal:false};milestones.clear();springsGiven=0;rockHint=false;}
+function resetEntities(){if(typeof NOC!=='undefined')NOC.lan.clear();if(typeof FW!=='undefined'){FW.q.length=0;FW.rk.length=0;FW.flash=null;}if(typeof PLZ!=='undefined')plzReset();if(typeof ROAD!=='undefined')roadReset();vehReset();cloudReset();lakeT=null;halfDebt=0;trees=[];castles=[];houses=[];animals=[];flocks=[];occ.fill(0);parts.length=0;treesDirty=true;natReset();weather.on=false;weather.rain=0;weather.wet=0;weather.rbT=0;weather.next=150+rng()*150;counters={tree:false,house:false,animal:false};milestones.clear();springsGiven=0;rockHint=false;}
 const simMode=m=>m==='sea'?'sea':m==='lake'?'lake':'desert';
 function newWorld(m,seed){
   mode=m;sim.generate(seed,simMode(m));resetEntities();
@@ -7910,7 +8230,7 @@ function buildSave(){sqFlush();
       trees:trees.filter(t=>!t.died).map(t=>t.aq?[t.x,t.z,t.type,t.s,t.rot,t.seed,t.h0,1]:[t.x,t.z,t.type,t.s,t.rot,t.seed,t.h0]),
       houses:houses.filter(h=>!h.died).map(h=>h.st>0?[h.x,h.z,h.type,h.s,h.rot,h.seed,h.h0,h.st]:[h.x,h.z,h.type,h.s,h.rot,h.seed,h.h0]),
       castles:castles.filter(c=>!c.died).map(c=>[c.x,c.z,c.r,c.rot,c.seed,c.base,c.floor,c.k||0]),
-      ms:[...milestones],cam:[cam.tx,cam.tz,cam.dist,cam.yaw]};natSave(o);vehSave(o);return o;}
+      ms:[...milestones],cam:[cam.tx,cam.tz,cam.dist,cam.yaw]};natSave(o);vehSave(o);roadSave(o);return o;}
 async function saveGame(bg){
   if(!mode||!ready||(saving&&bg)||mpNoSave())return;saving=true;
   try{const o=buildSave();
@@ -7934,7 +8254,7 @@ function loadInto(o){
   houses=o.houses.map(a=>({x:a[0],z:a[1],type:a[2],s:a[3],rot:a[4],seed:a[5],h0:a[6],st:+a[7]||0,born:-100,died:0,wet:0}));
   castles=(o.castles||[]).map(a=>({x:a[0],z:a[1],r:a[2],rot:a[3],seed:a[4],base:a[5],floor:a[6],k:Math.min(4,Math.max(0,a[7]|0)),born:-100,died:0,ys:1}));
   (o.ms||[]).forEach(m=>milestones.add(m));counters.tree=milestones.has('tree');counters.house=milestones.has('house');counters.animal=milestones.has('animal');
-  natLoad(o);vehLoad(o);
+  natLoad(o);vehLoad(o);roadLoad(o);
   sim.lakeResv();sim.refreshActivity();sim.dirty.fill(255);
   if(o.cam){cam.tx=o.cam[0];cam.tz=o.cam[1];cam.dist=o.cam[2];cam.yaw=o.cam[3];}
 }
@@ -8023,7 +8343,7 @@ function frame(now){
   pm('veg');
   treeT+=rdt;if(treeT>0.2){if(mpG())mpGuestClean();else treeTick(treeT*speed);treeT=0;}
   houseT+=rdt;if(houseT>1.0){if(mpG())lakeTick();else{MP.rec=MP.on&&MP.live;houseTick(houseT*speed);checkSprings();MP.rec=false;}boulderTick();houseT=0;}pm('trees');
-  castleTick();fallsTick(rdt);dayTick(rdt);if(mpG())weather.next=1e9;weatherTick(rdt);pm('ticks');natTick(rdt*Math.min(speed,2));nocTick(rdt);plzTick(rdt*Math.min(speed,2));pm('nature');if(natStaticDirty)treesDirty=true;
+  castleTick();fallsTick(rdt);dayTick(rdt);if(mpG())weather.next=1e9;weatherTick(rdt);pm('ticks');natTick(rdt*Math.min(speed,2));nocTick(rdt);plzTick(rdt*Math.min(speed,2));roadTick(rdt);pm('nature');if(natStaticDirty)treesDirty=true;
   if(sim.boulders.some(b=>b.lift)){treesDirty=true;boulderTick();}
   spawnT+=rdt;if(spawnT>1.3){spawnTick();spawnT=0;}
   animalTick(rdt*Math.min(speed,2));pm('animals');
@@ -8057,6 +8377,7 @@ function frame(now){
     else if(avg<0.0125&&dprScale<Math.min(2,window.devicePixelRatio||1)&&gameTime-lastDprUp>30){pendingDpr=Math.min(2,dprScale+0.25);lastDprUp=gameTime;}}
   window.__oaza={simMs,fps:1/rdt,green:sim.green,trees:trees.length,animals:animals.length,flocks:flocks.length,houses:houses.length,wet:sim.wetCells,act:sim.nAct,dpr:dprScale,mode,time:gameTime,castles:castles.filter(c=>!c.died).length};
 }
+const COAST={src:null,a:new Float32Array(64)};
 function setCommon(P){if(P.u.uFw){const F=typeof FW!=='undefined'?FW.flash:null;gl.uniform4f(P.u.uFw,F?F.x:0,F?F.y:0,F?F.z:0,F?F.k:0);if(F)gl.uniform3f(P.u.uFwC,F.c[0],F.c[1],F.c[2]);}
   const u=P.u,p=sim.p;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uSun,sun);
   gl.uniform1f(u.uTime,gameTime);gl.uniform1f(u.uFogD,(fpOn||drv?0.0045:0.0055)*(1+0.9*N2.mistK));gl.uniform1f(u.uFogS,fpOn?60:drv?80:cam.dist*1.05);gl.uniform1f(u.uEdgeH,sim.edgeH);gl.uniform4fv(u.uBrush,brushVis);
@@ -8068,7 +8389,8 @@ function setCommon(P){if(P.u.uFw){const F=typeof FW!=='undefined'?FW.flash:null;
   if(u.uReef){if(REEF.on)gl.uniform4f(u.uReef,REEF.x,REEF.z,REEF.r,1);else gl.uniform4f(u.uReef,0,0,0,0);}
   if(u.uCaveB){const c=fpOn&&FP.cave;if(c){gl.uniform4f(u.uCaveA,c.ox,c.oz,c.dx,c.dz);gl.uniform4f(u.uCaveB,CAVE.hw1,CAVE.D,c.F,1);if(u.uCaveL){gl.uniform4fv(u.uCaveL,c.L1);gl.uniform4fv(u.uCaveT,c.L2);}}else gl.uniform4f(u.uCaveB,0,0,0,0);}
   if(u.uFZ){const f=sim.falls&&sim.falls[0];if(f)gl.uniform4f(u.uFZ,f.lx,f.ly,f.top,f.bot);else gl.uniform4f(u.uFZ,0,0,0,1);}
-  if(sim.salt){const w1=6.2832/p.wT1,w2=6.2832/p.wT2;gl.uniform4f(u.uSea,sim.curSea||sim.seaLevel,sim.time,1,PLZ.hi||sim.curSea||sim.seaLevel);gl.uniform4f(u.uW1,p.wA1,w1,w1/Math.sqrt(9.81*5),0);gl.uniform4f(u.uW2,p.wA2,w2,w2/Math.sqrt(9.81*5),0);}
+  if(sim.salt){const w1=6.2832/p.wT1,w2=6.2832/p.wT2;gl.uniform4f(u.uSea,sim.curSea||sim.seaLevel,sim.time,1,PLZ.hi||sim.curSea||sim.seaLevel);const bch=sim.coastY?1:0;gl.uniform4f(u.uW1,p.wA1,w1,w1/Math.sqrt(9.81*5),bch);gl.uniform4f(u.uW2,p.wA2,w2,w2/Math.sqrt(9.81*5),N/63);
+    if(bch&&u.uCoast){if(COAST.src!==sim.coastY){COAST.src=sim.coastY;for(let k=0;k<64;k++)COAST.a[k]=sim.coastY[Math.min(N-1,Math.round(k*N/63))];}gl.uniform4fv(u.uCoast,COAST.a);}}
   else gl.uniform4f(u.uSea,0,0,0,0);
 }
 // everything is made and shown to the GPU once while the loading screen is still up (the machines' meshes, every model, both
@@ -8150,7 +8472,7 @@ function draw(np){
   else{gl.uniform1f(P_T.u.uSkirt,1);gl.bindVertexArray(skirtLand.vao);gl.drawArrays(gl.TRIANGLES,0,skirtLand.n);
   if(sim.salt){gl.uniform1f(P_T.u.uSkirt,2);gl.bindVertexArray(skirtSouth.vao);gl.drawArrays(gl.TRIANGLES,0,skirtSouth.n);}
   else{gl.uniform1f(P_T.u.uSkirt,1);gl.bindVertexArray(skirtSouth.vao);gl.drawArrays(gl.TRIANGLES,0,skirtSouth.n);}}
-  pmg('g_terrain');drawShadows();
+  pmg('g_terrain');drawShadows();roadDraw();
   gl.useProgram(P_P.p);setCommon(P_P);gl.uniform1f(P_P.u.uHip,0);
   gl.uniform1f(P_P.u.uGrowT,7);gl.uniform1f(P_P.u.uSway,1);liftUniform('t');drawProps(TREE_M,0);drawProps(TREE_HI,0);
   if(LODT.hiX.some(m=>m.n)){gl.useProgram(P_PD.p);setCommon(P_PD);const u=P_PD.u;gl.uniform1f(u.uHip,0);gl.uniform1f(u.uGrowT,7);gl.uniform1f(u.uSway,1);liftUniform('t',P_PD);
@@ -8181,7 +8503,7 @@ function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(ac)ac.suspend().catch(()=>{});}else{last=performance.now();if(ac&&soundOn)ac.resume().catch(()=>{});}});
 window.addEventListener('pagehide',()=>{saveGame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Grafika se přerušila. Obnov stránku – postup je uložený.');saveGame();});
-window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get CLOUD(){return CLOUD;},get NOC(){return NOC;},get POD(){return POD;},get NATt(){return NAT;},get PLZ(){return PLZ;},plzTick:dt=>plzTick(dt),get FW(){return FW;},fwStep:s=>{const dt=1/30;for(let t=0;t<s;t+=dt){gameTime+=dt;fwTick(dt);partTick(dt);}},get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
+window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get CLOUD(){return CLOUD;},get NOC(){return NOC;},get ROAD(){return ROAD;},roadBuild:(p,k)=>roadBuild(p,k,false),get POD(){return POD;},get NATt(){return NAT;},get PLZ(){return PLZ;},plzTick:dt=>plzTick(dt),get FW(){return FW;},fwStep:s=>{const dt=1/30;for(let t=0;t<s;t+=dt){gameTime+=dt;fwTick(dt);partTick(dt);}},get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
   atlasTick:dt=>atlasTick(dt),atlasOpen:()=>atlasOpen(),photoEnter:()=>photoEnter(),photoExit:()=>photoExit(),get photoOn(){return photoOn;},get houses(){return houses;},get flocks(){return flocks;},lifeTick:dt=>lifeTick(dt),bolt:(x,z)=>bolt(x,hAt(x,z),z),get toastT(){return toastT;},setToastT:v=>{toastT=v;},get skyRB(){return skyRB;},get gameTime(){return gameTime;},get milestones(){return milestones;},
   get VP(){return VP;},get vbox(){return vbox;},tileVis,tileWater,computeViewBox:()=>computeViewBox(),updateTileMasks:()=>updateTileMasks(),get castles(){return castles;},get animals(){return animals;},NAT,CAR,POD,weather,lightU,natTick:dt=>natTick(dt),PROF,save:bg=>saveGame(bg),get saveWok(){return saveWok;},saveCmp:async m=>{const o=await store.get(m);if(!o)return 'no save';sqFlush();let bad=0;for(const k of ['R','S','D','G','M','P','W','C','FW']){const a=o[k],b=SQ[k];if(!a||a.length!==b.length){bad+=1e6;continue;}for(let i=0;i<b.length;i++)if(a[i]!==b[i])bad++;}
     return {bad,trees:o.trees.length,liveTrees:trees.filter(t=>!t.died).length,type:o.R&&o.R.constructor.name,reeds:(o.reeds||[]).length};},
