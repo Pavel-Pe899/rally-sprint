@@ -400,7 +400,8 @@ body.driving .dock,body.driving #undoB,body.driving #brushP,body.driving #moldP,
 .dbtn.on{filter:brightness(1.18) saturate(1.2);scale:.95}
 .dact{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 152px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
 .dact.four{display:grid;grid-template-columns:auto auto;gap:8px}
-body.armmode .dact{right:50%;transform:translateX(50%);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+body.armmode .dact,body.armmode .dact.four{display:flex;flex-direction:row;align-items:center;right:50%;transform:translateX(50%);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 204px)}
+@media (orientation:landscape){body.armmode .dact,body.armmode .dact.four{bottom:calc(env(safe-area-inset-bottom,0px) + 26px)}}
 .cred{font-size:11.5px!important;color:#9a8574!important;font-weight:700!important;margin:-6px 0 12px!important;line-height:1.3}body.armmode .dbtn.a{min-width:84px}
 .dbtn.a{padding:0 16px;min-width:112px;height:50px;font-size:14px;border-radius:18px}
 .dbtn.act{background:linear-gradient(180deg,rgba(255,214,120,.95),rgba(245,166,58,.86));color:#4a2a08}
@@ -6083,13 +6084,26 @@ function vdSetup(T){if(T.PP)return;const PP=vdParts(T.kd);T.PP=PP;
 
 // ---- graphics ----
 const vhVS=HEAD+`
-layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec4 aCol;
-uniform mat4 uM;out vec3 vPos,vN,vCol;out vec2 vL;out float vSh,vPt;
-void main(){vec4 w=uM*vec4(aPos,1.);vPos=w.xyz;vN=mat3(uM)*aNor;vCol=aCol.rgb;vPt=aCol.a;vL=aPos.yz;
+layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec4 aCol;layout(location=3) in vec2 aUV;
+uniform mat4 uM;out vec3 vPos,vN,vCol;out vec2 vL,vUV;out float vSh,vPt;
+void main(){vec4 w=uM*vec4(aPos,1.);vPos=w.xyz;vN=mat3(uM)*aNor;vCol=aCol.rgb;vPt=aCol.a;vL=aPos.yz;vUV=aUV;
   vSh=shadowAt(vPos+vec3(0,.3,0))*cloudSh(vPos.xz);gl_Position=uVP*w;}`;
 const vhFS=HEAD+`
-in vec3 vPos,vN,vCol;in vec2 vL;in float vSh,vPt;uniform vec2 uTrk;uniform float uWet;uniform vec4 uPaintF,uPaintT;out vec4 o;
+in vec3 vPos,vN,vCol;in vec2 vL,vUV;in float vSh,vPt;uniform vec2 uTrk;uniform float uWet;uniform vec4 uPaintF,uPaintT;out vec4 o;
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vCol;float p=vPt,met=0.;
+  if(p>17.5){   // a bridge: concrete (18) or wood (19 lying, 20 standing); uv is the place on the piece in metres, x along it
+    vec2 q=vUV;ivec2 ci=ivec2(floor(vPos.xz));float gh=Hc(ci),wd=Dc(ci),ab=vPos.y-gh-wd,ag=vPos.y-gh;
+    if(p<18.5){   // concrete: blotchy with fine grit, the joints and tie holes of the formwork on the walls, rain streaks, damp at the water
+      float m=fbm(q*.55)*.55+vnoise(q*3.1+9.)*.27+vnoise(q*14.+3.)*.18;c*=.8+.34*m;
+      if(abs(n.y)<.7){vec2 f=q*vec2(.41667,1.6667),w=fwidth(f)*1.5+1e-3,e=.5-abs(fract(f)-.5);
+        float jn=max(1.-smoothstep(0.,w.x,e.x-.008),(1.-smoothstep(0.,w.y,e.y-.012))*.55);
+        vec2 t=(fract(f*vec2(4.,1.))-.5)*vec2(.6,.6);float th=1.-smoothstep(.02,.034+fwidth(q.x),length(t));
+        c*=(1.-.17*jn)*(1.-.32*th)*(1.-.14*smoothstep(.5,.9,vnoise(vec2(q.x*4.,q.y*.35+3.))));}
+      c=mix(c,c*vec3(.5,.6,.44),(wd>.02?1.-smoothstep(-.15,.7,ab):0.)*.75);c*=mix(.7,1.,smoothstep(0.,1.2,ag));}
+    else{   // wood: grain along the piece, darker late wood, grey from the weather, dark where it is wet
+      vec2 g=q*vec2(.35,6.5);float gr=vnoise(g)*.55+vnoise(g*2.03+5.3)*.3+vnoise(q*vec2(.9,24.)+1.7)*.15;
+      c*=(.74+.42*gr)*(1.-.2*smoothstep(.55,.95,tri(gr*6.+q.y*.8)));c=mix(c,vec3(dot(c,vec3(.333))),.16);
+      c=mix(c,c*vec3(.45,.48,.42),(wd>.02?1.-smoothstep(-.1,.5,ab):0.)*.85);c*=mix(.74,1.,smoothstep(0.,.9,ag));}}
   // a new paint: the panels in the machine's own colour (its darker shades too) take the new one; w 2 = metallic
   if(uPaintT.w>.5&&(p<.5||(p>13.5&&p<14.5))){float l=dot(c,vec3(.3,.59,.11));if(l>.03&&distance(c/l,uPaintF.rgb)<.32){c=uPaintT.rgb*min(1.5,l/uPaintF.w);met=uPaintT.w-1.;}}
   if(p>11.5&&p<12.5){float s=vL.x>uTrk.y?vL.y:-vL.y;c*=.62+.5*step(.42,fract((s+uTrk.x)*3.3));}   // pads of the moving track
@@ -6099,7 +6113,7 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vCol;float p=vPt
   vec3 lit=c*(vec3(1.,.93,.82)*1.1*ndl*vSh*uLight+mix(vec3(.40,.34,.29),vec3(.54,.62,.70),n.y*.5+.5)*.7*uAmb);
   if(cl){lit=c*(vec3(1.,.97,.92)*(.55+.55*ndl)*uLight+vec3(.78,.8,.86)*.8*uAmb);o=vec4(mix(lit,uFog,clamp(1.-exp(-max(0.,length(vPos-uEye)-uFogS)*uFogD),0.,1.)),1.);return;}
   vec3 V=normalize(uEye-vPos),h=normalize(uSun+V);bool gl9=p>8.5&&p<9.5,mt=p>10.5&&p<11.5;
-  float sp=pow(max(dot(n,h),0.),gl9?80.:mt?36.:met>.5?70.:28.)*(gl9?1.2:mt?.7:met>.5?1.4:.3);
+  float sp=pow(max(dot(n,h),0.),gl9?80.:mt?36.:met>.5?70.:28.)*(gl9?1.2:mt?.7:met>.5?1.4:p>17.5?.08:.3);
   lit+=vec3(1.,.96,.9)*sp*vSh*uLight;
   if(met>.5){float f=pow(1.-max(dot(n,V),0.),2.);lit=lit*.8+c*mix(vec3(.55,.62,.7),vec3(1.,.95,.85),n.y*.5+.5)*(uAmb*.35+uLight*.25)+vec3(.7,.78,.9)*f*.25*(uAmb+uLight*.4);}
   if(gl9){float f=pow(1.-max(dot(n,V),0.),3.);lit=mix(lit,mix(vec3(.62,.72,.8),vec3(.2,.24,.36),uNight)*(uAmb*.6+uLight*.5),f*.6);}
@@ -6112,7 +6126,7 @@ layout(location=0) in vec4 aP;uniform mat4 uVP;out float vA;void main(){vA=aP.w;
 const shFS=`#version 300 es
 precision mediump float;in float vA;uniform float uK;out vec4 o;void main(){o=vec4(0.,0.,0.,vA*uK);}`;
 let P_VH=null,P_SH=null;const VH={meshes:new Map(),shVAO:null,shBuf:null,shData:new Float32Array(6*7*7*4*10)};
-function vhGL(){if(P_VH)return;P_VH=program(vhVS,vhFS);P_SH=program(shVS,shFS);
+function vhGL(){if(P_VH)return;P_VH=program(vhVS,vhFS);const pp=gl.getParameter(gl.CURRENT_PROGRAM);gl.useProgram(P_VH.p);[...TEXN,'tNz','tBl'].forEach(n=>{if(P_VH.u[n])gl.uniform1i(P_VH.u[n],tex[n].u);});gl.useProgram(pp);P_SH=program(shVS,shFS);
   VH.shVAO=gl.createVertexArray();gl.bindVertexArray(VH.shVAO);VH.shBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,VH.shBuf);gl.bufferData(gl.ARRAY_BUFFER,VH.shData.byteLength,gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindVertexArray(null);}
 function vhMesh(geo){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const bufs=[];
@@ -8213,28 +8227,51 @@ function roadGrade(r){const K=ROAD_K[r.kind],hw=K.hw,band=hw+K.sh,R=band+12;let 
   const {R:Rk,S,H,D}=sim;
   // which bridge samples are near a bridge end (within 4 m of the land)
   r.bEnd=new Uint8Array(r.n);for(let i=0;i<r.n;i++)if(r.b[i]){for(let k=-8;k<=8;k++){const q=i+k;if(q>=0&&q<r.n&&!r.b[q]){r.bEnd[i]=1;break;}}}
+  // how far from the road (not from a bridge: what is under a bridge stays)
+  const dAt=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z);if(xi<x0||zi<z0||xi>x1||zi>z1)return 1e9;const k=(zi-z0)*W+(xi-x0),i=bi[k];return i>=0&&!r.b[i]?best[k]:1e9;};
+  // Only what stands right on the road or its gravel edge has to go. Whatever stands beside it keeps its ground:
+  // keep[k] = 1 under a house, a field, a mill or a sand castle, and the banks of the road bend round them over Lf metres
+  // (longer where the road runs much higher or lower than the thing, so the bank stays gentle if there is room for it).
+  // The graded ground is packed hard (cohesion), so a steep bank right beside a house does not slide away under it.
+  const keep=new Float32Array(W*Hh),hold=(cx,cz,ext,Lf)=>{const e=8+Lf,ax=Math.max(x0,Math.floor(cx-e)),bx=Math.min(x1,Math.ceil(cx+e)),az=Math.max(z0,Math.floor(cz-e)),bz=Math.min(z1,Math.ceil(cz+e));
+    for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const o=ext(x+0.5-cx,z+0.5-cz);if(o>=Lf)continue;const t=Math.max(0,o)/Lf,k=(z-z0)*W+(x-x0),v=1-t*t*(3-2*t);if(v>keep[k])keep[k]=v;}};
+  const need=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z);if(xi<x0||zi<z0||xi>x1||zi>z1)return 0;const i=bi[(zi-z0)*W+(xi-x0)];return i<0?0:Math.abs(r.y[i]-0.03-H[zi*N+xi]);};
+  const fade=(x,z)=>Math.min(8,Math.max(2,need(x,z)/0.8));
+  const gone={h:[],f:[],m:[],c:[]};
+  for(const h of houses)if(!h.died){const sc=h.s||1,d=dAt(h.x,h.z);if(d>=1e8)continue;
+    if(d<hw+1.8*sc||(d<band+1.4*sc&&need(h.x,h.z)>0.5))gone.h.push(h);else hold(h.x,h.z,(dx,dz)=>Math.hypot(dx,dz)-2.2*sc,fade(h.x,h.z));}
+  if(typeof LIFE!=='undefined'){
+    for(const f of LIFE.fields){const c=Math.cos(f.rot),s=Math.sin(f.rot);let dm=1e9,px=f.x,pz=f.z;
+      for(const [u,v] of [[0,0],[3.8,2.8],[3.8,-2.8],[-3.8,2.8],[-3.8,-2.8],[3.8,0],[-3.8,0],[0,2.8],[0,-2.8]]){const x=f.x+c*u-s*v,z=f.z+s*u+c*v,d=dAt(x,z);if(d<dm){dm=d;px=x;pz=z;}}
+      if(dm>=1e8)continue;if(dm<band)gone.f.push(f);else hold(f.x,f.z,(dx,dz)=>Math.max(Math.abs(c*dx+s*dz)-3.8,Math.abs(-s*dx+c*dz)-2.8)-1.2,fade(px,pz));}
+    for(const m of LIFE.mills){const d1=dAt(m.x,m.z),d2=dAt(m.hx,m.hz);if(d1>=1e8&&d2>=1e8)continue;
+      if(d1<band+1.2||d2<band+1.2)gone.m.push(m);else{hold(m.x,m.z,(dx,dz)=>Math.hypot(dx,dz)-1.8,2);hold(m.hx,m.hz,(dx,dz)=>Math.hypot(dx,dz)-2.2,fade(m.hx,m.hz));}}}
+  for(const c of castles)if(!c.died){const cr=c.r||2,d=dAt(c.x,c.z);if(d>=1e8)continue;
+    if(d<band+cr*0.6)gone.c.push(c);else hold(c.x,c.z,(dx,dz)=>Math.hypot(dx,dz)-cr,fade(c.x,c.z));}
+  const H0=new Float32Array(W*Hh);for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)H0[(z-z0)*W+(x-x0)]=H[z*N+x];
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const k=(z-z0)*W+(x-x0),i=bi[k];if(i<0)continue;const d=best[k];if(d>R)continue;
     const c=z*N+x;
-    if(r.b[i]&&(D[c]>0.03||!r.bEnd||!r.bEnd[i]))continue;   // under a bridge the river stays as it is (only the dry bank at its ends is built up)if(D[c]>0.06&&d>hw)continue;   // and so does any water beside the road
+    if(r.b[i]&&(D[c]>0.03||!r.bEnd[i]))continue;   // under a bridge the river stays as it is (only the dry bank at its ends is built up)
+    if(D[c]>0.06&&d>hw)continue;   // and so does any water beside the road
     const og=ROAD.grid[c];if(og&&og!==r.id)continue;   // another road's surface stays as it is
+    const kp=d>band?keep[k]:0;if(kp>0.995)continue;   // the ground of a house or a field beside the road stays
     // the banks at the sides: about 1 in 2.2, so a high embankment or a deep cutting gets wide gentle sides
-    const tgt=r.y[i]-0.03,Rs=Math.max(4.5,2.2*Math.abs(tgt-H[c]));if(d>band+Rs)continue;const t=d<=band?0:Math.min(1,(d-band)/Rs),f=t*t*(3-2*t),nh=tgt*(1-f)+H[c]*f,dh=nh-H[c];if(Math.abs(dh)<0.002)continue;
+    const tgt=r.y[i]-0.03,Rs=Math.max(4.5,2.2*Math.abs(tgt-H[c]));if(d>band+Rs)continue;const t=d<=band?0:Math.min(1,(d-band)/Rs),f=t*t*(3-2*t),nh=tgt*(1-f)+H[c]*f,dh=(nh-H[c])*(1-kp);if(Math.abs(dh)<0.002)continue;
     if(dh>0)S[c]+=dh;else{const s=S[c]+dh;if(s>=0)S[c]=s;else{S[c]=0;Rk[c]+=s;}}
-    H[c]=Rk[c]+S[c];if(D[c]>0&&dh>0&&d<=band)D[c]=Math.max(0,D[c]-dh);}
+    H[c]=Rk[c]+S[c];sim.COH[c]=1;if(D[c]>0&&dh>0&&d<=band)D[c]=Math.max(0,D[c]-dh);}
   sim.markArea(x0,z0,x1,z1,11,40);
-  // whatever stood in the way goes: on the road and its banks, or where the land under it moved – trees, houses, fields,
-  // mills, sand castles, cacti, reeds, boulders, shells, lanterns
-  const dAt=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z);if(xi<x0||zi<z0||xi>x1||zi>z1)return 1e9;const k=(zi-z0)*W+(xi-x0),i=bi[k];return i>=0&&!r.b[i]?best[k]:1e9;};
-  const moved=(x,z,h0)=>h0!==undefined&&isFinite(h0)&&Math.abs(H[cellOf(x,z)]-h0)>0.25;
-  for(const t of trees)if(!t.died){const d=dAt(t.x,t.z);if(d<band+0.9||(d<R&&moved(t.x,t.z,t.h0))){t.died=gameTime;treesDirty=true;}}
-  for(const h of houses)if(!h.died){const d=dAt(h.x,h.z);if(d<band+3.4||(d<R+2&&moved(h.x,h.z,h.h0))){h.died=gameTime;burst(h.x,h.z,'wood',14);treesDirty=true;}}
-  for(const c of castles)if(!c.died&&dAt(c.x,c.z)<band+(c.r||2)){c.died=gameTime;}
-  if(typeof LIFE!=='undefined'){let ch=false;for(const f of LIFE.fields){const d=dAt(f.x,f.z);if(d<band+4.6||(d<R+3&&moved(f.x,f.z,f.h0))){f.dead=1;ch=true;}}
-    if(ch){LIFE.fields=LIFE.fields.filter(f=>!f.dead);fieldMask();}
-    const nm=LIFE.mills.length;LIFE.mills=LIFE.mills.filter(m=>dAt(m.x,m.z)>=band+3);if(LIFE.mills.length!==nm)natStaticDirty=true;}
-  for(const L of [NAT.cacti,NAT.reeds,NAT.lilies])for(const q of L)if(!q.died&&dAt(q.x,q.z)<band+0.6)q.died=gameTime;
+  // what was in the way goes; trees and plants on the new banks just stand a bit higher or lower now
+  const moved=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z);if(xi<x0||zi<z0||xi>x1||zi>z1)return 0;return H[zi*N+xi]-H0[(zi-z0)*W+(xi-x0)];};
+  for(const h of gone.h){h.died=gameTime;burst(h.x,h.z,'wood',14);}
+  if(gone.h.length)treesDirty=true;
+  if(typeof LIFE!=='undefined'){if(gone.f.length){for(const f of gone.f)f.dead=1;LIFE.fields=LIFE.fields.filter(f=>!f.dead);fieldMask();}
+    if(gone.m.length){LIFE.mills=LIFE.mills.filter(m=>!gone.m.includes(m));natStaticDirty=true;}
+    for(const f of LIFE.fields)f.h0+=moved(f.x,f.z);}
+  for(const c of gone.c)c.died=gameTime;
+  for(const t of trees)if(!t.died){if(dAt(t.x,t.z)<band+0.3){t.died=gameTime;treesDirty=true;}else{const m=moved(t.x,t.z);if(m){t.h0+=m;treesDirty=true;}}}
+  for(const L of [NAT.cacti,NAT.reeds,NAT.lilies,typeof N2!=='undefined'?N2.flora:null])if(L)for(const q of L)if(!q.died){if(dAt(q.x,q.z)<band+0.2)q.died=gameTime;else if(q.h0!==undefined)q.h0+=moved(q.x,q.z);}
   NAT.shells=NAT.shells.filter(q=>dAt(q.x,q.z)>=band+0.3);
-  for(const b of sim.boulders)if(!b.dead&&dAt(b.x,b.y)<band+(b.s||1)){b.dead=1;treesDirty=true;}
+  for(const b of sim.boulders)if(!b.dead&&dAt(b.x,b.y)<band+(b.s||1)*0.7){b.dead=1;treesDirty=true;}
   if(typeof NOC!=='undefined')for(const [k,l] of NOC.lan)if(dAt(l.x,l.z)<band+0.5)NOC.lan.delete(k);
   natStaticDirty=true;}
 // is a road within r metres of here
@@ -8356,38 +8393,48 @@ function roadMesh(r,draft){const K=ROAD_K[r.kind],hw=K.hw,sh=K.sh,U=r.kind?[-hw-
 function roadFree(M){if(!M)return;for(const b of M.bufs)gl.deleteBuffer(b);gl.deleteVertexArray(M.vao);if(M.br){for(const b of M.br.bufs||[])gl.deleteBuffer(b);if(M.br.vao)gl.deleteVertexArray(M.br.vao);}}
 // ---------- the bridges: a concrete one with railings and piers, or a wooden one on piles ----------
 function roadBridgeGeo(r){const runs=[];let a=-1;for(let i=0;i<=r.n;i++){const on=i<r.n&&r.b[i];if(on&&a<0)a=i;if(!on&&a>=0){runs.push([a,i-1]);a=-1;}}
-  if(!runs.length)return null;const g=new Geo(),K=ROAD_K[r.kind],hw=K.hw,wood=r.kind===1;
-  const CON=[.74,.73,.7],COND=[.6,.59,.56],MET=[.64,.68,.72],WD=[.5,.36,.23],WDD=[.4,.29,.18];
+  if(!runs.length)return null;const g=new Geo(),UV=[],K=ROAD_K[r.kind],hw=K.hw,wood=r.kind===1;
+  // parts: 18 concrete, 19 wood lying along the bridge, 20 wood standing up, 11 metal. Each corner also gets its place on the piece
+  // in metres (uv: x along the piece, y across it), so the shader can lay the formwork joints and the wood grain the right way.
+  const CON=[.68,.665,.63],COND=[.58,.565,.53],MET=[.64,.68,.72],WD=[.52,.38,.25],WDD=[.42,.31,.2];
+  const q4=(A,B,C,D,col,part,ta,tb,tc,td)=>{g.quad(A,B,C,D,col,part);UV.push(ta[0],ta[1],tb[0],tb[1],tc[0],tc[1],ta[0],ta[1],tc[0],tc[1],td[0],td[1]);};
   const at=(i,u,v)=>{const nx=-r.tz[i],nz=r.tx[i];return [r.x[i]+nx*u,r.y[i]+v,r.z[i]+nz*u];};
   // a beam along the bridge: a box whose cross-section (u0..u1 across, v0..v1 up from the deck) follows the line
-  const beam=(i0,i1,u0,u1,v0,v1,col,part)=>{for(let i=i0;i<i1;i++){const A=[at(i,u0,v0),at(i,u1,v0),at(i,u1,v1),at(i,u0,v1)],B=[at(i+1,u0,v0),at(i+1,u1,v0),at(i+1,u1,v1),at(i+1,u0,v1)];
-      for(let k=0;k<4;k++){const k2=(k+1)%4;g.quad(A[k],B[k],B[k2],A[k2],col,part);}}
-    const cap=(i)=>{const C=[at(i,u0,v0),at(i,u1,v0),at(i,u1,v1),at(i,u0,v1)];g.quad(C[0],C[1],C[2],C[3],col,part);};cap(i0);cap(i1);};
-  const post=(i,u,v0,v1,w,col,part)=>{const t=[r.tx[i],0,r.tz[i]],nn=[-r.tz[i],0,r.tx[i]],c=at(i,u,0);const P=(a,b,y)=>[c[0]+t[0]*a+nn[0]*b,y,c[2]+t[2]*a+nn[2]*b];
-    const y0=r.y[i]+v0,y1=r.y[i]+v1,q=[P(-w,-w,0),P(w,-w,0),P(w,w,0),P(-w,w,0)];for(let k=0;k<4;k++){const k2=(k+1)%4;g.quad([q[k][0],y0,q[k][2]],[q[k2][0],y0,q[k2][2]],[q[k2][0],y1,q[k2][2]],[q[k][0],y1,q[k][2]],col,part);}
-    g.quad([q[0][0],y1,q[0][2]],[q[1][0],y1,q[1][2]],[q[2][0],y1,q[2][2]],[q[3][0],y1,q[3][2]],col,part);};
-  const pier=(i,u,r0,col,sides)=>{const c=at(i,u,0),top=r.y[i]-(wood?0.25:0.7),bot=Math.min(top-0.5,hAt(c[0],c[2])-0.6);g.cyl([[c[0],bot,c[2]],[c[0],top,c[2]]],r0,r0*0.92,sides||10,col,col,0);};
+  const beam=(i0,i1,u0,u1,v0,v1,col,part)=>{const cu=[u0,u1,u1,u0],cv=[v0,v0,v1,v1];
+    for(let i=i0;i<i1;i++){const A=[0,1,2,3].map(k=>at(i,cu[k],cv[k])),B=[0,1,2,3].map(k=>at(i+1,cu[k],cv[k])),s0=r.s[i],s1=r.s[i+1];
+      for(let k=0;k<4;k++){const k2=(k+1)%4,side=k===1||k===3,w0=side?cv[k]:cu[k],w1=side?cv[k2]:cu[k2];q4(A[k],B[k],B[k2],A[k2],col,part,[s0,w0],[s1,w0],[s1,w1],[s0,w1]);}}
+    const cap=(i)=>{const C=[0,1,2,3].map(k=>at(i,cu[k],cv[k]));q4(C[0],C[1],C[2],C[3],col,part,[cu[0],cv[0]],[cu[1],cv[1]],[cu[2],cv[2]],[cu[3],cv[3]]);};cap(i0);cap(i1);};
+  // a post standing on the bridge (its uv: x up the post, so wood grain runs up it)
+  const post=(i,u,v0,v1,w,col,part)=>{const t=[r.tx[i],0,r.tz[i]],nn=[-r.tz[i],0,r.tx[i]],c=at(i,u,0);const P=(a,b)=>[c[0]+t[0]*a+nn[0]*b,c[2]+t[2]*a+nn[2]*b];
+    const y0=r.y[i]+v0,y1=r.y[i]+v1,q=[P(-w,-w),P(w,-w),P(w,w),P(-w,w)];
+    for(let k=0;k<4;k++){const k2=(k+1)%4,h0=k*2*w,h1=h0+2*w;q4([q[k][0],y0,q[k][1]],[q[k2][0],y0,q[k2][1]],[q[k2][0],y1,q[k2][1]],[q[k][0],y1,q[k][1]],col,part,[y0,h0],[y0,h1],[y1,h1],[y1,h0]);}
+    q4([q[0][0],y1,q[0][1]],[q[1][0],y1,q[1][1]],[q[2][0],y1,q[2][1]],[q[3][0],y1,q[3][1]],col,part,[-w,-w],[w,-w],[w,w],[-w,w]);};
+  // a round pier (or a wooden pile) down into the river bed
+  const pier=(i,u,r0,col,sides,part)=>{const c=at(i,u,0),top=r.y[i]-(wood?0.25:0.7),bot=Math.min(top-0.5,hAt(c[0],c[2])-0.6);
+    for(let k=0;k<sides;k++){const a0=k/sides*6.2832,a1=(k+1)/sides*6.2832,P=(a,y)=>[c[0]+Math.cos(a)*r0,y,c[2]+Math.sin(a)*r0];
+      if(wood)q4(P(a0,bot),P(a0,top),P(a1,top),P(a1,bot),col,part,[bot,a0*r0],[top,a0*r0],[top,a1*r0],[bot,a1*r0]);
+      else q4(P(a0,bot),P(a0,top),P(a1,top),P(a1,bot),col,part,[a0*r0,bot],[a0*r0,top],[a1*r0,top],[a1*r0,bot]);}};
   for(const [a0,b0] of runs){const a=Math.max(0,a0-1),b=Math.min(r.n-1,b0+1),L=r.s[b]-r.s[a];
     if(!wood){
       // the deck slab, the kerbs, the railings
-      beam(a,b,-hw-0.55,hw+0.55,-0.75,-0.05,CON,0);
-      for(const sd of [-1,1]){const u0=sd<0?-hw-0.55:hw+0.15,u1=sd<0?-hw-0.15:hw+0.55;beam(a,b,u0,u1,-0.02,0.32,CON,0);
+      beam(a,b,-hw-0.55,hw+0.55,-0.75,-0.05,CON,18);
+      for(const sd of [-1,1]){const u0=sd<0?-hw-0.55:hw+0.15,u1=sd<0?-hw-0.15:hw+0.55;beam(a,b,u0,u1,-0.02,0.32,CON,18);
         for(const v of [0.82,1.12])beam(a,b,sd*(hw+0.38)-0.04,sd*(hw+0.38)+0.04,v,v+0.07,MET,11);
         for(let s=r.s[a];s<=r.s[b]+0.01;s+=2.4){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.38),0.3,1.2,0.05,MET,11);}}
       // piers about every 11 m (not right at the banks), and the abutments at both ends
-      const np=Math.max(0,Math.round(L/11)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.55,0.5,COND,12);beam(i-1,i+1,-hw*0.8,hw*0.8,-1.05,-0.75,COND,0);}
-      for(const i of [a0,b0]){let bot=1e9;for(const u of [-hw,0,hw]){const c=at(i,u,0);bot=Math.min(bot,hAt(c[0],c[2])-0.6);}if(r.y[i]-0.75>bot+0.1){const j=i===a0?Math.max(0,a0-1):Math.min(r.n-1,b0+1);beam(Math.min(i,j),Math.max(i,j),-hw-0.55,hw+0.55,bot-r.y[i],-0.75,COND,0);}}
+      const np=Math.max(0,Math.round(L/11)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.55,0.5,COND,12,18);beam(i-1,i+1,-hw*0.8,hw*0.8,-1.05,-0.75,COND,18);}
+      for(const i of [a0,b0]){let bot=1e9;for(const u of [-hw,0,hw]){const c=at(i,u,0);bot=Math.min(bot,hAt(c[0],c[2])-0.6);}if(r.y[i]-0.75>bot+0.1){const j=i===a0?Math.max(0,a0-1):Math.min(r.n-1,b0+1);beam(Math.min(i,j),Math.max(i,j),-hw-0.55,hw+0.55,bot-r.y[i],-0.75,COND,18);}}
     }else{
       // planks on two beams, railings of posts and rails, piles in pairs
-      beam(a,b,-hw-0.2,hw+0.2,-0.14,-0.02,WD,0);for(const sd of [-1,1])beam(a,b,sd*hw*0.62-0.16,sd*hw*0.62+0.16,-0.44,-0.14,WDD,0);
-      for(const sd of [-1,1]){for(let s=r.s[a];s<=r.s[b]+0.01;s+=1.6){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.08),-0.1,1.0,0.07,WDD,0);}
-        beam(a,b,sd*(hw+0.08)-0.05,sd*(hw+0.08)+0.05,0.92,1.04,WD,0);beam(a,b,sd*(hw+0.08)-0.04,sd*(hw+0.08)+0.04,0.48,0.56,WD,0);}
-      const np=Math.max(0,Math.round(L/5)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.62,0.15,WDD,8);}
+      beam(a,b,-hw-0.2,hw+0.2,-0.14,-0.02,WD,19);for(const sd of [-1,1])beam(a,b,sd*hw*0.62-0.16,sd*hw*0.62+0.16,-0.44,-0.14,WDD,19);
+      for(const sd of [-1,1]){for(let s=r.s[a];s<=r.s[b]+0.01;s+=1.6){let i=a;while(i<b&&r.s[i]<s)i++;post(i,sd*(hw+0.08),-0.1,1.0,0.07,WDD,20);}
+        beam(a,b,sd*(hw+0.08)-0.05,sd*(hw+0.08)+0.05,0.92,1.04,WD,19);beam(a,b,sd*(hw+0.08)-0.04,sd*(hw+0.08)+0.04,0.48,0.56,WD,19);}
+      const np=Math.max(0,Math.round(L/5)-1);for(let k=1;k<=np;k++){const s=r.s[a]+L*k/(np+1);let i=a;while(i<b&&r.s[i]<s)i++;for(const sd of [-1,1])pier(i,sd*hw*0.62,0.15,WDD,8,20);}
     }}
   // (like vhMesh, but keeping the buffers so a rebuilt bridge frees the old ones)
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);const bufs=[];
   const put=(loc,arr,size)=>{const b=gl.createBuffer();bufs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);};
-  put(0,g.p,3);put(1,g.n,3);put(2,g.c,4);gl.disableVertexAttribArray(3);gl.bindVertexArray(null);return {vao,bufs,n:g.p.length/3};}
+  put(0,g.p,3);put(1,g.n,3);put(2,g.c,4);put(3,UV,2);gl.bindVertexArray(null);return {vao,bufs,n:g.p.length/3};}
 // ---------- each frame: keep the road on the land if the land under it changed, draw ----------
 function roadTick(dt){if(!ROAD.list.length)return;ROAD.t=(ROAD.t||0)+dt;if(ROAD.t<1.2)return;ROAD.t=0;
   // a road whose land moved (rain, sand, digging nearby) is laid on it again
