@@ -42,9 +42,10 @@ body{font:800 15px/1.3 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;colo
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-14px);opacity:0;transition:opacity .35s,transform .35s;background:#3a2a22;color:#fff8ec;padding:10px 14px 10px 16px;border-radius:16px;font-size:15px;width:max-content;max-width:min(90vw,420px);text-align:center;box-shadow:0 8px 24px rgba(60,30,10,.25);display:flex;gap:10px;align-items:center;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#nightB{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);pointer-events:auto;border:0;border-radius:22px;background:#2b3358;color:#f6efdc;font:inherit;font-size:15px;font-weight:900;padding:10px 18px 10px 14px;min-height:46px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 22px rgba(20,25,60,.35);cursor:pointer}
+#nightRow{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}
+#nightB{position:relative;pointer-events:auto;border:0;border-radius:22px;background:#2b3358;color:#f6efdc;font:inherit;font-size:15px;font-weight:900;padding:10px 18px 10px 14px;min-height:46px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 22px rgba(20,25,60,.35);cursor:pointer}
 #nightB[hidden]{display:none}
-#fwB{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 148px);pointer-events:auto;border:0;border-radius:22px;padding:10px 16px;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:900;color:#fff;
+#fwB{position:relative;min-height:46px;pointer-events:auto;border:0;border-radius:22px;padding:10px 16px;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:900;color:#fff;
   background:linear-gradient(135deg,rgba(255,92,140,.92),rgba(140,90,255,.9) 55%,rgba(60,170,255,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px rgba(60,20,90,.4)}
 #fwB[hidden]{display:none}#fwB svg{width:22px;height:22px;color:#fff6c4;flex:none}
 body.driving #fwB,body.fp #fwB{display:none!important}#nightB svg{width:22px;height:22px;color:#ffe9a6;flex:none}
@@ -461,8 +462,10 @@ body.driving #mpB{display:none!important}
     <button class="rnd" id="atlasB" aria-label="Atlas objevů"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.7 4.6 4 5v13.5c3.7-.4 6.3 0 8 1.5 1.7-1.5 4.3-1.9 8-1.5V5c-3.7-.4-6.3 0-8 1.5zM12 6.5V20"/></svg><span class="bdg" id="atlasBdg" hidden>0</span></button>
     <button class="rnd" id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
-  <button id="fwB" hidden><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Ohňostroj</button>
-  <button id="nightB" hidden><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" stroke="none"/></svg>Přeskočit noc</button>
+  <div id="nightRow">
+    <button id="fwB" hidden><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Ohňostroj</button>
+    <button id="nightB" hidden><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" stroke="none"/></svg>Přeskočit noc</button>
+  </div>
   <button class="rnd" id="undoB" aria-label="Zpět" hidden><svg viewBox="0 0 24 24"><path d="M9 5 4.5 9.5 9 14"/><path d="M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11H9"/></svg></button>
   <div id="fpHud" hidden>
     <div class="fpStat"><div class="pill fpm"><span>💰</span><b id="fpMoney">0</b></div>
@@ -2455,6 +2458,43 @@ MODELS.avBody=function(col){const dk=col.map(v=>v*.78),pants=[.25,.3,.46],shoe=[
   return {torso:T,arm:A,leg:L};};
 MODELS.avHead=function(k,col){const g=new Geo();AV_BUILD[((k|0)%AV_N+AV_N)%AV_N](g);if(col)avScarf(g,col);return g;};
 
+// ---------- things the waves wash up on the sea beach: pebbles, seaweed, a bit of driftwood ----------
+// pebbles: flattened, a little lopsided; k 0 pale quartz and grey, 1 dark slate with a white band, 2 warm sandstone
+MODELS.pebble=function(k){const g=new Geo(),R=mulberry32(31+k*7);
+  const base=k===0?[.86,.84,.8]:k===1?[.36,.37,.4]:[.74,.6,.46];
+  const col=(ux,uy,uz)=>{const sp=Math.sin(ux*23+uz*17)*Math.sin(uz*29-ux*11);
+    if(k===1&&Math.abs(ux*.8+uz*.6)<.12)return [.88,.87,.84];   // a quartz vein across the slate
+    if(k===0&&sp>.82)return [.6,.58,.55];if(k===2&&sp>.7)return [.62,.48,.36];
+    const s=.94+.08*uy;return [base[0]*s,base[1]*s,base[2]*s];};
+  g.ellR(0,0.022,0,0.085+R()*0.02,0.034,0.06,0.08*(R()-.5),R()*3,base,12,7,0,col);
+  if(k===0)g.ellR(0.09,0.016,0.05,0.04,0.022,0.032,0,0.7,base,8,5,0,col);   // a little one beside it
+  return g;};
+// a tangle of brown seaweed: flat wavy ribbons from one holdfast, with small round floats
+MODELS.weed=function(){const g=new Geo(),R=mulberry32(77),C1=[.36,.32,.15],C2=[.27,.22,.11],C3=[.45,.42,.2];
+  for(let r=0;r<6;r++){const a0=r/6*6.283+R()*.6,L=.24+R()*.2,cv=(R()-.5)*1.6,w=.018+R()*.01;
+    g.sheet((u,v)=>{const a=a0+cv*u,x=Math.cos(a)*L*u,z=Math.sin(a)*L*u,wv=Math.sin(u*14+r)*.012,ww=w*(1-.5*u)*(v*2-1);
+      return [x-Math.sin(a)*(ww+wv),0.006+0.008*Math.sin(u*9+r*2)*u+(v-.5)*.002,z+Math.cos(a)*(ww+wv)];},10,2,(u,v)=>u<.08?C2:(r&1?C1:C3),0);
+    for(let b=0;b<2;b++){const u=.35+b*.3,a=a0+cv*u;g.ell(Math.cos(a)*L*u,0.012,Math.sin(a)*L*u,0.012,0.01,0.012,C3,6,4,0);}}
+  g.ell(0,0.012,0,0.03,0.016,0.03,C2,8,4,0);return g;};
+// a bleached stick of driftwood with a stub of a branch
+MODELS.drift=function(){const g=new Geo(),W=[.8,.75,.66],D=[.62,.57,.5];
+  const col=(ux,uy,uz)=>Math.sin(ux*40+uz*3)>.6?D:W;
+  g.ellR(0,0.028,0,0.3,0.028,0.032,0,0,W,12,6,0,col);g.ellR(0.1,0.024,0.07,0.1,0.02,0.022,0,-0.7,W,8,5,0,col);
+  g.ell(-0.29,0.03,0,0.03,0.03,0.034,D,6,4,0);return g;};
+// a turtle's track in the sand: two flipper scrapes, one each side, and the smooth groove the shell drags between them
+MODELS.track=function(){const g=new Geo(),D=[.7,.53,.36],L=[1,.9,.72];
+  for(const sd of [-1,1]){g.ellR(0,0.003,sd*0.36,0.13,0.004,0.045,0,sd*0.55,D,10,3,0);g.ellR(-0.05,0.004,sd*0.46,0.1,0.004,0.028,0,sd*0.55,L,8,3,0);}
+  g.ellR(0,0.002,0,0.27,0.003,0.16,0,0,[.8,.64,.46],10,3,0);return g;};
+// the nest: a little mound of sand where the eggs are, ringed with shells, and a stick with a ribbon so nobody steps on it
+MODELS.nest=function(){const g=new Geo(),S=[.94,.79,.6],W=[.74,.62,.47],R=mulberry32(5);
+  g.ell(0,0.0,0,0.62,0.17,0.56,S,16,6,0,(ux,uy,uz)=>{const v=.95+.08*Math.sin(ux*31+uz*23);return [S[0]*v,S[1]*v,S[2]*v];});
+  for(let k=0;k<9;k++){const a=k/9*6.283+R()*.3,r=.72+R()*.08,c=k%3===0?[.93,.88,.82]:k%3===1?[.86,.64,.56]:[.7,.7,.72];g.ellR(Math.cos(a)*r,0.025,Math.sin(a)*r,0.06,0.028,0.045,0,a,c,8,4,0);}
+  // the stick, a little crooked, with a red ribbon tied near the top
+  g.ellR(0.12,0.5,0.1,0.022,0.52,0.022,0.06,0,W,7,6,0);
+  g.sheet((u,v)=>[0.14+u*0.26,0.86+v*0.07-u*0.05+Math.sin(u*7)*0.02,0.1+Math.sin(u*5+v)*0.04],6,2,()=>[.92,.2,.26],0);
+  g.ell(0.135,0.895,0.1,0.034,0.03,0.034,[.85,.15,.2],6,4,0);
+  return g;};
+
 </script>
 <script>
 {
@@ -2578,6 +2618,17 @@ vec3 caveLamp(vec3 p,vec3 n){vec3 d=uCaveL.xyz-p;float r2=dot(d,d);vec3 L=vec3(1
 vec3 fogIt(vec3 c,vec3 p){float f=1.-exp(-max(0.,length(p-uEye)-uFogS)*uFogD);c=max(mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.12),0.);return mix(c,uFog,f);}
 float seaEta(vec2 p){return uW1.x*sin(uW1.y*uSea.y+uW1.z*p.y-p.x*.018)+uW2.x*sin(uW2.y*uSea.y+uW2.z*p.y+p.x*.043+1.3);}
 vec2 seaGrad(vec2 p){float c1=uW1.x*cos(uW1.y*uSea.y+uW1.z*p.y-p.x*.018),c2=uW2.x*cos(uW2.y*uSea.y+uW2.z*p.y+p.x*.043+1.3);return vec2(-.018*c1+.043*c2,uW1.z*c1+uW2.z*c2);}
+// the swash on the sea beach: how high above the sea the water runs up the sand right now. Each big wave runs up fast,
+// stops and slides back (a smaller wave in between); each one reaches a little differently far along the beach.
+// x: height now, y: the top this big wave reaches, z: where in its run the big wave is (0 = it has just broken), w: the small wave's run
+float tri(float x){return abs(fract(x)-.5)*2.;}
+vec4 swash(vec2 p){float j=.1*tri(p.x*.0175)-.05;
+  float c1=(uW1.y*uSea.y+uW1.z*p.y-p.x*.018-1.5708)*.159155+j,w1=floor(c1),u1=c1-w1;
+  float pk1=(.08+.28*uW1.x)*(.62+.6*tri(w1*.618034+p.x*.008));
+  float r1=pk1*smoothstep(0.,.16,u1)*(1.-smoothstep(.16,.62,u1));
+  float u2=fract((uW2.y*uSea.y+uW2.z*p.y+p.x*.043-.2708)*.159155+j*.7);
+  float r2=(.06+.28*uW2.x)*smoothstep(0.,.14,u2)*(1.-smoothstep(.14,.55,u2));
+  return vec4(max(r1,r2)-.03,pk1-.03,u1,u2);}
 `;
 const terrainVS=HEAD+`
 layout(location=0) in vec2 aP;layout(location=1) in vec4 aB;
@@ -2668,7 +2719,21 @@ void main(){
     float gr=.12+.22*hash12(g2i+9.3),gm=1.-smoothstep(gr*.6,gr,length(g2f-gc));col*=(1.+(gh-.5)*.14*gm*gk)*(.975+.05*vnoise(wp*41.)*gk);
     if(gh>.955)col=mix(col,gh>.985?vec3(1.,.97,.92):vec3(.52,.4,.31),gm*gk*.45);
     col*=1.-.025*lee*gk*rk2;}
-  float wetA=max(clamp(vWet,0.,1.),uWetR*.75*(1.-ck));col=mix(col,col*vec3(.66,.62,.58),wetA*.85);
+  // the sea beach: dark wet sand up to where the waves (and the tide just gone) reach, the swash running over it
+  float bWet=0.,bFilm=0.,bEdge=0.,bGlaze=0.,bU=0.;
+  if(uSea.z>.5&&uSkirt<.5&&!cv){float hs=vPos.y-uSea.x,hi=max(uSea.w-uSea.x,0.);
+    if(hs>-.8&&hs<hi+.45){
+      bWet=1.-smoothstep(hi+.2,hi+.34,hs+.08*(mid-.5)+.05*(big-.5));
+      // the wrack line: bits of seaweed and shell left at the top of the wet sand
+      float wr=(1.-smoothstep(.0,.035,abs(hs-hi-.3+.05*(big-.5))))*fineK;
+      if(wr>0.){vec2 g=wp*3.3,gi=floor(g);float hh=hash12(gi+3.3);if(hh>.55){vec2 cc=vec2(hash12(gi+1.1),hash12(gi+2.2))*.6+.2;float m=1.-smoothstep(.07,.19,length(fract(g)-cc));
+        col=mix(col,hh>.9?vec3(.93,.9,.84):hh>.75?vec3(.4,.36,.22):vec3(.26,.27,.16),m*wr*.85);}}}
+    if(hs>-.8&&hs<.3){vec4 sw=swash(wp);float R=sw.x;bU=sw.z;
+      bFilm=1.-smoothstep(R-.012,R+.003,hs);
+      float act=max(smoothstep(.0,.04,sw.z)*(1.-smoothstep(.55,.62,sw.z)),smoothstep(.0,.04,sw.w)*(1.-smoothstep(.5,.55,sw.w)));
+      bEdge=(1.-smoothstep(.0,.02,abs(hs-R)))*act*mix(1.,.5,smoothstep(.14,.3,sw.z));
+      bGlaze=(1.-smoothstep(sw.y-.012,sw.y+.008,hs))*(1.-bFilm)*smoothstep(.14,.2,sw.z)*(1.-smoothstep(.25,.95,sw.z));}}
+  float wetA=max(max(clamp(vWet,0.,1.),uWetR*.75*(1.-ck)),bWet*.9);col=mix(col,col*vec3(.66,.62,.58),wetA*.85);
   if(vG>.005){
   float gn=fbm(wp*.35)*.7+vnoise(wp*1.9)*.3;
   float gm=smoothstep(.30,.62,vG+(gn-.5)*.62);
@@ -2703,6 +2768,18 @@ void main(){
   vec3 V=normalize(uEye-vPos),hv=normalize(uSun+V);
   float wk=wetA*(1.-uw);
   lit+=vec3(1.,.97,.9)*pow(max(dot(n,hv),0.),70.)*wk*vSh*.35*uLight;
+  if(bFilm+bGlaze+bEdge>.001){
+    // sand the water has just left is glazed like a mirror; the thin sheet running over it is darker and catches the sky
+    vec3 nf=normalize(n+vec3(0.,2.,0.)),rv=reflect(-V,nf);vec3 skyR=mix(vec3(.84,.93,.97),vec3(.56,.76,.93),clamp(rv.y,0.,1.))*uSkyR;
+    float fr=.04+.6*pow(1.-max(dot(nf,V),0.),5.);
+    lit=mix(lit,lit*.88+skyR*fr*.3,bGlaze*.5);lit+=vec3(1.,.97,.92)*pow(max(dot(n,hv),0.),180.)*bGlaze*.9*vSh*uLight;
+    float fb=smoothstep(.55,.85,vnoise(wp*4.1+vec2(uTime*.2,uTime*.25)))*smoothstep(.12,.4,bU)*(1.-smoothstep(.4,.7,bU));
+    float str=vnoise(vec2(dot(wp,vec2(.96,.28))*1.7,dot(wp,vec2(-.28,.96))*.22+uTime*.15));   // streaks in the running water
+    lit=mix(lit,lit*vec3(.64,.76,.8)*(.92+.16*str)+skyR*fr*.22,bFilm*.7);lit+=vec3(1.)*(pow(max(dot(nf,hv),0.),260.)*.8+pow(max(dot(nf,hv),0.),40.)*.04)*bFilm*vSh*uLight;
+    float bub=.45+.55*smoothstep(.3,.7,fine);
+    vec3 fc=vec3(.97,.98,.97)*(uAmb*.78+uLight*.3*(.6+.4*vSh));
+    lit=mix(lit,fc,clamp(bEdge*bub+bFilm*fb*.35,0.,1.)*.92);
+    if(uNight>.01)lit+=vec3(.15,.85,1.)*(bEdge*bub+bFilm*fb*.12)*uNight*.8;}
   if(vNearW>.01){
     float lp=uTime*1.25+fbm(wp*.18)*6.2832,reach=.5+.5*sin(lp),w=clamp(vWet,0.,1.),fr=1.-reach*.55;
     float film=smoothstep(fr-.1,fr,w)*vNearW;
@@ -2808,7 +2885,12 @@ void main(){
   float shore=0.;if(vEdge>.05){float lp=uTime*1.25+fbm(wp*.18)*6.2832,lapW=.05+.08*(.5+.5*sin(lp));
   shore=smoothstep(.05,.6,vEdge)*(1.-smoothstep(lapW*.35,lapW,d))*.85;}
   float fast=smoothstep(3.,5.5,spd)*smoothstep(.06,.25,d);
-  float fa=clamp(min(vFoam,1.)*.75+shore*.55+fast*.35,0.,1.);
+  float surf=0.;
+  if(uSea.z>.5&&uSkirt<.5&&d<2.8){vec4 sw=swash(wp);float u=sw.z,zone=1.-smoothstep(1.3,2.8,d);
+    float brk=smoothstep(.3,.62,tri(wp.x*.021+sw.y*5.3)*.6+tri(wp.x*.057-wp.y*.031+sw.y*3.1)*.4);      // the crest breaks in stretches, different with each wave
+    float crest=exp(-pow(min(u,1.-u)*15.,2.)),wash=exp(-u*6.)*(1.-smoothstep(.3,1.3,d));       // the breaking line, the white water left behind it
+    float u2=sw.w;surf=(crest*brk*.85+wash*(.28+.3*brk))*zone+exp(-pow(min(u2,1.-u2)*17.,2.))*(1.-smoothstep(.3,1.1,d))*.42;}
+  float fa=clamp(min(vFoam,1.)*.75+shore*.55+fast*.35+surf,0.,1.);
   float foam=0.;if(fa>0.){float fn=(vnoise(p0*2.5)*w0+vnoise(p1*2.5)*(1.-w0))*.6+vnoise(wp*4.3-vel*uTime*.35)*.4;
   foam=smoothstep(.66-fa*.5,.78-fa*.5,fn)*min(1.,fa*2.2);
   foam*=.72+.28*smoothstep(.35,.75,vnoise(wp*9.+vel*uTime*.4));}
@@ -2968,6 +3050,7 @@ void main(){
   if(vPart==8)lit=mix(lit,vec3(1.,.74,.38)*1.55,uNight*.92);
   if(vPart==25)lit=vec3(1.,.8,.48)*(1.45+.08*sin(uTime*11.+vPos.x*3.));   // lanterns and torches that always burn
   if(uNight>.01&&uKind>.5&&uKind<1.5&&vPart==7)lit=mix(lit,c*1.35+vec3(.08,.1,.18),uNight*(.62+.18*sin(uTime*1.7+vPos.x*.9+vPos.z*1.3)));   // flowers glow at night
+  if(uSea.z>.5&&uKind>9.5&&uKind<10.5){float sd=uSea.x+seaEta(vPos.xz)-vPos.y;if(sd>0.)lit=mix(lit,vec3(.03,.16,.22)*(uAmb*.6+uLight*.4),clamp(.25+sd*.45,0.,.85));}   // fish and dolphins under the sea
   o=vec4(fogIt(lit,vPos),1.);}`;
 const partVS=HEAD+`
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aC;uniform float uPS;out vec4 vC;
@@ -3658,7 +3741,7 @@ let natT=0,natSlowT=0,natStaticDirty=true,turtleT=40,freshN=0;
 const NB8=[1,-1,N,-N,N+1,N-1,-N+1,-N-1];
 function freshAt(i){if(i<0||i>=NN)return false;const d=sim.D[i];return d>0.01&&(!sim.salt||sim.FW[i]>d*0.5);}
 function natReset(){nat2Reset();NAT.reeds=[];NAT.lilies=[];NAT.fish=[];NAT.frogs=[];NAT.flies=[];NAT.cacti=[];NAT.shells=[];NAT.turtles=[];NAT.nests=[];NAT.ff=[];rocc.fill(0);
-  CAR.state=0;CAR.camels=[];CAR.next=150+rng()*120;POD.on=false;POD.next=30+rng()*40;turtleT=35+rng()*40;natStaticDirty=true;}
+  CAR.state=0;CAR.camels=[];CAR.next=150+rng()*120;POD.on=false;POD.esc=0;POD.boatT=0;POD.cool=0;POD.next=30+rng()*40;turtleT=35+rng()*40;natStaticDirty=true;}
 // ---------- one-off scatter for a new map ----------
 function scatterCacti(){NAT.cacti=[];if(sim.salt)return;const {S,D,M,G,H}=sim,Rn=mulberry32((sim.seed|0)*13+5);
   for(let k=0;k<5000&&NAT.cacti.length<170;k++){const x=20+Rn()*(N-40),z=20+Rn()*(N-40),i=cellOf(x,z);
@@ -3829,32 +3912,71 @@ function caravanMove(dt){
 // ---------- dolphins pass by offshore and leap ----------
 function dolphinTick(dt){
   if(!sim.salt){POD.on=false;return;}
-  if(!POD.on){POD.next-=dt;if(POD.next>0)return;POD.on=true;POD.t=0;POD.life=80+rng()*60;POD.fade=0;
-    const dir=rng()<0.5?1:-1;POD.x=dir>0?-25:N+25;POD.z=sim.coastY[N>>1]+70+rng()*45;POD.h=dir>0?0:Math.PI;
-    POD.members=[];const n=2+((rng()*3)|0);for(let k=0;k<n;k++)POD.members.push({ox:(rng()-0.5)*10,oz:(rng()-0.5)*9,jt:0.5+rng()*3,j:0,s:1.05+0.2*rng(),ph:rng()*6,x:0,z:0,y:0,pitch:0});
+  const sea=sim.curSea||sim.seaLevel;POD.cool=Math.max(0,(POD.cool||0)-dt);
+  // a fast boat out on the open sea draws a pod to swim and leap along with it
+  const B=drv&&VT[drv.type]&&VT[drv.type].boat?drv:null,open=!!B&&B.z>sim.coastY[Math.min(N-1,Math.max(0,B.x|0))]+20&&boatWater(B.x,B.z).d>2;
+  POD.boatT=open&&Math.abs(B.sp)>4.5?(POD.boatT||0)+dt:Math.max(0,(POD.boatT||0)-dt*2);
+  if(POD.boatT>3.5&&!POD.esc&&POD.cool<=0){const f=vehFwd(B),l=vehLeft(B);
+    POD.on=true;POD.esc=1;POD.leave=0;POD.t=0;POD.life=150;POD.fade=0;POD.slow=0;POD.h=Math.atan2(f[2],f[0]);
+    const slots=[[3.6,2.7],[2.3,-3.1],[0.6,4.6],[-1.3,-4.9],[1.2,-6.4]],n=3+((rng()*3)|0);POD.members=[];
+    for(let k=0;k<n;k++){const sl=slots[k],x=B.x-f[0]*16+l[0]*sl[1]*1.8,z=B.z-f[2]*16+l[2]*sl[1]*1.8;
+      POD.members.push({sa:sl[0],sb:sl[1],x,z,vx:f[0]*B.sp,vz:f[2]*B.sp,h:POD.h,jt:1.5+rng()*3,j:0,jh:2.2,jd:1.1,s:1.05+0.2*rng(),ph:rng()*6,w:rng()*6,y:sea-1,pitch:0});}
+    // a calf keeps close to its mother and leaps when she does
+    if(rng()<0.6){const m=POD.members[0];POD.members.push({sa:m.sa-0.4,sb:m.sb+1.4,x:m.x,z:m.z,vx:m.vx,vz:m.vz,h:m.h,jt:99,j:0,jh:1.5,jd:0.9,s:0.62,ph:rng()*6,w:rng()*6,y:sea-1,pitch:0,calf:m});}
+    sndDolphin();if(!milestones.has('dolesc')){milestones.add('dolesc');toast('Delfíni plavou s tvým člunem!',4500);}}
+  if(!POD.on){POD.next-=dt;if(POD.next>0)return;POD.on=true;POD.esc=0;POD.t=0;POD.life=80+rng()*60;POD.fade=0;
+    const dir=rng()<0.5?1:-1;POD.x=dir>0?-25:N+25;POD.z=sim.coastY[N>>1]+40+rng()*55;POD.h=dir>0?0:Math.PI;
+    POD.members=[];const n=2+((rng()*3)|0);for(let k=0;k<n;k++)POD.members.push({ox:(rng()-0.5)*10,oz:(rng()-0.5)*9,jt:0.5+rng()*3,j:0,jh:2.2,jd:1.2,s:1.05+0.2*rng(),ph:rng()*6,x:0,z:0,y:0,pitch:0,h:POD.h});
+    if(rng()<0.5){const m=POD.members[0];POD.members.push({ox:m.ox+1.2,oz:m.oz+1.3,jt:99,j:0,jh:1.5,jd:0.9,s:0.62,ph:rng()*6,x:0,z:0,y:0,pitch:0,h:POD.h,calf:m});}
     if(!milestones.has('dolphin')){milestones.add('dolphin');toast('U pobřeží plavou delfíni!',5500,'Ukázat',()=>{camFly={x:Math.min(N-40,Math.max(40,POD.x+Math.cos(POD.h)*60)),z:POD.z-10,t:0};});}}
-  POD.t+=dt;POD.fade=Math.min(1,POD.fade+dt*0.5);POD.x+=Math.cos(POD.h)*3.4*dt;POD.z+=Math.sin(POD.t*0.15)*0.6*dt;
-  if(POD.t>POD.life||POD.x<-40||POD.x>N+40){POD.on=false;POD.next=100+rng()*140;return;}
-  const sea=sim.curSea||sim.seaLevel;
-  for(const m of POD.members){m.ph+=dt*6;
-    if(m.j>0){m.j+=dt/1.2;const t=Math.min(1,m.j);m.y=sea-0.7+Math.sin(Math.PI*t)*2.2;m.pitch=Math.cos(Math.PI*t)*0.8;if(m.j>=1){m.j=0;m.jt=1.2+rng()*3.5;splash(m.x,m.z,sea,9);}}
-    else{m.y=sea-1.5;m.pitch=0;m.jt-=dt;if(m.jt<=0){m.j=0.001;splash(m.x,m.z,sea,6);}}
-    m.x=POD.x+m.ox+Math.cos(POD.h)*(m.j>0?(m.j-0.5)*3.4:0);m.z=POD.z+m.oz;}
+  POD.t+=dt;
+  // a leap: some are small hops, some high arcs; the calf jumps a moment after its mother
+  const leap=(m)=>{if(m.j>0){m.j+=dt/m.jd;const t=Math.min(1,m.j);m.y=sea-0.7+Math.sin(Math.PI*t)*m.jh;m.pitch=Math.cos(Math.PI*t)*0.85;
+      if(m.j>=1){m.j=0;m.jt=(POD.esc?1.4:1.2)+rng()*(POD.esc?2.6:3.5);splash(m.x,m.z,sea,m.jh>2.8?16:9);if(m.jh>2.8&&POD.esc)sndDolphin(0.5);}}
+    else{m.y=sea-(POD.esc?0.55:1.5)+Math.sin(m.ph*0.5)*0.08;m.pitch=Math.sin(m.ph*0.5)*0.12;m.jt-=dt;
+      const go=m.calf?(m.calf.j>0.18&&m.calf.j<0.3):m.jt<=0;
+      if(go){m.j=0.001;const hi=!m.calf&&rng()<0.3;m.jh=m.calf?1.6:hi?3.1+rng()*0.6:1.9+rng()*0.6;m.jd=m.calf?0.9:hi?1.45:1.05+rng()*0.2;splash(m.x,m.z,sea,6);}}};
+  if(POD.esc){const Bv=B&&open?B:null;
+    if(Bv&&Math.abs(Bv.sp)<2.5)POD.slow+=dt;else if(Bv)POD.slow=0;
+    if(!POD.leave&&(!Bv||POD.slow>6||POD.t>POD.life)){POD.leave=1;POD.cool=40;}
+    POD.fade=POD.leave?Math.max(0,POD.fade-dt*0.35):Math.min(1,POD.fade+dt*0.6);
+    if(POD.leave&&POD.fade<=0){POD.on=false;POD.esc=0;POD.next=Math.max(POD.next,40+rng()*60);return;}
+    const f=Bv?vehFwd(Bv):[Math.cos(POD.h),0,Math.sin(POD.h)],l=Bv?vehLeft(Bv):[Math.sin(POD.h),0,-Math.cos(POD.h)];
+    for(const m of POD.members){m.ph+=dt*7;m.w+=dt;let tx,tz;
+      if(Bv&&!POD.leave){const a=m.sa+1.3*Math.sin(m.w*0.7),b=m.sb+0.9*Math.sin(m.w*0.53+1.7);tx=Bv.x+f[0]*(a+Bv.sp*0.25)+l[0]*b;tz=Bv.z+f[2]*(a+Bv.sp*0.25)+l[2]*b;}
+      else{tx=m.x+(m.x-(Bv?Bv.x:m.x))*0.5+f[0]*12;tz=m.z+30;}   // off they go, out to sea
+      // swim towards the place beside the boat, no faster than a dolphin can
+      m.vx+=((tx-m.x)*3.2-m.vx*2.4)*dt;m.vz+=((tz-m.z)*3.2-m.vz*2.4)*dt;const sp=Math.hypot(m.vx,m.vz);if(sp>24){m.vx*=24/sp;m.vz*=24/sp;}
+      m.x+=m.vx*dt;m.z+=m.vz*dt;if(sp>0.5){let dh=Math.atan2(m.vz,m.vx)-m.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));m.h+=dh*Math.min(1,dt*4);}
+      // never up onto the beach
+      if(boatWater(m.x,m.z).d<1.4){m.vz+=8*dt;}
+      leap(m);}
+    return;}
+  POD.fade=Math.min(1,POD.fade+dt*0.5);POD.x+=Math.cos(POD.h)*3.4*dt;POD.z+=Math.sin(POD.t*0.15)*0.6*dt;
+  if(POD.t>POD.life||POD.x<-40||POD.x>N+40){POD.on=false;POD.next=55+rng()*65;return;}
+  for(const m of POD.members){m.ph+=dt*6;leap(m);
+    m.x=POD.x+m.ox+Math.cos(POD.h)*(m.j>0?(m.j-0.5)*3.4:0);m.z=POD.z+m.oz;m.h=POD.h;}
 }
+// a dolphin's whistle and clicks
+function sndDolphin(v){if(!ac||!soundOn||ac.state!=='running')return;const t=ac.currentTime,k=v||1;
+  for(let n=0;n<2;n++){const o=ac.createOscillator(),g=ac.createGain(),t0=t+n*0.32;o.type='sine';o.frequency.setValueAtTime(2600+n*500,t0);o.frequency.exponentialRampToValueAtTime(5200,t0+0.12);o.frequency.exponentialRampToValueAtTime(3000,t0+0.26);
+    g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(0.035*k,t0+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.28);o.connect(g).connect(master);o.start(t0);o.stop(t0+0.3);}}
 // ---------- sea turtles: crawl up the beach, lay eggs, go back; later the hatchlings run to the sea ----------
 function turtleTick(dt){
   if(!sim.salt){NAT.turtles=[];NAT.nests=[];return;}
   turtleT-=dt;
-  if(turtleT<=0&&NAT.turtles.filter(t=>!t.baby).length<2){turtleT=90+rng()*120;
+  if(turtleT<=0&&NAT.turtles.filter(t=>!t.baby).length<2){turtleT=60+rng()*80;
     for(let k=0;k<25;k++){const x=40+rng()*(N-80),cz=sim.coastY[x|0],z0=cz+7,i=cellOf(x,z0);if(sim.D[i]<0.2)continue;
       NAT.turtles.push({x,z:z0,h:-Math.PI/2,ph:0,gait:0,state:0,t:0,s:1.15+0.25*rng(),sc:0,gone:0,baby:false,goal:cz-9-rng()*10,seed:rng()});break;}}
   for(const t of NAT.turtles){t.sc=t.gone?Math.max(0,t.sc-dt*0.8):Math.min(1,t.sc+dt*0.8);if(t.gone)continue;
     const i=cellOf(t.x,t.z),wet=sim.D[i]>0.2,mul=t.baby?3:1;
+    if(!wet&&t.gait>0.9){const st=t.baby?0.38:0.5;if(t.lx===undefined||Math.hypot(t.x-t.lx,t.z-t.lz)>st){t.lx=t.x;t.lz=t.z;plzTrack(t.x,t.z,t.h,t.baby?0.28:t.s*1.1);}}
     if(t.state===0){t.h=-Math.PI/2+Math.sin(gameTime*0.3+t.s*9)*0.25;const sp=(wet?0.9:0.33)*mul;t.gait=1;t.ph+=dt*(wet?3:2.4)*mul;t.x+=Math.cos(t.h)*sp*dt;t.z+=Math.sin(t.h)*sp*dt;if(t.z<=t.goal){t.state=1;t.t=9+rng()*4;}}
     else if(t.state===1){t.gait=0.45;t.ph+=dt*6;t.t-=dt;if(rng()<dt*7)burst(t.x-Math.cos(t.h)*0.7,t.z-Math.sin(t.h)*0.7,'sand',1);
-      if(t.t<=0){t.state=2;NAT.nests.push({x:t.x,z:t.z,t:50+rng()*40});}}
+      if(t.t<=0){t.state=2;NAT.nests.push({x:t.x-Math.cos(t.h)*0.6,z:t.z-Math.sin(t.h)*0.6,t:50+rng()*40,born:gameTime});
+        if(!milestones.has('tnest')){milestones.add('tnest');toast('Želva nakladla vejce. Hnízdo je označené klacíkem – brzy se vylíhnou želvičky.',5500);}}}
     else{t.h=Math.PI/2+Math.sin(gameTime*0.3+t.s*7)*0.2;const sp=(wet?0.9:0.33)*mul;t.gait=1;t.ph+=dt*(wet?3:2.4)*mul;t.x+=Math.cos(t.h)*sp*dt;t.z+=Math.sin(t.h)*sp*dt;if(sim.D[i]>0.9||t.z>sim.yMax-4)t.gone=1;}}
-  for(const n of NAT.nests){n.t-=dt;if(n.t<=0&&!n.done){n.done=1;for(let k=0;k<7;k++)NAT.turtles.push({x:n.x+(rng()-0.5)*1.4,z:n.z+(rng()-0.5)*1.4,h:Math.PI/2,ph:rng()*6,gait:1,state:2,t:0,s:0.3+0.05*rng(),sc:0,gone:0,baby:true,seed:rng()});
+  for(const n of NAT.nests){n.t-=dt;if(n.t<=0&&!n.done){n.done=1;PLZ.gone.push({x:n.x,z:n.z,t:gameTime});for(let k=0;k<7;k++)NAT.turtles.push({x:n.x+(rng()-0.5)*1.4,z:n.z+(rng()-0.5)*1.4,h:Math.PI/2,ph:rng()*6,gait:1,state:2,t:0,s:0.3+0.05*rng(),sc:0,gone:0,baby:true,seed:rng()});
     burst(n.x,n.z,'sand',8);if(!milestones.has('hatch')){milestones.add('hatch');toast('Z hnízda se vylíhly malé želvičky!',5500,'Ukázat',()=>{camFly={x:n.x,z:n.z+5,t:0};});}}}
   NAT.nests=NAT.nests.filter(n=>!n.done);
   NAT.turtles=NAT.turtles.filter(t=>!(t.gone&&t.sc<=0));
@@ -3881,7 +4003,7 @@ function natBuildDynamic(){
   for(const f of NAT.frogs)if(inBox(f.x,f.z))put8(MD.frog,f.x,f.z,f.s*Math.max(0.01,f.sc),f.h,0,f.leg,f.yo,shadowAtCPU(f.x,f.z));
   for(const f of NAT.flies)if(inBox(f.x,f.z))put8(f.t?MD.dragonfly:MD.butterfly,f.x,f.z,f.s*Math.max(0.01,f.sc),f.h,f.ph,f.amp,f.y,f.col);
   for(const c of CAR.camels)if(inBox(c.x,c.z))put8(c.rider?MD.camelR:MD.camel,c.x,c.z,c.s*Math.max(0.01,CAR.fade),c.h,c.ph,c.gait>0.05?c.gait:-c.drink,c.seed,shadowAtCPU(c.x,c.z));
-  if(POD.on)for(const m of POD.members)if(m.j>0&&inBox(m.x,m.z))put8(MD.dolphin,m.x,m.z,m.s*POD.fade,POD.h,m.ph,m.pitch,m.y,1);
+  if(POD.on)for(const m of POD.members)if((m.j>0||POD.esc)&&inBox(m.x,m.z))put8(MD.dolphin,m.x,m.z,m.s*POD.fade,m.h,m.ph,m.pitch,m.y,1);
   for(const t of NAT.turtles)if(inBox(t.x,t.z))put8(MD.turtle,t.x,t.z,t.s*Math.max(0.01,t.sc),t.h,t.ph,t.gait,t.seed,shadowAtCPU(t.x,t.z));
   for(const m of NAT_DYN())flush(m);natBuildDynamic2();
 }
@@ -4152,7 +4274,7 @@ function natBuildDynamic2(){
   const o=N2.owl;if(o&&inBox(o.x,o.z)){if(o.state===0)put8(MD.owl,o.x,o.z,o.s*Math.max(0.01,o.sc),o.h+o.look,0,0,o.y,1);else put8(MD.owlFly,o.x,o.z,o.s*Math.max(0.01,o.sc),o.h,o.ph,0,o.y,1);}
   for(const sc of N2.schools)for(const f of sc.fish)if(inBox(f.x,f.z))put8(MD[sc.m],f.x,f.z,f.s,f.h,f.ph,0,f.y,1);
   for(const j of N2.jellies)if(inBox(j.x,j.z))put8(MD.jelly,j.x,j.z,j.s*Math.max(0.01,j.sc),j.h,j.ph,0,j.y,1);
-  for(const m of NAT2_DYN())flush(m);lifeBuildDynamic();
+  for(const m of NAT2_DYN())flush(m);lifeBuildDynamic();plzBuild();
 }
 function natDraw2(){
   gl.uniform1f(P_P.u.uGrowT,2.2);gl.uniform1f(P_P.u.uSway,1.6);drawProps([MD.bloom],0);
@@ -4160,7 +4282,7 @@ function natDraw2(){
   gl.uniform1f(P_P.u.uHip,0.97);gl.uniform2f(P_P.u.uPiv,0.24,1.1);drawProps([MD.flamingo],14);
   gl.uniform1f(P_P.u.uHip,0.9);gl.uniform2f(P_P.u.uPiv,0.22,1.03);drawProps([MD.heron],14);
   drawProps([MD.flamingoFly,MD.kingfisher,MD.kingfisherFly,MD.owl,MD.owlFly],3);drawProps([MD.bat],12);
-  drawProps([MD.staghorn,MD.brainCoral,MD.seaFan,MD.anemone],5);drawProps([MD.tropA,MD.tropB,MD.tropC],10);drawProps([MD.jelly],15);lifeDraw();
+  drawProps([MD.staghorn,MD.brainCoral,MD.seaFan,MD.anemone],5);drawProps([MD.tropA,MD.tropB,MD.tropC],10);drawProps([MD.jelly],15);lifeDraw();plzDraw();
 }
 // sun shafts in the waterfall mist, by day
 function drawSunRays(){
@@ -7663,6 +7785,74 @@ function sndFwBoom(crackle){if(!ac||!soundOn||ac.state!=='running'||!noiseBuf)re
 const fwB=$('#fwB');if(fwB)fwB.addEventListener('click',e=>{e.stopPropagation();fwButton();});
 function fwUi(){if(!fwB)return;const show=ready&&!photoOn&&!fpOn&&!drv&&lightU.night>0.5;if(fwB.hidden===show)fwB.hidden=!show;}
 
+// ================= Živější pláž: the swash on the sea beach, and the shells, pebbles and seaweed it washes up and takes away =================
+// swashJS mirrors swash() in the shaders exactly, so what lies on the sand moves when the water you see runs over it.
+const PLZ={it:[],hi:0,spawnT:0,seq:0,tr:[],trT:0,trDirty:true,gone:[]};
+function plzSS(a,b,v){v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v);}
+function plzTri(x){return Math.abs(x-Math.floor(x)-0.5)*2;}
+function swashJS(x,z,t){const p=sim.p,w1=6.2832/p.wT1,w2=6.2832/p.wT2,k1=w1/Math.sqrt(9.81*5),k2=w2/Math.sqrt(9.81*5),j=0.1*plzTri(x*0.0175)-0.05;
+  const c1=(w1*t+k1*z-x*0.018-1.5708)*0.159155+j,f1=Math.floor(c1),u1=c1-f1,pk1=(0.08+0.28*p.wA1)*(0.62+0.6*plzTri(f1*0.618034+x*0.008));
+  const r1=pk1*plzSS(0,0.16,u1)*(1-plzSS(0.16,0.62,u1));
+  const c2=(w2*t+k2*z+x*0.043-0.2708)*0.159155+j*0.7,u2=c2-Math.floor(c2);
+  const r2=(0.06+0.28*p.wA2)*plzSS(0,0.14,u2)*(1-plzSS(0.14,0.55,u2));
+  return Math.max(r1,r2)-0.03;}
+// what the sea brings: [model, how easily the water moves it, how big, how deep it lies in the sand]
+const PLZ_K=[['wPebL',0.3,2.7,0.01],['wPebD',0.25,2.6,0.01],['wPebW',0.28,2.8,0.01],['wScal',0.75,2.4,0.005],['wCock',0.7,2.6,0.005],['wConch',0.5,2.2,0.005],['wWeed',0.9,2.9,0.0],['wDrift',0.55,2.5,0.005]];
+const PLZ_W=[18,10,12,16,16,6,14,5];
+if(!MD.wPebL){MD.wPebL=mkModel(MODELS.pebble(0),40);MD.wPebD=mkModel(MODELS.pebble(1),40);MD.wPebW=mkModel(MODELS.pebble(2),40);
+  MD.wScal=mkModel(MODELS.scallop(),40);MD.wCock=mkModel(MODELS.cockle(),40);MD.wConch=mkModel(MODELS.conch(),20);MD.wWeed=mkModel(MODELS.weed(),30);MD.wDrift=mkModel(MODELS.drift(),12);}
+if(!MD.track){MD.track=mkModel(MODELS.track(),700);MD.tnest=mkModel(MODELS.nest(),12);}
+const PLZ_M=()=>[MD.wPebL,MD.wPebD,MD.wPebW,MD.wScal,MD.wCock,MD.wConch,MD.wWeed,MD.wDrift,MD.tnest];
+function plzReset(){PLZ.it.length=0;PLZ.hi=0;PLZ.spawnT=0;PLZ.tr.length=0;PLZ.gone.length=0;PLZ.trDirty=true;}
+// a turtle's track: marks in the sand that the swash wipes away, or the wind smooths over after a few minutes
+function plzTrack(x,z,h,s){if(PLZ.tr.length>=680)PLZ.tr.shift();PLZ.tr.push({x,z,rot:h,s,t:gameTime,h0:hAt(x,z)-(sim.curSea||sim.seaLevel)});PLZ.trDirty=true;}
+function plzPick(R){let s=0;for(const w of PLZ_W)s+=w;let r=R*s;for(let k=0;k<PLZ_W.length;k++){r-=PLZ_W[k];if(r<0)return k;}return 0;}
+// a place on the wet sand that the water is running over right now, somewhere you can see
+function plzSpot(any){const sea=sim.curSea||sim.seaLevel,t=sim.time;
+  for(let a=0;a<6;a++){const x=Math.max(6,Math.min(N-7,vbox[0]+Math.random()*(vbox[1]-vbox[0]))),cy=sim.coastY[x|0];if(!(cy>0))continue;
+    // walk from the land down to the sea until the sand is low enough for the swash
+    for(let z=Math.max(4,cy-40);z<Math.min(N-4,cy+16);z+=0.7){const h=hAt(x,z)-sea;if(h<0.24){const zz=z+Math.random()*(any?4.5:2.2),hh=hAt(x,zz)-sea,i=cellOf(x,zz);
+      if(hh<(any?0.1:0.22)&&hh>-0.05&&sim.D[i]<0.02&&inBox(x,zz)&&(any||hh<swashJS(x,zz,t)))return [x,zz];break;}}}
+  return null;}
+function plzTick(dt){
+  if(!sim.salt){if(PLZ.it.length)PLZ.it.length=0;return;}
+  PLZ.acc=(PLZ.acc||0)+dt;if(PLZ.acc<1/30)return;dt=PLZ.acc;PLZ.acc=0;
+  const sea=sim.curSea||sim.seaLevel,t=sim.time;
+  // the wet sand remembers how high the tide came a little while ago
+  PLZ.hi=PLZ.hi>0?Math.max(sea,PLZ.hi-dt*0.0015):sea;
+  const want=ready?46:0;
+  PLZ.spawnT-=dt;
+  // a few lie there already; the rest the waves bring in, under the running water
+  if(PLZ.it.length<want&&PLZ.spawnT<=0){PLZ.spawnT=PLZ.it.length<18?0.05:0.25;const s=plzSpot(PLZ.it.length<18);
+    if(s){const k=plzPick(Math.random()),K=PLZ_K[k];PLZ.it.push({x:s[0],z:s[1],k,s:K[2]*(0.85+Math.random()*0.35),rot:Math.random()*6.283,seed:Math.random(),born:gameTime,life:70+Math.random()*120,go:0,sc:0,id:++PLZ.seq});}}
+  PLZ.trT+=dt;if(PLZ.trT>0.1){PLZ.trT=0;let n=0;for(let i=0;i<PLZ.tr.length;i++){const m=PLZ.tr[i];const age=gameTime-m.t;if(age>200||(m.h0<0.32&&m.h0<swashJS(m.x,m.z,t)))continue;PLZ.tr[n++]=m;}
+    if(n!==PLZ.tr.length){PLZ.tr.length=n;PLZ.trDirty=true;}if(PLZ.tr.some(m=>gameTime-m.t>190))PLZ.trDirty=true;}
+  PLZ.gone=PLZ.gone.filter(g=>gameTime-g.t<25);
+  for(let i=PLZ.it.length-1;i>=0;i--){const it=PLZ.it[i],K=PLZ_K[it.k];
+    const h=hAt(it.x,it.z)-sea,R=swashJS(it.x,it.z,t),wet=h<R-0.004;
+    if(wet){// the water pushes it up the beach on the way in and drags it back on the way out
+      const dR=(swashJS(it.x,it.z,t+0.06)-swashJS(it.x,it.z,t-0.06))/0.12,gx=(hAt(it.x+0.8,it.z)-hAt(it.x-0.8,it.z))/1.6,gz=(hAt(it.x,it.z+0.8)-hAt(it.x,it.z-0.8))/1.6,sl=Math.hypot(gx,gz);
+      if(sl>0.004){let v=dR/Math.max(sl,0.03)*K[1]*(dR>0?0.95:0.85)*Math.min(1,(R-h)*14);v=Math.max(-2.6,Math.min(2.6,v));
+        it.x+=gx/sl*v*dt+(Math.random()-0.5)*0.12*Math.abs(v)*dt;it.z+=gz/sl*v*dt;it.rot+=v*dt*(it.k<3?1.6:0.7)*(it.seed>0.5?1:-1);}}
+    // the sea takes it back when it slides into the water, or after a while when a wave runs over it
+    const old=gameTime-it.born>it.life,inSea=h<-0.12||sim.D[cellOf(it.x,it.z)]>0.06,far=!inBox(it.x,it.z)&&!it.go;
+    if(far){PLZ.it.splice(i,1);continue;}
+    if(!it.go&&(inSea||(old&&wet)||gameTime-it.born>it.life+25))it.go=gameTime;
+    it.sc=it.go?Math.max(0,1-(gameTime-it.go)/0.9):Math.min(1,(gameTime-it.born)/0.8);
+    if(it.go&&it.sc<=0)PLZ.it.splice(i,1);}}
+function plzBuild(){for(const m of PLZ_M())m.n=0;
+  // the tracks change rarely, so their instances are only rebuilt when they do (or the view moves)
+  const vk=vbox.map(v=>v|0).join();if(PLZ.trDirty||PLZ.vk!==vk){PLZ.trDirty=false;PLZ.vk=vk;MD.track.n=0;
+    for(const m of PLZ.tr)if(inBox(m.x,m.z)){const age=gameTime-m.t,f=Math.min(1,(200-age)/10,(age+0.4)/0.4);put8(MD.track,m.x,m.z,m.s*Math.max(0.01,f),m.rot,-0.012,0,0.5,1);}
+    flush(MD.track);}
+  // the turtles' nests, marked with a stick; when the little ones hatch the mound slumps and the stick stays a while
+  for(const n of NAT.nests)if(inBox(n.x,n.z))put8(MD.tnest,n.x,n.z,1.7*Math.min(1,(gameTime-(n.born||0))/1.5+0.05),n.x*1.7,0.08,0,0.5,shadowAtCPU(n.x,n.z));
+  for(const g of PLZ.gone)if(inBox(g.x,g.z))put8(MD.tnest,g.x,g.z,1.7*Math.max(0.01,1-(gameTime-g.t)/25),g.x*1.7,0.08+(gameTime-g.t)*0.02,0,0.5,shadowAtCPU(g.x,g.z));
+  if(sim.salt)for(const it of PLZ.it){if(!inBox(it.x,it.z))continue;const K=PLZ_K[it.k];
+    put8(MD[K[0]],it.x,it.z,it.s*Math.max(0.01,it.sc),it.rot,K[3],0,it.seed,shadowAtCPU(it.x,it.z));}
+  for(const m of PLZ_M())flush(m);}
+function plzDraw(){drawProps(PLZ_M(),5);if(MD.track.n)drawProps([MD.track],5);}
+
 // ================= world setup, save / load =================
 let springsGiven=0;const SPRING_AT=[1.5,4,8,13,19,27,36,46];
 function seedOasis(sp,count,quick){
@@ -7672,7 +7862,7 @@ function seedOasis(sp,count,quick){
     if(sim.D[i]>0.003||!canPlace(x|0,z|0,2)||Math.abs(sim.H[i]-sp.level)>3)continue;addTree(x,z,placed<count-2?(!sim.salt&&placed%3===1?5:0):2,0.9+0.3*rng(),rng()*6.283,rng(),sim.H[i],-100);placed++;}
 }
 function defaultDist(){const a=cw/ch;return a<1?Math.min(240,62/(2*Math.tan(FOV/2)*a)):95;}
-function resetEntities(){if(typeof NOC!=='undefined')NOC.lan.clear();if(typeof FW!=='undefined'){FW.q.length=0;FW.rk.length=0;FW.flash=null;}vehReset();cloudReset();lakeT=null;halfDebt=0;trees=[];castles=[];houses=[];animals=[];flocks=[];occ.fill(0);parts.length=0;treesDirty=true;natReset();weather.on=false;weather.rain=0;weather.wet=0;weather.rbT=0;weather.next=150+rng()*150;counters={tree:false,house:false,animal:false};milestones.clear();springsGiven=0;rockHint=false;}
+function resetEntities(){if(typeof NOC!=='undefined')NOC.lan.clear();if(typeof FW!=='undefined'){FW.q.length=0;FW.rk.length=0;FW.flash=null;}if(typeof PLZ!=='undefined')plzReset();vehReset();cloudReset();lakeT=null;halfDebt=0;trees=[];castles=[];houses=[];animals=[];flocks=[];occ.fill(0);parts.length=0;treesDirty=true;natReset();weather.on=false;weather.rain=0;weather.wet=0;weather.rbT=0;weather.next=150+rng()*150;counters={tree:false,house:false,animal:false};milestones.clear();springsGiven=0;rockHint=false;}
 const simMode=m=>m==='sea'?'sea':m==='lake'?'lake':'desert';
 function newWorld(m,seed){
   mode=m;sim.generate(seed,simMode(m));resetEntities();
@@ -7833,7 +8023,7 @@ function frame(now){
   pm('veg');
   treeT+=rdt;if(treeT>0.2){if(mpG())mpGuestClean();else treeTick(treeT*speed);treeT=0;}
   houseT+=rdt;if(houseT>1.0){if(mpG())lakeTick();else{MP.rec=MP.on&&MP.live;houseTick(houseT*speed);checkSprings();MP.rec=false;}boulderTick();houseT=0;}pm('trees');
-  castleTick();fallsTick(rdt);dayTick(rdt);if(mpG())weather.next=1e9;weatherTick(rdt);pm('ticks');natTick(rdt*Math.min(speed,2));nocTick(rdt);pm('nature');if(natStaticDirty)treesDirty=true;
+  castleTick();fallsTick(rdt);dayTick(rdt);if(mpG())weather.next=1e9;weatherTick(rdt);pm('ticks');natTick(rdt*Math.min(speed,2));nocTick(rdt);plzTick(rdt*Math.min(speed,2));pm('nature');if(natStaticDirty)treesDirty=true;
   if(sim.boulders.some(b=>b.lift)){treesDirty=true;boulderTick();}
   spawnT+=rdt;if(spawnT>1.3){spawnTick();spawnT=0;}
   animalTick(rdt*Math.min(speed,2));pm('animals');
@@ -7878,7 +8068,7 @@ function setCommon(P){if(P.u.uFw){const F=typeof FW!=='undefined'?FW.flash:null;
   if(u.uReef){if(REEF.on)gl.uniform4f(u.uReef,REEF.x,REEF.z,REEF.r,1);else gl.uniform4f(u.uReef,0,0,0,0);}
   if(u.uCaveB){const c=fpOn&&FP.cave;if(c){gl.uniform4f(u.uCaveA,c.ox,c.oz,c.dx,c.dz);gl.uniform4f(u.uCaveB,CAVE.hw1,CAVE.D,c.F,1);if(u.uCaveL){gl.uniform4fv(u.uCaveL,c.L1);gl.uniform4fv(u.uCaveT,c.L2);}}else gl.uniform4f(u.uCaveB,0,0,0,0);}
   if(u.uFZ){const f=sim.falls&&sim.falls[0];if(f)gl.uniform4f(u.uFZ,f.lx,f.ly,f.top,f.bot);else gl.uniform4f(u.uFZ,0,0,0,1);}
-  if(sim.salt){const w1=6.2832/p.wT1,w2=6.2832/p.wT2;gl.uniform4f(u.uSea,sim.curSea||sim.seaLevel,sim.time,1,0);gl.uniform4f(u.uW1,p.wA1,w1,w1/Math.sqrt(9.81*5),0);gl.uniform4f(u.uW2,p.wA2,w2,w2/Math.sqrt(9.81*5),0);}
+  if(sim.salt){const w1=6.2832/p.wT1,w2=6.2832/p.wT2;gl.uniform4f(u.uSea,sim.curSea||sim.seaLevel,sim.time,1,PLZ.hi||sim.curSea||sim.seaLevel);gl.uniform4f(u.uW1,p.wA1,w1,w1/Math.sqrt(9.81*5),0);gl.uniform4f(u.uW2,p.wA2,w2,w2/Math.sqrt(9.81*5),0);}
   else gl.uniform4f(u.uSea,0,0,0,0);
 }
 // everything is made and shown to the GPU once while the loading screen is still up (the machines' meshes, every model, both
@@ -7991,7 +8181,7 @@ function drawIdle(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(ac)ac.suspend().catch(()=>{});}else{last=performance.now();if(ac&&soundOn)ac.resume().catch(()=>{});}});
 window.addEventListener('pagehide',()=>{saveGame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Grafika se přerušila. Obnov stránku – postup je uložený.');saveGame();});
-window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get CLOUD(){return CLOUD;},get NOC(){return NOC;},get FW(){return FW;},fwStep:s=>{const dt=1/30;for(let t=0;t<s;t+=dt){gameTime+=dt;fwTick(dt);partTick(dt);}},get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
+window.__dbg={cam,updateCam,sim,LIFE,MD,FP,FPC,fpSet:on=>fpSet(on),fpTick:dt=>fpTick(dt),fpStart:w=>fpStart(w),fpBuy:k=>fpBuy(k),fpThumbBag:l=>TH.bag(l),get trees(){return trees;},get houses(){return houses;},get animals(){return animals;},get VEH(){return VEH;},LIFT,get occ(){return occ;},vehProj:P=>vehProj(P),hAt:(x,z)=>hAt(x,z),vehSpawn:t=>vehSpawn(t),vehTick:dt=>vehTick(dt),get CLOUD(){return CLOUD;},get NOC(){return NOC;},get POD(){return POD;},get NATt(){return NAT;},get PLZ(){return PLZ;},plzTick:dt=>plzTick(dt),get FW(){return FW;},fwStep:s=>{const dt=1/30;for(let t=0;t<s;t+=dt){gameTime+=dt;fwTick(dt);partTick(dt);}},get DRV(){return DRV;},get VUP(){return VUP;},VT,get drv(){return drv;},fpThumbTool:(k,l)=>k==='vac'?TH.vac(l,l,l):TH.jack(l),renderNow2:0,fpShopOpen:()=>fpShopOpen(),get fpOn(){return fpOn;},get ATLAS(){return ATLAS;},get UNDO(){return UNDO;},undoDo:()=>undoDo(),mkStroke:()=>{stroke={id:-7,x:0,y:0,last:null,sid:sim.newStroke(),stamp:null,arm:0,began:true};return stroke.sid;},endStroke:()=>{stroke=null;},stamp:(x,z)=>{stampCastle([x,0,z],stroke);},
   atlasTick:dt=>atlasTick(dt),atlasOpen:()=>atlasOpen(),photoEnter:()=>photoEnter(),photoExit:()=>photoExit(),get photoOn(){return photoOn;},get houses(){return houses;},get flocks(){return flocks;},lifeTick:dt=>lifeTick(dt),bolt:(x,z)=>bolt(x,hAt(x,z),z),get toastT(){return toastT;},setToastT:v=>{toastT=v;},get skyRB(){return skyRB;},get gameTime(){return gameTime;},get milestones(){return milestones;},
   get VP(){return VP;},get vbox(){return vbox;},tileVis,tileWater,computeViewBox:()=>computeViewBox(),updateTileMasks:()=>updateTileMasks(),get castles(){return castles;},get animals(){return animals;},NAT,CAR,POD,weather,lightU,natTick:dt=>natTick(dt),PROF,save:bg=>saveGame(bg),get saveWok(){return saveWok;},saveCmp:async m=>{const o=await store.get(m);if(!o)return 'no save';sqFlush();let bad=0;for(const k of ['R','S','D','G','M','P','W','C','FW']){const a=o[k],b=SQ[k];if(!a||a.length!==b.length){bad+=1e6;continue;}for(let i=0;i<b.length;i++)if(a[i]!==b[i])bad++;}
     return {bad,trees:o.trees.length,liveTrees:trees.filter(t=>!t.died).length,type:o.R&&o.R.constructor.name,reeds:(o.reeds||[]).length};},
