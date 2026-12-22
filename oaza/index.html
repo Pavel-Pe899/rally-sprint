@@ -7038,7 +7038,7 @@ function vehSpawn(type){if(!ready||fpOn)return null;const T=VT[type];if(T.kd)vdS
     if(free)for(const b of sim.boulders)if(Math.hypot(b.x-x,b.y-z)<5){free=false;break;}
     if(free)best=[x,z];}
   if(!best)best=[Math.min(N-13,Math.max(12,cam.tx)),Math.min(N-13,Math.max(12,cam.tz))];
-  if(VEH.length>=8){const old=VEH.find(o=>o!==drv&&!(MP.on&&o.by&&o.by!==MP.pid));if(old){VEH.splice(VEH.indexOf(old),1);if(MP.on)mpSend('v',{a:'del',g:old.gid});}}
+  if(VEH.length>=14){const old=VEH.find(o=>o!==drv&&!(MP.on&&o.by&&o.by!==MP.pid));if(old){toast('Aut a strojů je tu už plno, nejstarší odjel pryč.',3200);VEH.splice(VEH.indexOf(old),1);if(MP.on)mpSend('v',{a:'del',g:old.gid});}}
   for(const t of trees)if(!t.died&&Math.hypot(t.x-best[0],t.z-best[1])<4.5){t.died=gameTime;treesDirty=true;}
   const V=vehNew(type,best[0],best[1],cam.yaw+Math.PI);const G=vehGround(V);V.y=G.y+0.4;V.up=G.up;if(T.boat){V.y=boatWater(V.x,V.z).s;V.up=[0,1,0];}vehEnter(V);if(!counters.veh){counters.veh=true;sndChime();}return V;}
 // tapping a parked machine (from above) gets you in
@@ -8148,7 +8148,7 @@ function vehStateOk(s){if(!s||typeof s.g!=='string'||!VT[s.t])return false;for(c
 function mpVehState(s,from,driver,seq){if(!vehStateOk(s))return null;let V=VEH.find(v=>v.gid===s.g);seq=seq||0;
   if(V&&V.outS&&V.outS[0]===from&&seq<V.outS[1])return V;   // sent before they got out
   if(V&&V.netFrom===from&&seq&&seq<V.netSeq)return V;
-  if(!V){if(VEH.length>=12)return null;const T=VT[s.t];if(T.kd)vdSetup(T);V=vehNew(s.t,s.x,s.z,s.yw);V.gid=s.g;V.born=-10;vehFromState(V,s);}
+  if(!V){if(VEH.length>=24)return null;const T=VT[s.t];if(T.kd)vdSetup(T);V=vehNew(s.t,s.x,s.z,s.yw);V.gid=s.g;V.born=-10;vehFromState(V,s);}
   if(V===drv){if(driver&&driver!==MP.pid&&driver<MP.pid){vehExit();toast('Tenhle stroj právě řídí '+mpName(driver)+'.',3000);}else return V;}
   if(V.own===MP.pid&&!driver&&from!==MP.pid&&MP.host)return V;   // a late report about a machine I now look after myself
   V.own=from;if(driver)V.by=driver;V.net=s;V.netFrom=from;V.netSeq=seq;if(isFinite(s.pc))V.pc=Math.max(0,Math.min(PAINT.length-1,s.pc|0));
@@ -9438,7 +9438,7 @@ function cliffFall(c){const {H,R,S,HARD}=sim,ft=H[cellOf(c.x+c.dx*2+0.5,c.z+c.dz
     // most of it lies below as rubble
     const L=[];let sw=0;for(let k=2;k<=8;k++)for(let l=-5;l<=5;l++){const x=Math.round(c.x+c.dx*k-c.dz*l),z=Math.round(c.z+c.dz*k+c.dx*l);if(x<5||z<5||x>N-6||z>sim.yMax-5)continue;const w=(1-Math.abs(l)/6)*(1-(k-2)/8);L.push(z*N+x,w);sw+=w;}
     for(let k=0;k<L.length;k+=2){S[L[k]]+=V*L[k+1]/sw;H[L[k]]=R[L[k]]+S[L[k]];}sim.markArea(c.x-10,c.z-10,c.x+10,c.z+10,3,60);
-    const n=sim.boulders.filter(b=>b.born5).length<45&&sim.boulders.length<300?2+Math.min(3,(V/14)|0):0;for(let k=0;k<n;k++){const l=(Math.random()-0.5)*5,b={x:c.x+c.dx*1.2-c.dz*l,y:c.z+c.dz*1.2+c.dx*l,s:0.55+Math.random()*0.75,v:(Math.random()*3)|0,rot:Math.random()*6.283,born5:gameTime};b.g=b.top=sim.heightAt(b.x,b.y);b.off=0;sim.boulders.push(b);
+    const n=sim.boulders.filter(b=>b.born5).length<45&&sim.boulders.length<700?2+Math.min(3,(V/14)|0):0;for(let k=0;k<n;k++){const l=(Math.random()-0.5)*5,b={x:c.x+c.dx*1.2-c.dz*l,y:c.z+c.dz*1.2+c.dx*l,s:0.55+Math.random()*0.75,v:(Math.random()*3)|0,rot:Math.random()*6.283,born5:gameTime};b.g=b.top=sim.heightAt(b.x,b.y);b.off=0;sim.boulders.push(b);
       p5Send({a:'p5',k:'bnew',x:+b.x.toFixed(2),z:+b.y.toFixed(2),v:+b.s.toFixed(2),r:b.v});rollStart(b,c.dx+Math.random()*0.6-0.3,c.dz+Math.random()*0.6-0.3,2+Math.random()*2.5);if(b.mv){b.mv.y+=c.h*0.6;b.mv.vy=1.5;}}
     const w=cellOf(c.x+c.dx*5,c.z+c.dz*5);if(sim.D[w]>0.15){waveAdd(c.x+c.dx*5,c.z+c.dz*5,0.45);slosh(c.x+c.dx*5,c.z+c.dz*5,3,0.4);}}
   for(let k=0;k<26;k++){const l=(Math.random()-0.5)*8,f=Math.random()*3,x=c.x+c.dx*f-c.dz*l,z=c.z+c.dz*f+c.dx*l;puff(x,ft+Math.random()*c.h,z,c.dx*(1+Math.random()*3),0.5+Math.random(),c.dz*(1+Math.random()*3),1.2,2.6,0.5,[0.80,0.64,0.48],0.1,1.6);if(k<14)smP({x,y:ft+c.h*0.8,z,vx:c.dx*(2+Math.random()*4),vy:2+Math.random()*3,vz:c.dz*(2+Math.random()*4),life:1.3,s:0.25+Math.random()*0.3,c:[0.6,0.42,0.31]},20);}
@@ -9447,7 +9447,7 @@ function cliffFall(c){const {H,R,S,HARD}=sim,ft=H[cellOf(c.x+c.dx*2+0.5,c.z+c.dz
 const DYN=[],DYN_R=[3.0,4.2,5.8];
 function dynWhy(x,z,R){if(x<R+8||z<R+8||x>N-R-9||z>Math.min(N,sim.yMax)-R-8)return 'Na kraji mapy odstřel nejde.';if(p5Keep(x,z,R*0.6))return 'Tady ne – zničil bys pramen nebo vodopád.';for(const h of houses)if(!h.died&&Math.hypot(h.x-x,h.z-z)<R*1.5+3)return 'Tady ne – je to moc blízko domu.';
   for(let a=0;a<12;a++)for(const q of [0.5,1.05])if(roadOn(x+Math.cos(a*0.524)*R*q,z+Math.sin(a*0.524)*R*q))return 'Tady ne – je to moc blízko silnice nebo mostu.';return '';}
-function dynPlace(x,z,R,net){const w=dynWhy(x,z,R);if(w){if(!net)toast(w,2800);return false;}if(DYN.length>5)return false;DYN.push({x,z,R,t:net==='h'?2.1:2.4,q:0});sndHiss();if(MP.on&&!net)p5Send({a:'p5',k:'dyn',x:+x.toFixed(2),z:+z.toFixed(2),v:R});if(!net)once('dyn','Uteč! Dynamit za chvíli bouchne.',2400);return true;}
+function dynPlace(x,z,R,net){const w=dynWhy(x,z,R);if(w){if(!net)toast(w,2800);return false;}if(DYN.length>5){if(!net)toast('Naráz jen šest dynamitů – počkej, až bouchnou.',2600);return false;}DYN.push({x,z,R,t:net==='h'?2.1:2.4,q:0});sndHiss();if(MP.on&&!net)p5Send({a:'p5',k:'dyn',x:+x.toFixed(2),z:+z.toFixed(2),v:R});if(!net)once('dyn','Uteč! Dynamit za chvíli bouchne.',2400);return true;}
 function dynTick(dt){for(let q=DYN.length-1;q>=0;q--){const d=DYN[q];d.t-=dt;d.q+=dt;if(d.q>0.05){d.q=0;const y=hAt(d.x,d.z)+Math.max(0,sim.D[cellOf(d.x,d.z)])+0.75;smP({x:d.x,y,z:d.z,vx:Math.random()*3-1.5,vy:1+Math.random()*2,vz:Math.random()*3-1.5,g:6,life:0.3,s:0.09,c:[2.4,1.7,0.6]},10);puff(d.x,y,d.z,0.2,0.9,0,0.16,0.9,0.4,[0.75,0.74,0.72]);}
     if(d.t<=0){DYN.splice(q,1);dynBoom(d.x,d.z,d.R);}}}
 function dynBoom(x,z,R){const {S,H,D,HARD,COH}=sim,RR=sim.R,e=Math.ceil(R*2.1),wet=D[cellOf(x,z)]>0.2,y0=hAt(x,z);
@@ -9670,11 +9670,11 @@ $('#elStorm').addEventListener('click',()=>{elP.hidden=true;$('#stormB').click()
 canvas.addEventListener('pointerdown',()=>{elP.hidden=true;});
 const P5TAP={dyn:1,boltT:1,gey:1,stn:1,raft:1,camp:1,lft:1,whl:1,del:1};
 function p5Tap(p){const x=p[0],z=p[2];if(['stn','raft','camp','lft','whl','del'].includes(tool)){undoTouch(x-2,z-2,x+2,z+2);p7Tap(p);return;}if(tool==='dyn')dynPlace(x,z,DYN_R[sizeIdx]);else if(tool==='boltT')boltHit(x,z);else if(tool==='gey'){if(!geyOK(x,z)){toast('Gejzír potřebuje rovné místo v písku, dál od domů, silnic a jezírka.',3000);return;}
-    if(mpG()){p5Send({a:'p5',k:'gey',x:+x.toFixed(1),z:+z.toFixed(1)});return;}if(GEY.L.length>=4)GEY.L.shift();const g={x,z,next:200+Math.random()*150,on:0,n:0};GEY.L.push(g);geyStart(g);}}
+    if(mpG()){p5Send({a:'p5',k:'gey',x:+x.toFixed(1),z:+z.toFixed(1)});return;}if(GEY.L.length>=10){toast('Víc gejzírů už se sem nevejde.',2400);return;}const g={x,z,next:200+Math.random()*150,on:0,n:0};GEY.L.push(g);geyStart(g);}}
 function p5Net(d,P){const f=v=>isFinite(v)?+v:NaN,x=f(d.x),z=f(d.z),v=f(d.v),ok=x>4&&z>4&&x<N-5&&z<N-5;if(d.k==='seas'){if(!MP.host){SEAS.m=Math.max(-1,Math.min(3,v|0));if(SEAS.m<0)SEAS.y=Math.max(0,Math.min(3.99,x||0));elUi();}return;}if(p7Net(d))return;if(!ok)return;
   if(d.k==='wave')waveAdd(x,z,Math.min(0.55,Math.max(0,v||0)),1);else if(d.k==='dyn')dynPlace(x,z,Math.max(2,Math.min(6,v||4)),MP.host?'h':1);else if(d.k==='bolt')boltHit(x,z,1);
-  else if(d.k==='gey'){let g=GEY.L.find(g=>Math.hypot(g.x-x,g.z-z)<3);if(!g){if(MP.host&&!geyOK(x,z))return;if(GEY.L.length>=4)GEY.L.shift();g={x,z,next:200,on:0,n:0};GEY.L.push(g);}geyStart(g,!MP.host);}
-  else if(!MP.host){if(d.k==='tor')torStart({x,z,v:v||0});else if(d.k==='crack')CLF.cr.push({x,z,dx:f(d.dx)||0,dz:f(d.dz)||0,h:Math.min(20,v||3),t:0,q:0});else if(d.k==='bnew'&&sim.boulders.length<140){const b={x,y:z,s:Math.max(0.3,Math.min(3,v||1)),v:Math.max(0,Math.min(2,d.r|0)),rot:Math.random()*6.28,off:0};b.g=b.top=sim.heightAt(x,z);sim.boulders.push(b);treesDirty=true;}}}
+  else if(d.k==='gey'){let g=GEY.L.find(g=>Math.hypot(g.x-x,g.z-z)<3);if(!g){if(MP.host&&!geyOK(x,z))return;if(GEY.L.length>=10)return;g={x,z,next:200,on:0,n:0};GEY.L.push(g);}geyStart(g,!MP.host);}
+  else if(!MP.host){if(d.k==='tor')torStart({x,z,v:v||0});else if(d.k==='crack')CLF.cr.push({x,z,dx:f(d.dx)||0,dz:f(d.dz)||0,h:Math.min(20,v||3),t:0,q:0});else if(d.k==='bnew'&&sim.boulders.length<900){const b={x,y:z,s:Math.max(0.3,Math.min(3,v||1)),v:Math.max(0,Math.min(2,d.r|0)),rot:Math.random()*6.28,off:0};b.g=b.top=sim.heightAt(x,z);sim.boulders.push(b);treesDirty=true;}}}
 // ---- every frame ----
 const P5HELD=[];
 function p5Tick(dt){for(let k=P5HELD.length-1;k>=0;k--)if(!P5HELD[k].hold)P5HELD.splice(k,1);
@@ -9710,8 +9710,11 @@ const p7f=v=>+v.toFixed(2);
 // ---- one mesh written anew each time something moves: boxes, bars and balls, drawn with the machines' shader ----
 const B7={GL:0,S:null,D:null,cur:null};
 function b7New(max){const vao=gl.createVertexArray(),buf=gl.createBuffer(),a=new Float32Array(max*12);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,a.byteLength,gl.DYNAMIC_DRAW);
-  [[0,3,0],[1,3,12],[2,4,24],[3,2,40]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,48,o);});gl.bindVertexArray(null);return {vao,buf,a,n:0,max};}
-function v7(p,n,c,part,u,v){const B=B7.cur;if(B.n>=B.max)return;const a=B.a,o=B.n++*12;a[o]=p[0];a[o+1]=p[1];a[o+2]=p[2];a[o+3]=n[0];a[o+4]=n[1];a[o+5]=n[2];a[o+6]=c[0];a[o+7]=c[1];a[o+8]=c[2];a[o+9]=part;a[o+10]=u;a[o+11]=v;}
+  [[0,3,0],[1,3,12],[2,4,24],[3,2,40]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,48,o);});gl.bindVertexArray(null);return {vao,buf,a,n:0,max,gl:max};}
+// a full stop with a word, never a silent vanishing of the oldest one
+const MAX7={walls:120,whl:24,lift:20,raft:24,hang:40,camp:60,stn:900};
+function full7(k,net){const n=k==='stn'?sim.boulders.length:P7[k].length;if(n<MAX7[k])return false;if(!net)toast('Víc už se jich sem nevejde ('+n+'). Něco nejdřív zbourej.',3000);return true;}
+function v7(p,n,c,part,u,v){const B=B7.cur;if(B.n>=B.max){if(B.max>1.2e6)return;B.max*=2;const q=new Float32Array(B.max*12);q.set(B.a);B.a=q;}const a=B.a,o=B.n++*12;a[o]=p[0];a[o+1]=p[1];a[o+2]=p[2];a[o+3]=n[0];a[o+4]=n[1];a[o+5]=n[2];a[o+6]=c[0];a[o+7]=c[1];a[o+8]=c[2];a[o+9]=part;a[o+10]=u;a[o+11]=v;}
 // a box round c with its own axes (unit vectors) and half sizes; the grain runs along the first axis
 function box7(c,X,Y,Z,hx,hy,hz,col,part){const A=[X,Y,Z],h=[hx,hy,hz],k0=c[0]*0.37+c[2]*0.71;for(let i=0;i<3;i++){const j=i===0?2:0,k=i===2?1:i===0?1:2;for(const s of [-1,1]){const n=[A[i][0]*s,A[i][1]*s,A[i][2]*s],P=(a,b)=>[0,1,2].map(q=>c[q]+n[q]*h[i]+A[j][q]*a*h[j]+A[k][q]*b*h[k]),w=(a,b)=>v7(P(a,b),n,col,part,a*h[j]+k0,b*h[k]+k0*3);w(-1,-1);w(1,-1);w(1,1);w(-1,-1);w(1,1);w(-1,1);}}}
 function bar7(a,b,r,col,part,sd,r2){const d0=v3.sub(b,a),L=Math.hypot(d0[0],d0[1],d0[2]);if(L<1e-4)return;const d=v3.k(d0,1/L),u=v3.n(v3.x(d,Math.abs(d[1])<0.9?[0,1,0]:[1,0,0])),w=v3.x(d,u),n=sd||6,k0=a[0]*0.31+a[2]*0.57;r2=r2===undefined?r:r2;
@@ -9724,8 +9727,8 @@ const W7=[.60,.44,.29],W7D=[.46,.33,.22],W7L=[.72,.56,.38],R7=[.66,.54,.36],M7=[
 // ---- a dam of logs: two rows of trunks with earth rammed between them ----
 function wallTop(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L));let lo=1e9;for(let k=0;k<=n;k++)lo=Math.min(lo,hAt(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n));const e=Math.min(hAt(x0,z0),hAt(x1,z1));return Math.min(lo+3.4,Math.max(lo+1.1,e+0.15));}
 function wallOK(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L));for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;if(!p7In(x,z,6))return 'Tady je kraj světa.';if(roadOn(x,z))return 'Přes silnici hráz nejde.';if(p5Keep(x,z,0.5))return 'Tady hráz stát nemůže – moc blízko pramene nebo vodopádu.';if(sim.salt&&sim.FW[cellOf(x,z)]<sim.D[cellOf(x,z)]*0.5&&sim.D[cellOf(x,z)]>1)return 'Moře hráz nezadrží.';if(houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<3.4))return 'Stojí tu dům.';}return '';}
-function wallMake(x0,z0,x1,z1,net,top){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.6)),w={x0,z0,x1,z1,top:top===undefined?wallTop(x0,z0,x1,z1):top,n,br:new Array(n).fill(0),sd:(x0*7.3+z0*3.1)%1,born:gameTime};
-  P7.walls.push(w);if(P7.walls.length>24)wallKill(P7.walls[0]);const X0=Math.min(x0,x1)-3,X1=Math.max(x0,x1)+3,Z0=Math.min(z0,z1)-3,Z1=Math.max(z0,z1)+3;
+function wallMake(x0,z0,x1,z1,net,top){if(full7('walls',net))return null;const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.6)),w={x0,z0,x1,z1,top:top===undefined?wallTop(x0,z0,x1,z1):top,n,br:new Array(n).fill(0),sd:(x0*7.3+z0*3.1)%1,born:gameTime};
+  P7.walls.push(w);const X0=Math.min(x0,x1)-3,X1=Math.max(x0,x1)+3,Z0=Math.min(z0,z1)-3,Z1=Math.max(z0,z1)+3;
   if(!mpG()){if(!net)undoTouch(X0,Z0,X1,Z1);const {R,S,H,D,FW}=sim;for(const i of wallCells(w)){const t=w.top-0.16;if(H[i]<t){S[i]+=t-H[i];H[i]=R[i]+S[i];}D[i]=0;FW[i]=0;}}
   p7Hard(0);p7Hard(1);sim.markArea(X0,Z0,X1,Z1,11,10);P7.stat=1;for(let k=0;k<n;k++){const t=(k+0.5)/n;burst(x0+(x1-x0)*t,z0+(z1-z0)*t,'wood',3);}sndPlop();
   if(MP.on&&!net)p5Send({a:'p5',k:'wall',x:p7f(x0),z:p7f(z0),x1:p7f(x1),z1:p7f(z1),v:p7f(w.top)});return w;}
@@ -9744,18 +9747,18 @@ function wallMesh(w){const dx=w.x1-w.x0,dz=w.z1-w.z0,L=Math.hypot(dx,dz)||1,X=[d
       if(q%1===0){const px=w.x0+X[0]*a+Z[0]*s*1.16,pz=w.z0+X[2]*a+Z[2]*s*1.16;bar7([px+Z[0]*s*0.75,Math.min(g,hAt(px,pz))-0.4,pz+Z[2]*s*0.75],[px,w.top+0.42,pz],0.10,W7D,20,7);}}
     for(let u=a+0.22;u<b;u+=0.44)box7([w.x0+X[0]*u,w.top+0.02,w.z0+X[2]*u],Z,UP7,X,1.02,0.035,0.19,W7L.map(v=>v*(0.85+0.25*R())),19);}}
 // ---- placing a stone, a camp fire ----
-function p7Stone(x,z,s,v,rot,net){if(!net){if(!p7In(x,z,7)||roadOn(x,z)||p5Keep(x,z,0)||houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<s+1.8)){toast('Sem kámen nejde.',2000);return;}if(sim.boulders.length>260){toast('Kamenů už je tu dost.',2000);return;}}
+function p7Stone(x,z,s,v,rot,net){if(!net){if(!p7In(x,z,7)||roadOn(x,z)||p5Keep(x,z,0)||houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<s+1.8)){toast('Sem kámen nejde.',2000);return;}}if(full7('stn',net))return;
   const b={x,y:z,s,v,rot,ang:0,dir:0};if(!net)undoTouch(x-s-2,z-s-2,x+s+2,z+s+2);sim.boulderBump(b);b.off=b.top-b.g;sim.boulders.push(b);sim.markArea(x-s-2,z-s-2,x+s+2,z+s+2,3,30);treesDirty=natStaticDirty=true;BLDW.t=-1e9;if(!plunge(x,z,s,5))burst(x,z,'sand',8);sndPlop();
   if(MP.on&&!net)p5Send({a:'p5',k:'stn',x:p7f(x),z:p7f(z),v:s,c:v,r:p7f(rot)});}
-function campMake(x,z,net){if(!net&&(sim.D[cellOf(x,z)]>0.03||!p7In(x,z,5)||roadOn(x,z)||houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<3.5))){toast('Ohniště potřebuje suché místo, kousek od domů.',2400);return;}P7.camp.push({x,z,k:0,sd:Math.random(),out:0,born:gameTime});if(P7.camp.length>12)P7.camp.shift();P7.stat=1;if(MP.on&&!net)p5Send({a:'p5',k:'camp',x:p7f(x),z:p7f(z)});sndDig('raise',0.4);}
+function campMake(x,z,net){if(!net&&(sim.D[cellOf(x,z)]>0.03||!p7In(x,z,5)||roadOn(x,z)||houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<3.5))){toast('Ohniště potřebuje suché místo, kousek od domů.',2400);return;}if(full7('camp',net))return;P7.camp.push({x,z,k:0,sd:Math.random(),out:0,born:gameTime});P7.stat=1;if(MP.on&&!net)p5Send({a:'p5',k:'camp',x:p7f(x),z:p7f(z)});sndDig('raise',0.4);}
 function campMesh(c){const y=hAt(c.x,c.z);for(let k=0;k<9;k++){const a=k/9*6.283,r=0.17+0.05*Math.sin(k*7+c.sd*9);ball7([c.x+Math.cos(a)*0.72,y+0.06,c.z+Math.sin(a)*0.72],r,[.5,.47,.43].map(v=>v*(0.85+0.3*((k*37)%10)/10)),18,r*0.75);}
   for(let k=0;k<5;k++){const a=k*1.257+c.sd,s=Math.sin(a),q=Math.cos(a);bar7([c.x+q*0.5,y+0.05,c.z+s*0.5],[c.x-q*0.08,y+0.52,c.z-s*0.08],0.065,[.24,.17,.12],20,6);}}
 // ---- water wheel: the current turns it, it drives a pump or a lift ----
 const flow7=i=>Math.hypot(sim.U[i],sim.V[i]);
-function wheelMake(x,z,net){let bi=-1,bv=0.3;for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const i=cellOf(x+dx,z+dz),q=flow7(i)*Math.min(1,sim.D[i]*4)-0.05*Math.hypot(dx,dz);if(sim.D[i]>0.08&&q>bv){bv=q;bi=i;}}
+function wheelMake(x,z,net){if(full7('whl',net))return null;let bi=-1,bv=0.3;for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const i=cellOf(x+dx,z+dz),q=flow7(i)*Math.min(1,sim.D[i]*4)-0.05*Math.hypot(dx,dz);if(sim.D[i]>0.08&&q>bv){bv=q;bi=i;}}
   if(bi<0){if(!net)toast('Vodní kolo potřebuje tekoucí vodu – ťukni přímo do proudu řeky.',3200);return null;}
   x=bi%N+0.5;z=((bi/N)|0)+0.5;const w={x,z,rot:Math.atan2(sim.V[bi],sim.U[bi]),ang:0,om:0,y:sim.H[bi]+sim.D[bi]+1.0,out:null,q:0,born:gameTime,t:0,id:P7.seq++};if(P7.whl.some(o=>Math.hypot(o.x-x,o.z-z)<4)){if(!net)toast('Tady už jedno kolo stojí.',2000);return null;}
-  P7.whl.push(w);if(P7.whl.length>6)P7.whl.shift();P7.stat=1;burst(x,z,'splash',10);sndPlop();if(MP.on&&!net)p5Send({a:'p5',k:'whl',x:p7f(x),z:p7f(z)});return w;}
+  P7.whl.push(w);P7.stat=1;burst(x,z,'splash',10);sndPlop();if(MP.on&&!net)p5Send({a:'p5',k:'whl',x:p7f(x),z:p7f(z)});return w;}
 function wheelPipe(w,x,z,net){w.out=[x,z];P7.stat=1;if(MP.on&&!net)p5Send({a:'p5',k:'pipe',x:p7f(w.x),z:p7f(w.z),x1:p7f(x),z1:p7f(z)});}
 function wheelTick(dt){for(const w of P7.whl){const c=Math.cos(w.rot),s=Math.sin(w.rot);let sp=0,n=0,lv=0,mx=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const i=cellOf(w.x+c*a-s*b*0.7,w.z+s*a+c*b*0.7),d=sim.D[i];if(d>0.04){const v=sim.U[i]*c+sim.V[i]*s;sp+=v;mx=Math.max(mx,Math.abs(v));lv+=sim.H[i]+d;n++;}}
     if(n){sp/=n;w.y+=(Math.max(lv/n+0.95,hAt(w.x,w.z)+1.25)-w.y)*Math.min(1,dt*0.8);}
@@ -9775,10 +9778,10 @@ function wheelStatic(w){const X=[Math.cos(w.rot),0,Math.sin(w.rot)],Z=[-X[2],0,X
   box7([a[0],hAt(a[0],a[1])+0.75,a[1]],X,UP7,Z,0.42,0.85,0.36,[.60,.40,.22],20);box7([a[0],hAt(a[0],a[1])+1.65,a[1]],X,UP7,Z,0.52,0.06,0.46,W7D,19);ball7([a[0]+X[0]*0.45,hAt(a[0],a[1])+0.9,a[1]+X[2]*0.45],0.16,M7,11);
   const dx=w.out[0]-a[0],dz=w.out[1]-a[1],L=Math.hypot(dx,dz)||1,n=Math.max(1,Math.ceil(L/1.8));w.pe=[dx/L,dz/L];let p=[a[0],hAt(a[0],a[1])+1.0,a[1]];for(let k=1;k<=n;k++){const t=k/n,x=a[0]+dx*t,z=a[1]+dz*t,q=[x,Math.max(hAt(x,z),hAt(x+0.8,z)-0.4,hAt(x-0.8,z)-0.4)+0.75,z];if(k===n){q[0]-=w.pe[0]*0.6;q[2]-=w.pe[1]*0.6;}bar7(p,q,0.12,[.55,.42,.26],19,8);if(k<n)bar7([x,hAt(x,z)-0.4,z],[x,q[1],z],0.06,W7D,20,5);ball7(q,0.15,M7,11);p=q;}}
 // the lift: a platform in a tower, wound up and down by a wheel near by
-function liftMake(x,z,net){const w=P7.whl.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!w||Math.hypot(w.x-x,w.z-z)>38){if(!net)toast('Výtah pohání vodní kolo – postav ho nejdřív v řece poblíž.',3400);return null;}
+function liftMake(x,z,net){if(full7('lift',net))return null;const w=P7.whl.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!w||Math.hypot(w.x-x,w.z-z)>38){if(!net)toast('Výtah pohání vodní kolo – postav ho nejdřív v řece poblíž.',3400);return null;}
   if(!net&&(!p7In(x,z,8)||sim.D[cellOf(x,z)]>0.4||p5Keep(x,z,1)||roadOn(x,z)||houses.some(h=>!h.died&&Math.hypot(h.x-x,h.z-z)<4.5))){toast('Tady výtah stát nemůže.',2200);return null;}
   const g=hAt(x,z);let best=null,bd=1e9;for(let r=2.2;r<=7;r+=0.8)for(let a=0;a<16;a++){const px=x+Math.cos(a*0.3927)*r,pz=z+Math.sin(a*0.3927)*r,h=hAt(px,pz)-g;if(h>2.2&&h<16&&r-h*0.25<bd){bd=r-h*0.25;best=[px,pz,h];}}
-  const L={x,z,g,h:best?best[2]+0.1:6.5,rot:best?Math.atan2(best[1]-z,best[0]-x):Math.atan2(w.z-z,w.x-x),gx:best?best[0]:null,gz:best?best[1]:null,y:g+0.18,st:0,t:0,w:w.id,born:gameTime};P7.lift.push(L);if(P7.lift.length>4)P7.lift.shift();P7.stat=1;sndPlop();if(MP.on&&!net)p5Send({a:'p5',k:'lft',x:p7f(x),z:p7f(z)});return L;}
+  const L={x,z,g,h:best?best[2]+0.1:6.5,rot:best?Math.atan2(best[1]-z,best[0]-x):Math.atan2(w.z-z,w.x-x),gx:best?best[0]:null,gz:best?best[1]:null,y:g+0.18,st:0,t:0,w:w.id,born:gameTime};P7.lift.push(L);P7.stat=1;sndPlop();if(MP.on&&!net)p5Send({a:'p5',k:'lft',x:p7f(x),z:p7f(z)});return L;}
 function liftsTick(dt){for(const L of P7.lift){L.g=Math.min(hAt(L.x,L.z),L.g+0.5*dt);const w=P7.whl.find(q=>q.id===L.w)||P7.whl.slice().sort((a,b)=>Math.hypot(a.x-L.x,a.z-L.z)-Math.hypot(b.x-L.x,b.z-L.z))[0],run=w&&Math.hypot(w.x-L.x,w.z-L.z)<45?Math.min(1.2,Math.abs(w.om)/0.5):0,lo=hAt(L.x,L.z)+0.18,hi=L.g+L.h;L.run=run;
     if(L.st===0||L.st===2){L.t+=dt*(run>0.08?1:0);if(L.st===0)L.y+=(lo-L.y)*Math.min(1,dt*4);if(L.t>4){L.t=0;L.st=(L.st+1)%4;}}else{const d=L.st===1?1:-1;L.y+=d*run*0.9*dt;if(d>0&&L.y>=hi){L.y=hi;L.st=2;L.t=0;}if(d<0&&L.y<=lo){L.y=lo;L.st=0;L.t=0;}}}}
 function liftStatic(L){const X=[Math.cos(L.rot),0,Math.sin(L.rot)],Z=[-X[2],0,X[0]],T=L.g+L.h+2.2,P=(a,b)=>[L.x+X[0]*a+Z[0]*b,L.z+X[2]*a+Z[2]*b];
@@ -9790,8 +9793,8 @@ function liftStatic(L){const X=[Math.cos(L.rot),0,Math.sin(L.rot)],Z=[-X[2],0,X[
 function liftMesh(L){const X=[Math.cos(L.rot),0,Math.sin(L.rot)],Z=[-X[2],0,X[0]],T=L.g+L.h+2.2,y=L.y;for(let k=0;k<7;k++){const a=-1.2+k*0.4;box7([L.x+X[0]*a,y-0.05,L.z+X[2]*a],Z,UP7,X,1.4,0.05,0.18,k%2?W7L:W7,19);}
   for(const a of [-1,1])for(const b of [-1,1]){const p=[L.x+X[0]*a*1.3+Z[0]*b*1.3,L.z+X[2]*a*1.3+Z[2]*b*1.3];bar7([p[0],y,p[1]],[L.x,Math.min(T-0.4,y+2.0),L.z],0.03,R7,19,4);}bar7([L.x,Math.min(T-0.4,y+2.0),L.z],[L.x,T-0.3,L.z],0.045,R7,19,5);}
 // ---- a raft of logs: floats, carries a load, the current takes it away ----
-function raftMake(x,z,net){const i=cellOf(x,z);if(!(sim.D[i]>0.3)){if(!net)toast('Vor patří do vody – ťukni do hlubší vody.',2600);return null;}let n=0;if(!net)for(let q=FLOAT.length-1;q>=0&&n<5;q--){const f=FLOAT[q];if(f.k==='log'&&!f.held&&Math.hypot(f.x-x,f.z-z)<12){FLOAT.splice(q,1);n++;}}
-  const R={x,z,y:sim.H[i]+sim.D[i],rot:Math.random()*6.283,vx:0,vz:0,w:0,p:0,r:0,load:[],id:MP.on?((MP.pid||'h')+P7.seq++):P7.seq++,sd:Math.random(),t:0,born:gameTime};P7.raft.push(R);if(P7.raft.length>8)P7.raft.splice(P7.raft.findIndex(q=>q!==FP.raft),1);sndPlop();burst(x,z,'splash',8);
+function raftMake(x,z,net){if(full7('raft',net))return null;const i=cellOf(x,z);if(!(sim.D[i]>0.3)){if(!net)toast('Vor patří do vody – ťukni do hlubší vody.',2600);return null;}let n=0;if(!net)for(let q=FLOAT.length-1;q>=0&&n<5;q--){const f=FLOAT[q];if(f.k==='log'&&!f.held&&Math.hypot(f.x-x,f.z-z)<12){FLOAT.splice(q,1);n++;}}
+  const R={x,z,y:sim.H[i]+sim.D[i],rot:Math.random()*6.283,vx:0,vz:0,w:0,p:0,r:0,load:[],id:MP.on?((MP.pid||'h')+P7.seq++):P7.seq++,sd:Math.random(),t:0,born:gameTime};P7.raft.push(R);sndPlop();burst(x,z,'splash',8);
   if(!net){once('raft',n>1?'Klády z okolí jsou svázané do voru! Dej na něj náklad nebo na něj skoč pěšky.':'Vor je na vodě. Podržením přeneseš na něj kámen, sud nebo kládu – a proud ho unese.',5000);if(MP.on)p5Send({a:'p5',k:'raft',x:p7f(x),z:p7f(z),id:R.id});}return R;}
 const raftMass=R=>1+R.load.reduce((s,l)=>s+l.m,0);
 function raftLoad(R,k,s,v){if(R.load.length>=7)return false;const n=R.load.length,sp=[[0.7,0.5],[-0.7,-0.5],[-0.7,0.5],[0.7,-0.5],[0,0],[0.1,0.75],[-0.1,-0.75]][n];R.load.push({k,s,v:v||0,m:k==='b'?s*s*1.4:k==='coco'?0.05:0.4,x:sp[0],z:sp[1],a:Math.random()*6});R.vy=-0.8;sndPlop();
@@ -9819,8 +9822,8 @@ function raftMesh(R){const [X,Y,Z]=raftFrame(R),P=(a,h,b)=>[0,1,2].map(q=>[R.x,R
   for(const l of R.load){if(l.k==='b')ball7(P(l.x,0.12+l.s*0.36,l.z),l.s*0.72,[.55,.49,.43],18,l.s*0.55);else if(l.k==='barrel'){bar7(P(l.x,0.18,l.z),P(l.x,1.0,l.z),0.30,[.56,.36,.2],20,12);for(const h of [0.32,0.86])bar7(P(l.x,h-0.03,l.z),P(l.x,h+0.03,l.z),0.312,[.30,.30,.32],11,12);}else if(l.k==='coco')ball7(P(l.x,0.3,l.z),0.15,[.36,.24,.14],19);else bar7(P(l.x*0.3-1,0.32,l.z),P(l.x*0.3+1,0.32,l.z),0.16,W7,19,8);}
   bar7(P(-1.0,0.15,0),P(-1.0,1.5,0),0.045,W7D,20,5);box7(P(-1.0,1.3,0.24),Z,Y,X,0.22,0.15,0.012,[.86,.28,.2],19);}
 // ---- hanging bridge: a chain of planks that sags and swings under you ----
-function hangMake(x0,z0,x1,z1,net){const L=Math.hypot(x1-x0,z1-z0);const n=Math.max(6,Math.ceil(L/0.85)),y0=hAt(x0,z0)+0.12,y1=hAt(x1,z1)+0.12,B={x0,z0,x1,z1,y0,y1,L,n,y:new Float32Array(n+1),v:new Float32Array(n+1),s:new Float32Array(n+1),sv:new Float32Array(n+1),g:0,sd:Math.random(),k:0,born:net?-100:gameTime};
-  B.g=260*0.5*L/(n*n);for(let i=0;i<=n;i++){const t=i/n;B.y[i]=y0+(y1-y0)*t-0.25*L*t*(1-t)+0.12*L*t*(1-t);}P7.hang.push(B);if(P7.hang.length>8)P7.hang.shift();P7.stat=1;sndPlop();burst(x0,z0,'wood',6);burst(x1,z1,'wood',6);if(MP.on&&!net)p5Send({a:'p5',k:'hang',x:p7f(x0),z:p7f(z0),x1:p7f(x1),z1:p7f(z1)});return B;}
+function hangMake(x0,z0,x1,z1,net){if(full7('hang',net))return null;const L=Math.hypot(x1-x0,z1-z0);const n=Math.max(6,Math.ceil(L/0.85)),y0=hAt(x0,z0)+0.12,y1=hAt(x1,z1)+0.12,B={x0,z0,x1,z1,y0,y1,L,n,y:new Float32Array(n+1),v:new Float32Array(n+1),s:new Float32Array(n+1),sv:new Float32Array(n+1),g:0,sd:Math.random(),k:0,born:net?-100:gameTime};
+  B.g=260*0.5*L/(n*n);for(let i=0;i<=n;i++){const t=i/n;B.y[i]=y0+(y1-y0)*t-0.25*L*t*(1-t)+0.12*L*t*(1-t);}P7.hang.push(B);P7.stat=1;sndPlop();burst(x0,z0,'wood',6);burst(x1,z1,'wood',6);if(MP.on&&!net)p5Send({a:'p5',k:'hang',x:p7f(x0),z:p7f(z0),x1:p7f(x1),z1:p7f(z1)});return B;}
 function hangTick(dt){for(const B of P7.hang){const n=B.n,T=260;B.y[0]=B.y0;B.y[n]=B.y1;const ux=(B.x1-B.x0)/B.L,uz=(B.z1-B.z0)/B.L,F=new Float32Array(n+1),G=new Float32Array(n+1);let act=0;
     const ld=(x,z,y,w,lat)=>{const a=(x-B.x0)*ux+(z-B.z0)*uz,b=-(x-B.x0)*uz+(z-B.z0)*ux;if(a<0.2||a>B.L-0.2||Math.abs(b)>2)return;const q=a/B.L*n,i=Math.floor(q),f=q-i,yy=B.y[i]*(1-f)+B.y[i+1]*f;if(Math.abs(y-yy)>1.3)return;const k=w*4*T/n;F[i]+=k*(1-f);F[i+1]+=k*f;G[i]+=lat*(1-f)+b*w*6;G[i+1]+=lat*f+b*w*6;act=1;};
     if(fpOn&&!FP.raft){const st=Math.hypot(FP.vx,FP.vz);ld(FP.x,FP.z,FP.y,0.20*(1+0.55*Math.sin(FP.bob*2)*Math.min(1,st)),Math.sin(FP.bob)*2.2*Math.min(1,st));}
@@ -9933,10 +9936,10 @@ function p7Ride(dt,ix,iz){const R=FP.raft;if(!P7.raft.includes(R)){FP.raft=null;
 const DRAG7={wall:1,hang:1};
 function p7Drag(p){const s=stroke;if(!s.p7)s.p7={a:[p[0],p[2]],b:[p[0],p[2]],k:tool};const D=s.p7;let dx=p[0]-D.a[0],dz=p[2]-D.a[1];const L=Math.hypot(dx,dz),mx=D.k==='wall'?28:46;if(L>mx){dx*=mx/L;dz*=mx/L;}D.b=[D.a[0]+dx,D.a[1]+dz];P7.drag=D;brushVis=[D.b[0],D.b[1],1.2,0.7];}
 function p7DragEnd(ok){const D=P7.drag;P7.drag=null;if(!D||!ok)return;const L=Math.hypot(D.b[0]-D.a[0],D.b[1]-D.a[1]);if(L<(D.k==='wall'?2.5:4)){toast(D.k==='wall'?'Hráz natáhni prstem přes koryto, z jednoho břehu na druhý.':'Most natáhni prstem z jednoho břehu na druhý.',3000);return;}
-  if(D.k==='wall'){const e=wallOK(D.a[0],D.a[1],D.b[0],D.b[1]);if(e){toast(e,2600);return;}wallMake(D.a[0],D.a[1],D.b[0],D.b[1]);once('wall','Hráz z klád stojí a opravdu drží vodu. Když ji podkopeš, rozpadne se.',4600);}
-  else{for(const q of [D.a,D.b])if(!p7In(q[0],q[1],6)||sim.D[cellOf(q[0],q[1])]>0.5){toast('Konce mostu musí být na suchu.',2400);return;}hangMake(D.a[0],D.a[1],D.b[0],D.b[1]);once('hangb','Visutý most! Houpe se pod nohama i pod autem.',4200);}}
+  if(D.k==='wall'){const e=wallOK(D.a[0],D.a[1],D.b[0],D.b[1]);if(e){toast(e,2600);return;}if(wallMake(D.a[0],D.a[1],D.b[0],D.b[1]))once('wall','Hráz z klád stojí a opravdu drží vodu. Když ji podkopeš, rozpadne se.',4600);}
+  else{for(const q of [D.a,D.b])if(!p7In(q[0],q[1],6)||sim.D[cellOf(q[0],q[1])]>0.5){toast('Konce mostu musí být na suchu.',2400);return;}if(hangMake(D.a[0],D.a[1],D.b[0],D.b[1]))once('hangb','Visutý most! Houpe se pod nohama i pod autem.',4200);}}
 function p7Tap(p){const x=p[0],z=p[2];if(tool==='stn')p7Stone(x,z,[0.65,1.05,1.6][sizeIdx]||1.05,(Math.random()*3)|0,Math.random()*6.283);else if(tool==='raft')raftMake(x,z);else if(tool==='camp')campMake(x,z);else if(tool==='lft')liftMake(x,z);else if(tool==='del')p7Del(x,z);
-  else if(tool==='whl'){const w=P7.pend;if(w&&P7.whl.includes(w)&&Math.hypot(w.x-x,w.z-z)>3){if(Math.hypot(w.x-x,w.z-z)>48){toast('Tak daleko trubka nedosáhne – ťukni blíž ke kolu.',2600);return;}P7.pend=null;wheelPipe(w,x,z);toast('Trubka je hotová. Dokud řeka teče, kolo pumpuje vodu.',3600);return;}const n=wheelMake(x,z);if(n){P7.pend=n;toast('Kolo se točí! Teď ťukni, kam má čerpadlo přivést vodu.',5000);}}}
+  else if(tool==='whl'){const w=P7.pend;if(w&&P7.whl.includes(w)&&Math.hypot(w.x-x,w.z-z)>3&&!(sim.D[cellOf(x,z)]>0.1&&flow7(cellOf(x,z))>0.35)){if(Math.hypot(w.x-x,w.z-z)>48){toast('Tak daleko trubka nedosáhne – ťukni blíž ke kolu.',2600);return;}P7.pend=null;wheelPipe(w,x,z);toast('Trubka je hotová. Dokud řeka teče, kolo pumpuje vodu.',3600);return;}const n=wheelMake(x,z);if(n){P7.pend=n;toast('Kolo se točí! Teď ťukni, kam má čerpadlo přivést vodu.',5000);}}}
 function p7Del(x,z){let b=null,bd=3.2;const t=(d,f)=>{if(d<bd){bd=d;b=f;}};const seg=(q,X,Z)=>{const dx=q.x1-q.x0,dz=q.z1-q.z0,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((X-q.x0)*dx+(Z-q.z0)*dz)/l));return Math.hypot(q.x0+dx*u-X,q.z0+dz*u-Z);};
   for(const w of P7.walls)t(seg(w,x,z),()=>wallKill(w,1));for(const h of P7.hang)t(seg(h,x,z),()=>{P7.hang.splice(P7.hang.indexOf(h),1);});for(const [k,r] of [['whl',0.5],['lift',0.5],['raft',0.5],['camp',0.5]])for(const o of P7[k])t(Math.hypot(o.x-x,o.z-z)-r,()=>{if(FP.raft===o)FP.raft=null;P7[k].splice(P7[k].indexOf(o),1);});if(!mpG())for(const o of sim.boulders)if(!o.mv&&!o.hold)t(Math.hypot(o.x-x,o.y-z)-o.s*0.7,()=>{bldFree(o);sim.boulders=sim.boulders.filter(q=>q!==o);treesDirty=true;BLDW.t=-1e9;});
   if(!b){toast('Tady nic postaveného není. Ťukni přímo na stavbu.',2200);return;}b();P7.stat=1;burst(x,z,'wood',10);sndPlop();if(MP.on)p5Send({a:'p5',k:'del7',x:p7f(x),z:p7f(z)});}
@@ -9952,7 +9955,7 @@ function p7Tick(dt){P7.t1+=dt;if(P7.t1>0.7){P7.t1=0;wallTick();}snowTick(dt);whe
   P7.stT=(P7.stT||0)+dt;if(P7.stT>2.5){P7.stT=0;let s=0;for(const w of P7.whl){s+=hAt(w.x,w.z)+w.y*0.2;if(w.out)s+=hAt((w.x+w.out[0])/2,(w.z+w.out[1])/2);}for(const w of P7.walls)s+=hAt(w.x0-(w.z1-w.z0)*0.1,w.z0+(w.x1-w.x0)*0.1);for(const c of P7.camp)s+=hAt(c.x,c.z);for(const L of P7.lift)s+=L.g;if(Math.abs(s-(P7.stS||0))>0.08){P7.stS=s;P7.stat=1;}}}
 // ---- drawing ----
 function p7Any(){return P7.walls.length||P7.whl.length||P7.lift.length||P7.raft.length||P7.hang.length||P7.camp.length||P7.sb.length||VEH.length||P7.drag||(P7.hold&&P7.hold.k==='s');}
-function b7Draw(B){if(!B.n)return;gl.bindVertexArray(B.vao);gl.bindBuffer(gl.ARRAY_BUFFER,B.buf);if(B.up){B.up=0;gl.bufferSubData(gl.ARRAY_BUFFER,0,B.a,0,B.n*12);}gl.drawArrays(gl.TRIANGLES,0,B.n);}
+function b7Draw(B){if(!B.n)return;gl.bindVertexArray(B.vao);gl.bindBuffer(gl.ARRAY_BUFFER,B.buf);if(B.up){B.up=0;if(B.gl!==B.max){B.gl=B.max;gl.bufferData(gl.ARRAY_BUFFER,B.a.byteLength,gl.DYNAMIC_DRAW);}gl.bufferSubData(gl.ARRAY_BUFFER,0,B.a,0,B.n*12);}gl.drawArrays(gl.TRIANGLES,0,B.n);}
 function p7Build(){vhGL();if(!B7.S){B7.S=b7New(52000);B7.D=b7New(60000);}
   if(P7.stat){P7.stat=0;const B=B7.cur=B7.S;B.n=0;P7.walls.forEach(wallMesh);P7.whl.forEach(wheelStatic);P7.lift.forEach(liftStatic);P7.hang.forEach(hangStatic);P7.camp.forEach(campMesh);B.up=1;}
   const B=B7.cur=B7.D;B.n=0;for(const w of P7.whl)if(inBox(w.x,w.z))wheelMesh(w);for(const L of P7.lift)if(inBox(L.x,L.z))liftMesh(L);for(const R of P7.raft)if(inBox(R.x,R.z))raftMesh(R);for(const h of P7.hang)if(inBox(h.x0,h.z0)||inBox(h.x1,h.z1)||inBox((h.x0+h.x1)/2,(h.z0+h.z1)/2))hangMesh(h);
