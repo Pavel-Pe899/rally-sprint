@@ -10,6 +10,15 @@ Celá hra je v jednom souboru `index.html` (three.js, modely aut i textury uvnit
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční (některé modely mají licenci CC BY-NC).
 
 ## Autoři použitých děl
+- **Corsa 6S, Falco R, Viaggio Rocca Q4, Viaggio Borgo Furgone a Viaggio Livia Turismo:** modely od
+  [Leonxlnx a spoluautorů Strada](https://github.com/Leonxlnx/Strada), licence MIT (Copyright (c) 2026 Leonxlnx and Strada
+  contributors; celé znění v `web/assets/alba-auta.LICENSE.txt` a uvnitř hry u modelů). Převzaté z Alba Rush, vlastní verze
+  hry od autora, kola a rozdělení na díly jsou dodělané pro Rally Sprint (`web/auta.js`).
+- **Fotografické stromy, louka, trsy trávy, hory a mraky:** podklady jsou převzaté z Alba Rush, vlastní verze hry od autora;
+  materiály a panoramata v ní pocházejí z [Poly Haven](https://polyhaven.com), licence
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Do atlasů je skládají skripty v `tools/les/`.
+- **Italské domy a střešní tašky na ostrově:** fotografické fasády jsou převzaté z Alba Rush, vlastní verze hry od autora;
+  atlas skládá `tools/les/domy.py`, domy z něj staví `web/domy.js`.
 - **T-rex (Džungle):** model „Trex“ od [Quaternius](https://quaternius.com) ([Poly Pizza](https://poly.pizza/m/UYtneO5FpF)),
   licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volné dílo), s kostrou a animacemi.
   Stažený z GitHubu: [netnetdev/net-forge](https://github.com/netnetdev/net-forge)
