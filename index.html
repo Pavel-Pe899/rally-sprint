@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'mxyhhu0r';
+window.__BUILD = 'my0p4ejy';
 (function () {
   function check() {
     try {
@@ -10634,7 +10634,8 @@ class Skids {
 const SKID_LOOK = { tarmac: ['#0d0d0d', 0.5], gravel: ['#3a2d20', 0.38], snow: ['#7d8ea6', 0.4], sand: ['#7d5d3a', 0.36] };
 
 // ---------------------------------------------------------------- zvuk (syntetizovaný motor a šotolina)
-// Motor se skládá ze smyček vyrobených při spuštění: pro několik otáček a pro plný plyn i volnoběh.
+// Motor počítá živě motor.js v audio vlákně (každé auto má svůj). Tohle je záloha pro prohlížeče, které to neumějí
+// nebo nestíhají (a pro elektrické vozítko): motor složený ze smyček vyrobených při spuštění: pro několik otáček a pro plný plyn i volnoběh.
 // Každá smyčka je řada výbuchů čtyř válců s nepravidelnými rozestupy a silou (jako u motoru s nestejně
 // dlouhými svody, odtud „brblání“), prohnaná rezonancemi výfuku a trubkou s odrazem. Za jízdy se smyčky
 // přehrávají zrychleně nebo zpomaleně podle otáček a plynule se mezi nimi prolíná.
@@ -10687,6 +10688,178 @@ function engineLoop(sr, rpm, load) {
   return { data: out, rpm: (120 * sr * N) / L };
 }
 
+// Motor počítaný živě (bez nahrávek): válce střílejí v pořadí zapalování do svodů, svody se scházejí ve sběrači a výfukové
+// rouře, tlumič a karoserie zvuk dobarví. Vlastní fyzikální model (vlnovody); k němu sání, turbo, kompresor, odfuk, omezovač
+// a střílení do výfuku při ubrání plynu. Běží v audio vlákně (AudioWorklet), takže hru nebrzdí a reaguje okamžitě.
+// motorJadro musí být soběstačná funkce: do audio vlákna se posílá jako text.
+function motorJadro(sr) {
+  const PI2 = Math.PI * 2, M = 4095, B = 16;   // délka zpožďovacích linek (mocnina dvou − 1), krok pomalých výpočtů
+  let K = null, n = 0, w = 0, th = 0, rpmT = 1000, rpm = 900, zatT = 0, zat = 0, lov = 0, limT = 0, strihT = 0, mezT = 0, palivo = 0, boost = 0, kom = 0, seed = 22222;
+  let F, Ba, Dh, Dh2, ph, s1, s2, A, H, hl, Pi, T0, T1, tl0 = 0, tl1 = 0, dT = 1, dT2 = 1, It, iL = 0, dI = 1, lh = 0;
+  const pv = new Float64Array(6), pd = new Float64Array(6), pc = new Int32Array(6), pb = new Int32Array(6);   // rány ve výfuku
+  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
+  const sum = () => rnd() * 2 - 1;
+  const bq = () => ({ b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, x1: 0, x2: 0, y1: 0, y2: 0 });
+  const run = (f, x) => { const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2; f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y; return y; };
+  const lp = (f, fr, q) => { const o = PI2 * Math.min(fr, sr * 0.45) / sr, c = Math.cos(o), al = Math.sin(o) / (2 * q), a = 1 + al; f.b0 = f.b2 = (1 - c) / 2 / a; f.b1 = (1 - c) / a; f.a1 = -2 * c / a; f.a2 = (1 - al) / a; };
+  const bp = (f, fr, q) => { const o = PI2 * Math.min(fr, sr * 0.45) / sr, al = Math.sin(o) / (2 * q), a = 1 + al; f.b0 = al / a; f.b1 = 0; f.b2 = -al / a; f.a1 = -2 * Math.cos(o) / a; f.a2 = (1 - al) / a; };
+  const pk = (f, fr, q, db) => { const g = Math.pow(10, db / 40), o = PI2 * fr / sr, al = Math.sin(o) / (2 * q), a = 1 + al / g; f.b0 = (1 + al * g) / a; f.b1 = f.a1 = -2 * Math.cos(o) / a; f.b2 = (1 - al * g) / a; f.a2 = (1 - al / g) / a; };
+  const mu0 = bq(), mu1 = bq(), sa = bq(), te = [bq(), bq()], hr = [bq(), bq()], od = bq(), tu = bq();
+  let r0 = 0, r1 = 0, dcx0 = 0, dcy0 = 0, dcx1 = 0, dcy1 = 0, tP = 0, odT = 9, odK = 0, mech = 0, prut = 0, dk = 0.9, ka = 0.2, amp = 0, sumK = 0, dop = 1, lm = 0, hx0 = 0, hy0 = 0, hx1 = 0, hy1 = 0;
+  const O = {
+    // k = popis motoru: v (válce: [fáze 0–1, větev 0/1, délka svodu m]), volno, max, roura (m), tlum, …
+    nastav(k) {
+      K = k; n = k.v.length; F = new Float64Array(n); Ba = new Int32Array(n); Dh = new Int32Array(n); Dh2 = new Int32Array(n); ph = new Float64Array(n); s1 = new Float64Array(n); s2 = new Float64Array(n); A = new Float64Array(n); hl = new Float64Array(n); H = []; Pi = new Int8Array(n);
+      k.v.forEach(([f, b, l], j) => { F[j] = f; Ba[j] = b; Dh[j] = Math.min(M - 2, Math.max(4, Math.round(2 * l / 540 * sr))); Dh2[j] = Dh[j] >> 1; H.push(new Float32Array(M + 1)); ph[j] = (1 + th - f) % 1; });
+      T0 = new Float32Array(M + 1); T1 = new Float32Array(M + 1); It = new Float32Array(M + 1); dT = Math.min(M - 2, Math.round(2 * k.roura / 470 * sr)); dT2 = dT >> 1; dI = Math.max(4, Math.round(2 * k.saniL / 345 * sr));
+      lp(mu0, k.tlum, 0.8); lp(mu1, k.tlum, 0.8); bp(sa, k.saniF, 1.1); for (const f of te) pk(f, k.telo[0], 1.1, k.telo[1]); for (const f of hr) pk(f, k.hrud[0], 1.0, k.hrud[1]); bp(od, 2600, 1.2); bp(tu, 5200, 2.5); boost = palivo = 0; odT = 9;
+    },
+    // ot = otáčky motoru, plyn 0–1, dopler = násobek výšky (projíždějící auto)
+    ridi(ot, plyn, dopler = 1) { rpmT = ot; zatT = plyn; dop = dopler; },
+    skoc(ot, plyn) { rpmT = rpm = ot; zatT = zat = plyn; },
+    strih(ms = 55) { strihT = ms / 1000; },   // řazení: výpadek zapalování
+    mezi(ms = 130) { mezT = ms / 1000; },   // meziplyn při podřazení
+    // rána do výfuku (plamen): k = síla
+    rana(k = 1) { const c = 1 + (rnd() * 3 | 0); let t = 0; for (let i = 0; i < c; i++) { O.bum(k * (0.6 + rnd() * 0.6), t); t += 0.02 + rnd() * 0.07; } },
+    bum(k, zp) { for (let i = 0; i < 6; i++) if (pv[i] < 0.001 && pc[i] <= 0) { pv[i] = k; pd[i] = Math.exp(-1 / ((0.0016 + rnd() * 0.0032) * sr)); pc[i] = 1 + (zp * sr | 0); pb[i] = rnd() < 0.5 ? 0 : 1; return; } },
+    stav: () => ({ rpm, zat, boost, palivo }),
+    plni(L, R, len) {
+      if (!K) { L.fill(0); if (R) R.fill(0); return; }
+      const dt = B / sr, dve = K.dve, xh = K.krizeni, rT = K.odrazR, cel = K.max;
+      for (let i = 0; i < len; i++) {
+        if (i % B === 0) {
+          rpm += (rpmT - rpm) * (1 - Math.exp(-dt / 0.028)); const zc = mezT > 0 ? Math.max(0.55, zatT) : zatT; if (mezT > 0) mezT -= dt; zat += (zc - zat) * (1 - Math.exp(-dt / (zc > zat ? 0.03 : 0.05)));
+          lov += (-lov * 1.6 + sum() * 9 * Math.sqrt(B / 16)) * dt; const u = Math.min(1.1, rpm / cel);
+          // omezovač a řazení: chvíli bez paliva
+          let pal = 1; if (zatT > 0.85 && rpmT > cel * 0.985) { limT += dt; if (limT % 0.074 < 0.034) pal = 0; } else limT = 0; if (strihT > 0) { strihT -= dt; pal = 0; }
+          const chod = rpm < K.volno * 1.7 ? 0.25 : 0.25 - 0.08 * Math.min(1, (rpm - K.volno * 1.7) / (cel * 0.2));   // volnoběh má palivo, brzdění motorem skoro ne
+          amp = (pal ? chod + (1 - chod) * Math.pow(zat, 0.8) : 0.05) * (0.72 + 0.4 * u); if (limT > 0 && !pal && rnd() < 0.05 * K.bouch) O.bum(0.7, 0);
+          const Tb = Math.min(0.0019, Math.max(0.00016, 0.0006 * Math.sqrt(4000 / rpm) * K.sirka)); dk = Math.exp(-1 / (Tb * 1.5 * sr)); ka = 1 - Math.exp(-1 / (0.00011 * K.celo * (1.6 - 0.6 * zat) * sr));
+          sumK = K.sum * (0.35 + 0.65 * zat); prut = u * (0.25 + 0.75 * zat);
+          // střílení při ubrání plynu ve vyšších otáčkách (nespálené palivo ve výfuku)
+          if (zat > 0.6) palivo = Math.min(1, palivo + dt * 2.5); else if (zat < 0.15) { if (palivo > 0 && u > 0.38 && rnd() < dt * 17 * K.bouch * u * palivo) O.bum((0.25 + rnd() * 0.75) * (0.5 + K.bouch * 0.5), 0); palivo = Math.max(0, palivo - dt * 0.75); }
+          // turbo: roztáčí se pod plynem, po ubrání odfoukne přetlak
+          if (K.turbo) { const c = zat * Math.min(1, Math.max(0, (u - 0.24) / 0.4)); boost += (c - boost) * dt * (c > boost ? K.nabeh : 3.2); if (odT > 1.2 && boost > 0.42 && zat < 0.35 && zatT < 0.1) { odT = 0; odK = boost; boost *= 0.45; } if (odT < 1.3) { odT += dt; bp(od, K.stu ? 900 + 1500 * Math.exp(-odT * 4) : 1500 + 2600 * Math.exp(-odT * 7), K.stu ? 2.2 : 0.9); } }
+        }
+        const d = rpm * (1 + lov * (rpm < K.volno * 1.6 ? 0.02 : 0.004)) * dop / 120 / sr; th += d; if (th >= 1) th -= 1;
+        let b0 = 0, b1 = 0, sani = 0; const bily = sum(); lh += (bily - lh) * 0.32; lm += (lh - lm) * 0.32;
+        for (let j = 0; j < n; j++) {
+          let p = ph[j] + d;
+          if (p >= 1) { p -= 1; const nk = K.nerov * (rpm < K.volno * 1.7 ? 2.2 : 1); A[j] = amp * (1 + sum() * nk) * 1.5; s1[j] += A[j]; mech = Math.max(mech, 0.5 + rnd() * 0.5); }   // otevření výfukového ventilu
+          ph[j] = p; s1[j] *= dk; s2[j] += (s1[j] - s2[j]) * ka; let q = s2[j];   // strmé čelo, pozvolný doběh
+          if (p < 0.27) { const h = p / 0.27, y = 4 * h * (1 - h); q += 0.085 * A[j] * y * y; }   // píst vytlačí zbytek
+          q += q * lm * sumK * 2.6;
+          const o = H[j], v = o[(w - Dh[j]) & M]; hl[j] += (v - hl[j]) * 0.42; o[w] = q + K.odrazS * hl[j];
+          const vy = o[(w - Dh2[j]) & M]; if (Ba[j]) b1 += vy; else b0 += vy;
+          if (K.sani && p > 0.5 && p < 0.77) { const h = (p - 0.5) / 0.27; sani += h * (1 - h) * 4; }
+        }
+        for (let k = 0; k < 6; k++) { if (pc[k] > 0) { pc[k]--; if (!pc[k]) { if (pb[k] && dve) b1 += pv[k] * 6; else b0 += pv[k] * 6; } } else if (pv[k] > 0.001) { const x = pv[k] * (lh * 6 + 1.3); if (pb[k] && dve) b1 += x; else b0 += x; pv[k] *= pd[k]; } else pv[k] = 0; }
+        // spojka mezi větvemi, roura s odrazem od konce, tlumič, vyzáření (konec roury zdůrazní výšky)
+        if (dve) { const m = (b0 + b1) * 0.5; b0 += (m - b0) * xh; b1 += (m - b1) * xh; }
+        let v = T0[(w - dT) & M]; tl0 += (v - tl0) * 0.3; T0[w] = b0 + rT * tl0; let e0 = T0[(w - dT2) & M]; e0 = run(mu0, e0) * K.dutl + e0 * (1 - K.dutl); const y0 = e0 * 0.42 + (e0 - r0) * K.jas; r0 = e0;
+        let y1 = y0; if (dve) { v = T1[(w - dT - 60) & M]; tl1 += (v - tl1) * 0.3; T1[w] = b1 + rT * tl1; let e1 = T1[(w - dT2 - 30) & M]; e1 = run(mu1, e1) * K.dutl + e1 * (1 - K.dutl); y1 = (e1 * 0.42 + (e1 - r1) * K.jas) * K.vaha; r1 = e1; }
+        // sání, ventily, proudění, turbo, kompresor
+        let z = 0; if (K.sani) { const x = It[(w - dI) & M]; iL += (x - iL) * 0.4; It[w] = sani * (1 + lh * 0.5) - 0.62 * iL; z += run(sa, It[w]) * K.sani * (0.08 + 0.92 * zat * zat); }
+        mech *= 0.9975; z += (bily - lh) * mech * 0.012 * K.mech + (lh - lm) * prut * prut * 0.05 * K.sum;
+        if (K.turbo) { tP += PI2 * (2600 + 6800 * boost * K.turboF) * dop / sr; if (tP > PI2) tP -= PI2; z += (Math.sin(tP) * 0.016 + run(tu, bily) * 0.05) * boost * boost * K.turbo; if (odT < 1.2) { const x = run(od, bily) * odK * K.turbo; if (K.stu) { const f = (odT * (19 - 7 * odT)) % 1; z += x * 0.85 * Math.exp(-f * 4.5) * Math.exp(-odT * 3.4); } else z += x * 0.42 * Math.exp(-odT * 6.5) * Math.min(1, odT * 90); } }
+        if (K.kompr) { kom += d * 2 * K.komprN; if (kom > 1e4) kom -= 1e4; const f = kom * PI2; z += (Math.sin(f) + 0.45 * Math.sin(2 * f + 0.7) + 0.2 * Math.sin(3 * f)) * K.kompr * (0.18 + 0.82 * zat) * Math.min(1, rpm / cel * 1.3); }
+        const S = K.sir, l = y0 * (0.5 + S) + y1 * (0.5 - S), p = y1 * (0.5 + S) + y0 * (0.5 - S), g = K.zes * K.vst * (1 + 1.6 * (1 - zat)), u0 = run(hr[0], run(te[0], l)); hy0 = u0 - hx0 + 0.996 * hy0; hx0 = u0; let a = Math.tanh(hy0 * g + z), c = a; if (dve) { const u1 = run(hr[1], run(te[1], p)); hy1 = u1 - hx1 + 0.996 * hy1; hx1 = u1; c = Math.tanh(hy1 * g + z); }
+        a += 0.12 * a * a; c += 0.12 * c * c;   // mírná nesouměrnost: plnější sudé harmonické
+        dcy0 = a - dcx0 + 0.9975 * dcy0; dcx0 = a; L[i] = dcy0 * K.hlas; if (R) { if (dve) { dcy1 = c - dcx1 + 0.9975 * dcy1; dcx1 = c; R[i] = dcy1 * K.hlas; } else R[i] = L[i]; }
+        w = (w + 1) & M;
+      }
+    },
+  };
+  return O;
+}
+
+// ---- motory podle skutečných aut: uspořádání válců a pořadí zapalování určují charakter (rozestupy zážehů ve větvích výfuku)
+const MOTORY = (() => {
+  const rada = (poradi, delky, vetev = () => 0) => { const n = poradi.length; return poradi.map((c, i) => [i / n, vetev(c), delky[(c - 1) % delky.length]]); };
+  const z = { volno: 900, max: 7200, roura: 1.9, tlum: 2600, dutl: 0.6, celo: 1, vst: 1, vaha: 1, sirka: 1, nerov: 0.07, sum: 0.5, odrazS: -0.42, odrazR: -0.5, krizeni: 0, dve: false, sir: 0.5, jas: 1.5, telo: [115, 5], hrud: [420, 2], zes: 0.6, sani: 0.12, saniL: 0.32, saniF: 420, mech: 1, turbo: 0, turboF: 1, nabeh: 2, stu: false, kompr: 0, komprN: 9, bouch: 0.4, hlas: 0.6 };
+  const V8 = [1, 8, 4, 3, 6, 5, 7, 2], leva = (c) => (c % 2 ? 0 : 1);   // klikovka do kříže: ve větvi nestejné rozestupy = bublání
+  const M = {
+    // řadový čtyřválec 2,3 l atmosféra, čtyři klapky: ostrý, kovový, hlasité sání
+    bmw: { v: rada([1, 3, 4, 2], [0.62, 0.66, 0.66, 0.62]), volno: 950, max: 7400, roura: 2.1, tlum: 3200, dutl: 0.5, sirka: 0.9, jas: 1.9, telo: [128, 5], hrud: [560, 3.5], sani: 0.24, saniF: 520, saniL: 0.28, bouch: 0.45, zes: 0.75 },
+    // plochý šestiválec 3,0 l turbo: chraplavé hrkání, dvě větve do jednoho turba
+    p911: { v: rada([1, 6, 2, 4, 3, 5], [0.5, 0.62, 0.74], (c) => (c > 3 ? 1 : 0)), volno: 900, max: 6800, roura: 1.2, tlum: 3300, dutl: 0.48, sirka: 1.1, sum: 0.75, telo: [150, 2], hrud: [520, 7], sani: 0.1, mech: 2.4, turbo: 1, nabeh: 1.1, bouch: 0.7, krizeni: 0.7, dve: true, sir: 0.3, jas: 2.0, vaha: 0.75 },
+    // V8 biturbo s klikovkou do kříže a výfuky pod dveřmi: hluboké bublání
+    g63: { v: rada(V8, [0.55, 0.78, 0.6, 0.7], leva), volno: 700, max: 6600, roura: 1.5, tlum: 2900, dutl: 0.5, sirka: 1.35, nerov: 0.1, telo: [82, 5], hrud: [340, 6], sani: 0.05, turbo: 0.35, nabeh: 1.8, bouch: 0.75, dve: true, sir: 0.45, jas: 1.9, zes: 0.7, vaha: 0.66, celo: 0.85 },
+    // V6 2,9 biturbo: suchý, vrčivý
+    audi: { v: rada([1, 4, 3, 6, 2, 5], [0.5, 0.58, 0.66], (c) => (c > 3 ? 1 : 0)), volno: 800, max: 7000, roura: 2.0, tlum: 3400, dutl: 0.46, telo: [105, 3], hrud: [620, 7], turbo: 0.5, nabeh: 2.4, bouch: 0.8, krizeni: 0.35, dve: true, sir: 0.35, zes: 0.7, jas: 2.0, vaha: 0.8, celo: 0.85 },
+    // rallyový 1,6 turbo s restriktorem a dohořováním: štěkavý, střílí při každém ubrání
+    fabia: { v: rada([1, 3, 4, 2], [0.42, 0.5, 0.54, 0.44]), volno: 1400, max: 7600, roura: 1.3, tlum: 4200, dutl: 0.35, sirka: 0.95, nerov: 0.12, sum: 0.65, jas: 1.8, telo: [140, 4], hrud: [640, 4], sani: 0.05, turbo: 1, stu: true, nabeh: 4.5, bouch: 1.5, zes: 0.85 },
+    fabiars: { v: rada([1, 3, 4, 2], [0.46, 0.6, 0.64, 0.48]), volno: 1450, max: 7900, roura: 1.05, tlum: 5200, dutl: 0.25, sirka: 1.05, nerov: 0.13, sum: 0.7, jas: 1.8, telo: [118, 6], hrud: [600, 5], sani: 0.05, turbo: 1.2, stu: true, nabeh: 5, bouch: 1.9, zes: 1 },
+    // V8 s plochou klikovkou a dvěma turby: vysoký, trhavý, závodní
+    senna: { v: rada([1, 8, 3, 6, 4, 5, 2, 7], [0.4, 0.44, 0.42, 0.46], (c) => (c > 4 ? 1 : 0)), volno: 1050, max: 8500, roura: 0.95, tlum: 5600, dutl: 0.3, sirka: 0.82, jas: 2.0, telo: [150, 3], hrud: [820, 4.5], sani: 0.16, saniF: 700, turbo: 0.55, nabeh: 3, bouch: 1.1, dve: true, sir: 0.3, krizeni: 0.15, zes: 0.85 },
+    // W16 se čtyřmi turby: hladký hluboký proud
+    chiron: { v: Array.from({ length: 16 }, (_, i) => [i / 16, i % 2, [0.5, 0.62, 0.56, 0.7][(i >> 1) % 4]]), volno: 750, max: 6800, roura: 1.6, tlum: 2600, dutl: 0.55, sirka: 1.15, nerov: 0.05, sum: 0.8, telo: [88, 5], hrud: [420, 7], sani: 0.1, turbo: 1.1, nabeh: 1.6, turboF: 0.85, bouch: 0.7, dve: true, sir: 0.4, zes: 0.5, jas: 1.8, vaha: 0.8 },
+    // devítilitrový V8 s kompresorem a otevřenými svody: každý válec je slyšet
+    monster: { v: rada(V8, [0.75, 0.95, 0.82, 0.9], leva), volno: 850, max: 6400, roura: 0.6, tlum: 3400, dutl: 0.35, sirka: 1.6, nerov: 0.18, sum: 0.85, odrazR: -0.35, telo: [70, 5], hrud: [310, 6], sani: 0.04, kompr: 0.13, komprN: 7.5, bouch: 1.2, dve: true, sir: 0.5, zes: 0.9, jas: 2.0, vaha: 0.7 },
+    // plochý šestiválec 4,0 atmosféra do devíti tisíc: sání a ječivý výfuk
+    corsa: { v: rada([1, 6, 2, 4, 3, 5], [0.44, 0.48, 0.52], (c) => (c > 3 ? 1 : 0)), volno: 1000, max: 9000, roura: 1.0, tlum: 5200, dutl: 0.32, sirka: 0.85, jas: 2.3, telo: [160, 3], hrud: [700, 5], sani: 0.26, saniF: 640, saniL: 0.24, bouch: 0.7, krizeni: 0.5, dve: true, sir: 0.25, zes: 0.85 },
+    // desetiválec: nástup do křiku
+    falco: { v: rada([1, 6, 5, 10, 2, 7, 3, 8, 4, 9], [0.42, 0.45, 0.48, 0.45, 0.42], (c) => (c > 5 ? 1 : 0)), volno: 1000, max: 8700, roura: 1.1, tlum: 5400, dutl: 0.32, sirka: 0.8, jas: 2.4, telo: [135, 4], hrud: [900, 5], sani: 0.24, saniF: 760, saniL: 0.22, bouch: 1.1, krizeni: 0.25, dve: true, sir: 0.3, zes: 0.75 },
+    // V6 biturbo v těžkém SUV
+    rocca: { v: rada([1, 6, 3, 5, 2, 4], [0.52, 0.66, 0.6], (c) => (c > 3 ? 1 : 0)), volno: 780, max: 6700, roura: 2.2, tlum: 2900, dutl: 0.52, sirka: 1.15, telo: [98, 4], hrud: [520, 7], turbo: 0.6, nabeh: 2.2, bouch: 0.8, dve: true, sir: 0.4, krizeni: 0.2, zes: 0.7, jas: 1.9, vaha: 0.8 },
+    // malý turbo tříválec: lichý, vrčí
+    livia: { v: rada([1, 3, 2], [0.44, 0.5, 0.56]), volno: 950, max: 7000, roura: 1.6, tlum: 3000, dutl: 0.5, sirka: 1.05, nerov: 0.1, telo: [125, 6], hrud: [560, 5], sani: 0.12, turbo: 0.9, stu: true, nabeh: 3, bouch: 0.9, zes: 0.85, jas: 1.8 },
+    // závodní dodávka: velký turbo čtyřválec s dlouhým výfukem
+    borgo: { v: rada([1, 3, 4, 2], [0.6, 0.76, 0.8, 0.64]), volno: 800, max: 5600, roura: 2.8, tlum: 2400, dutl: 0.68, sirka: 1.3, nerov: 0.12, sum: 0.65, telo: [92, 5], hrud: [430, 6], mech: 2.6, turbo: 1.2, stu: true, nabeh: 2, bouch: 0.6, zes: 0.75, jas: 1.8 },
+    // formule: V6 1,6 turbo hybrid, rozevření 90° = nestejné rozestupy 90/150
+    f1: { v: [[0, 0, 0.36], [0.125, 1, 0.38], [1 / 3, 0, 0.4], [1 / 3 + 0.125, 1, 0.36], [2 / 3, 0, 0.38], [2 / 3 + 0.125, 1, 0.4]], volno: 4200, max: 12500, roura: 0.7, tlum: 7000, dutl: 0.15, sirka: 0.75, nerov: 0.05, sum: 0.45, odrazR: -0.4, jas: 1.8, telo: [200, 3], hrud: [1300, 5], sani: 0.12, saniF: 1100, saniL: 0.16, turbo: 0.9, turboF: 1.25, nabeh: 6, bouch: 0.8, krizeni: 0.9, dve: true, sir: 0.1, zes: 1.05 },
+  };
+  const KAL = {bmw: [3.238, 0.775], p911: [4.666, 0.85], g63: [2.2, 1.118], audi: [4.625, 0.82], fabia: [3.03, 0.703], fabiars: [2.746, 0.73], senna: [4.598, 0.753], chiron: [2.313, 0.944], monster: [2.073, 1.018], corsa: [5.692, 0.688], falco: [3.183, 0.798], rocca: [3.585, 0.996], livia: [2.986, 0.919], borgo: [2.724, 0.868], f1: [7.384, 0.503]};   // [zesílení před zkreslením, hlasitost] – vyrovnáno měřením
+  for (const k in M) M[k] = { ...z, ...M[k], vst: KAL[k][0], hlas: KAL[k][1] }; return M;
+})();
+// otáčky hry (1 000–7 600) → skutečné otáčky daného motoru
+const motorOt = (m, r) => m.volno + (r - 1000) / 6600 * (m.max - m.volno);
+// Procesor pro audio vlákno. Slabý telefon: když výpočet nestíhá, počítá se poloviční vzorkování, a když ani to nestačí, ohlásí se
+// „pomaly“ a hra se vrátí ke smyčkám. Bez zpráv z hry se za 0,6 s zastaví (pauza, menu), ať nežere baterii.
+function motorProcesor() {
+  registerProcessor('motor', class extends AudioWorkletProcessor {
+    constructor() {
+      super(); this.zije = true; this.hraje = this.cas = this.blok = this.zle = this.pL = this.pR = 0; this.tur = null; this.rychlost(1);
+      this.port.onmessage = ({ data: d }) => {
+        const J = this.J; if (d.k) { this.k = d; J.nastav(d.k); this.tur = null; }
+        if (d.r) { J.ridi(d.r[0], d.r[1], d.r[2]); this.hraje = sampleRate * 0.6; this.tur = null; }
+        if (d.s) J.strih(d.s); if (d.m) J.mezi(); if (d.b) J.rana(d.b); if (d.tur) { this.tur = { t: 0, v: d.k.volno, m: d.k.max }; this.hraje = sampleRate * 2; J.skoc(d.k.volno, 0); } if (d.konec) this.zije = false;
+      };
+    }
+    rychlost(p) { this.pul = p; this.J = motorJadro(sampleRate / p); this.a = new Float32Array(128); this.b = new Float32Array(128); if (this.k) this.J.nastav(this.k.k); }
+    process(vstup, [o]) {
+      if (this.hraje <= 0) return this.zije;
+      const L = o[0], R = o[1], n = L.length, t0 = Date.now(); this.hraje -= n;
+      if (this.tur) { const T = this.tur, t = T.t += n / sampleRate, s = T.m - T.v, k = t < 0.1 ? 0 : t < 0.42 ? (t - 0.1) / 0.32 * 0.62 : t < 0.72 ? 0.62 - (t - 0.42) / 0.3 * 0.36 : t < 1.02 ? 0.26 + (t - 0.72) / 0.3 * 0.62 : Math.max(0, 0.88 * Math.exp(-(t - 1.02) * 3.4) - 0.02); this.J.ridi(T.v + s * k, (t > 0.1 && t < 0.42) || (t > 0.72 && t < 1.02) ? 1 : 0); }   // výběr auta v menu: dvakrát zatúruje
+      if (this.pul === 1) this.J.plni(L, R, n); else { const m = n >> 1, a = this.a, b = this.b; this.J.plni(a, b, m); for (let i = 0; i < m; i++) { L[2 * i] = (this.pL + a[i]) / 2; L[2 * i + 1] = this.pL = a[i]; if (R) { R[2 * i] = (this.pR + b[i]) / 2; R[2 * i + 1] = this.pR = b[i]; } } }
+      this.cas += Date.now() - t0;
+      if (++this.blok >= 400) { const z = this.cas / (this.blok * n / sampleRate * 1000); this.cas = this.blok = 0; this.zle = z > 0.45 ? this.zle + 1 : 0; if (this.zle > 1) { this.zle = 0; if (this.pul === 1) { const s = this.J.stav(); this.rychlost(2); this.J.skoc(s.rpm, s.zat); this.port.postMessage('pul'); } else { this.hraje = 0; this.port.postMessage('pomaly'); } } }
+      return this.zije;
+    }
+  });
+}
+// načte procesor do daného kontextu (jednou); vrátí true/false
+function motorNacti(ctx) {
+  return ctx.motorOk || (ctx.motorOk = (async () => {
+    if (!ctx.audioWorklet || typeof AudioWorkletNode === 'undefined') return false;
+    const t = `${motorJadro}\n(${motorProcesor})();`;
+    for (const u of [() => URL.createObjectURL(new Blob([t], { type: 'text/javascript' })), () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(t)]) { try { await ctx.audioWorklet.addModule(u()); ctx.motorJde = true; return true; } catch (e) { /* zkusit druhou cestu */ } }
+    return false;
+  })());
+}
+// jeden živý motor zapojený do zvukového grafu
+class MotorHlas {
+  constructor(ctx, kam) {
+    this.n = new AudioWorkletNode(ctx, 'motor', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }); this.n.connect(kam); this.id = null; this.vadny = false;
+    this.n.port.onmessage = ({ data }) => { this.stav = data; if (data === 'pomaly') this.vadny = true; }; this.n.onprocessorerror = () => { this.vadny = true; };
+  }
+  posli(z) { this.n.port.postMessage(z); }
+  hraj(id, rpm, plyn, dopler = 1) { const m = MOTORY[id]; if (this.id !== id) { this.id = id; this.posli({ k: m }); } this.posli({ r: [motorOt(m, rpm), plyn, dopler] }); }
+  tur(id) { this.id = id; this.posli({ k: MOTORY[id], tur: 1 }); }
+}
+// který motor má auto (null = nemá spalovací motor)
+const motorAuta = (id, formule) => formule ? 'f1' : MOTORY[id] ? id : id === 'rover' ? null : 'bmw';
+
 // iOS po přepnutí do jiné aplikace zvuk pozastaví („suspended“ nebo „interrupted“) a sám ho neobnoví: hra ho obnoví
 // po návratu a znovu při každém dotyku, dokud zase nehraje (iOS obnovení často povolí jen z gesta)
 // Jeden společný AudioContext pro motor i zvuky menu. Vznikne při prvním dotyku či klávese (v gestu), takže ho telefon
@@ -10696,7 +10869,7 @@ let audioShared = null;
 function audioCtx() {
   if (audioShared && audioShared.state !== 'closed') return audioShared;
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-  try { audioShared = new C(); } catch (e) { audioShared = null; }
+  try { audioShared = new C(); motorNacti(audioShared).catch(() => {}); } catch (e) { audioShared = null; }
   return audioShared;
 }
 const audioWake = () => {
@@ -10759,6 +10932,11 @@ const UIS = {
   // krátké vytočení motoru při výběru auta / týmu (pila přes zkreslení, otáčky nahoru a dolů)
   rev(f1 = false) {
     const c = this.ready(); if (!c) return;
+    const mid = motorAuta(saved.car, f1);
+    if (c.motorJde && mid && !(this.mot && this.mot.vadny)) {   // živý motor vybraného auta
+      if (!this.mot) { this.motG = c.createGain(); this.motG.connect(c.destination); this.mot = new MotorHlas(c, this.motG); }
+      const g = this.motG.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.24, t, 0.03); g.setTargetAtTime(0, t + 1.35, 0.16); this.mot.tur(mid); return;
+    }
     const t = c.currentTime + 0.01, o = c.createOscillator(), o2 = c.createOscillator(), ws = c.createWaveShaper(), lp = c.createBiquadFilter(), g = c.createGain();
     const cv = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; cv[i] = Math.tanh(x * 3); } ws.curve = cv;
     const b0 = f1 ? 260 : 70, b1 = f1 ? 760 : 210;
@@ -10845,6 +11023,7 @@ function tunnelAt(i) {
   const r = (((td.S[i] - td.S[td.startIdx]) % td.length) + td.length) % td.length;
   return r > st.tunnel[0] && r < st.tunnel[1];
 }
+const MOTOR_HLAS = 0.5;   // hlasitost živého motoru (plný plyn stejně hlasitý jako dřív smyčky)
 const Sound = {
   ctx: null, on: saved.sound, loops: [],
   // smyčky se počítají po kouscích ještě před startem, aby první rozjezd necukl
@@ -10881,7 +11060,8 @@ const Sound = {
       const eg = ctx.createGain(); eg.gain.value = 0; eg.connect(comp);
       const shift = ctx.createGain(); shift.gain.value = 1; shift.connect(eg);
       // barva motoru podle auta: rezonance (peaking) mezi tónovou clonou a řazením
-      const tone = ctx.createBiquadFilter(); tone.type = 'peaking'; tone.frequency.value = 180; tone.Q.value = 1; tone.gain.value = 0; tone.connect(shift);
+      const stary = ctx.createGain(); stary.connect(shift); this.stary = stary; this.staryHraje = true;   // smyčky a oscilátory: záloha za živý motor
+      const tone = ctx.createBiquadFilter(); tone.type = 'peaking'; tone.frequency.value = 180; tone.Q.value = 1; tone.gain.value = 0; tone.connect(stary);
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000; lp.Q.value = 0.7; lp.connect(tone);
       this.tone = tone;
       this.layers = [];
@@ -10923,7 +11103,7 @@ const Sound = {
       this.turbo = osc('sine'); this.whine = osc('triangle');
       // formule: vysoko vytáčený šestiválec (pila na frekvenci zážehů a dvojnásobku, pod tím hrubší čtverec),
       // zkreslení a rezonance dávají kovový řev; mírné chvění otáček jako u skutečného motoru
-      const f1 = ctx.createGain(); f1.gain.value = 0; f1.connect(shift);
+      const f1 = ctx.createGain(); f1.gain.value = 0; f1.connect(stary);
       const f1lp = ctx.createBiquadFilter(); f1lp.type = 'lowpass'; f1lp.frequency.value = 6000; f1lp.Q.value = 0.8; f1lp.connect(f1);
       const f1pk = ctx.createBiquadFilter(); f1pk.type = 'peaking'; f1pk.frequency.value = 1900; f1pk.Q.value = 1.2; f1pk.gain.value = 7; f1pk.connect(f1lp);
       const ws = ctx.createWaveShaper(); const cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = (i / 511.5) - 1; cv[i] = Math.tanh(x * 2.6) / Math.tanh(2.6); } ws.curve = cv; ws.oversample = '2x'; ws.connect(f1pk);
@@ -10943,15 +11123,25 @@ const Sound = {
       const oppO = [['sawtooth', 1, 0.5], ['sawtooth', 2.01, 0.3], ['square', 0.5, 0.2]].map(([type, mul, g0]) => {
         const o = ctx.createOscillator(); o.type = type; const g = ctx.createGain(); g.gain.value = g0; o.connect(g); g.connect(oppWs); o.start(); return { o, mul };
       });
-      Object.assign(this, { eg, lp, shift, boost: 0, lastT: ctx.currentTime, lastGear: 1, lastThr: 0, f1, f1o, f1pk, opp, oppO });
+      Object.assign(this, { eg, lp, shift, boost: 0, lastT: ctx.currentTime, lastGear: 1, lastThr: 0, f1, f1o, f1pk, opp, oppO, oppLp });
+      motorNacti(ctx).then((ok) => { if (ok && this.ctx === ctx) { this.motG = ctx.createGain(); this.motG.gain.value = 0; this.motG.connect(shift); this.motor = new MotorHlas(ctx, this.motG); } }).catch(() => {});
     } catch (e) { this.ctx = null; }
+  },
+  // přepnutí mezi živým motorem a smyčkami (odpojené smyčky se nepočítají)
+  prepoj(ziv) {
+    if (this.staryHraje === !ziv) return; this.staryHraje = !ziv; const t = this.ctx.currentTime;
+    if (this.motG) this.motG.gain.setTargetAtTime(ziv ? 1 : 0, t, 0.05);
+    this.stary.gain.setTargetAtTime(ziv ? 0 : 1, t, 0.05); clearTimeout(this.prepT);
+    if (ziv) this.prepT = setTimeout(() => this.stary.disconnect(), 400); else this.stary.connect(this.shift);
   },
   setOn(v) { this.on = v; if (this.master) this.master.gain.setTargetAtTime(v ? 0.5 : 0, this.ctx.currentTime, 0.05); },
   update(rpm, thr, speed, loose, slip, off, air, brake, f1) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime, dt = Math.min(0.1, Math.max(0, t - this.lastT));
     this.lastT = t;
-    if (this.f1) {
+    const mid = motorAuta(saved.car, f1), ziv = this.ziv = !!(this.motor && !this.motor.vadny && mid); this.prepoj(ziv);
+    if (ziv) this.motor.hraj(mid, rpm, clamp(thr, 0, 1));
+    if (this.f1 && !ziv) {
       // otáčky formule 4 500–12 500 za minutu, tři zážehy na otáčku
       const fr = 4500 + clamp((rpm - 1000) / 6600, 0, 1.1) * 8000, f0 = (fr / 60) * 3;
       this.f1.gain.setTargetAtTime(f1 ? 0.35 + thr * 0.55 : 0, t, 0.04);
@@ -10964,7 +11154,7 @@ const Sound = {
     const ld = clamp(thr, 0, 1);
     const mixK = f1 ? 0.3 : 1; // u formule je běžný motor jen podkladem pod řevem šestiválce
     const ec = ENGINE_CHAR[saved.car] || ENGINE_CHAR.bmw;
-    for (const l of this.layers) {
+    if (!ziv) for (const l of this.layers) {
       const k = R.indexOf(l.r);
       const wr = k === i ? Math.cos(w * Math.PI / 2) : k === i + 1 ? Math.sin(w * Math.PI / 2) : 0;
       const wl = l.load ? Math.sin(ld * Math.PI / 2) : Math.cos(ld * Math.PI / 2);
@@ -10973,10 +11163,13 @@ const Sound = {
     }
     this.lp.frequency.setTargetAtTime((900 + rpm * 0.35 + thr * 2600) * ec.lp, t, 0.04);
     this.tone.frequency.setTargetAtTime(ec.f, t, 0.2); this.tone.gain.setTargetAtTime(ec.g * (0.6 + 0.4 * thr), t, 0.1);
-    this.eg.gain.setTargetAtTime((0.16 + thr * 0.12 + (rpm / 7600) * 0.06) * ec.vol * (this.inTunnel ? 1.25 : 1), t, 0.05);
+    this.eg.gain.setTargetAtTime((ziv ? MOTOR_HLAS : (0.16 + thr * 0.12 + (rpm / 7600) * 0.06) * ec.vol) * (this.inTunnel ? 1.25 : 1), t, 0.05);
     // řazení nahoru pod plynem: krátký propad
     const gear = car.gear;
-    if (gear > this.lastGear && thr > 0 && gear > 1) {
+    if (ziv) {   // živý motor: při řazení vypadne zapalování, při podřazení bez plynu dá meziplyn
+      if (gear > this.lastGear && thr > 0 && gear > 1) { this.motor.posli({ s: 55 }); if (rpm > 4000 && Math.random() < 0.6 * MOTORY[mid].bouch) this.motor.posli({ b: 0.6 }); }
+      else if (gear < this.lastGear && gear > 0 && thr < 0.2 && rpm > 2400) this.motor.posli({ m: 1 });
+    } else if (gear > this.lastGear && thr > 0 && gear > 1) {
       this.shift.gain.cancelScheduledValues(t);
       this.shift.gain.setTargetAtTime(0.25, t, 0.012);
       this.shift.gain.setTargetAtTime(1, t + 0.08, 0.04);
@@ -10986,11 +11179,11 @@ const Sound = {
     // turbo: roztáčí se pod plynem ve vyšších otáčkách, po ubrání odfoukne
     const want = thr > 0 ? clamp((rpm - 2600) / 4400, 0, 1) : 0;
     this.boost += (want - this.boost) * Math.min(1, dt * (want > this.boost ? 1.6 : 5));
-    if (this.lastThr > 0 && thr === 0 && this.boost > 0.45) this.blowOff(this.boost);
+    if (!ziv && this.lastThr > 0 && thr === 0 && this.boost > 0.45) this.blowOff(this.boost);
     this.lastThr = thr;
     this.turbo.o.frequency.setTargetAtTime(2300 + this.boost * 3200, t, 0.05);
-    this.turbo.g.gain.setTargetAtTime(this.boost * this.boost * 0.012, t, 0.05);
-    this.intake.gain.setTargetAtTime(thr * (0.03 + this.boost * 0.05), t, 0.05);
+    this.turbo.g.gain.setTargetAtTime(ziv ? 0 : this.boost * this.boost * 0.012, t, 0.05);
+    this.intake.gain.setTargetAtTime(ziv ? 0 : thr * (0.03 + this.boost * 0.05), t, 0.05);
     this.whine.o.frequency.setTargetAtTime(Math.max(60, (rpm / 60) * 7.5), t, 0.03);
     this.whine.g.gain.setTargetAtTime(Math.min(1, speed / 25) * (0.004 + thr * 0.007), t, 0.08);
     const sp = Math.min(1, speed / 45);
@@ -11038,7 +11231,7 @@ const Sound = {
     this.squeal.f.frequency.setTargetAtTime(sf * 1.4, t, 0.08);
     this.skid.gain.setTargetAtTime(Math.min(0.32, (loose ? 0.08 : 0.35) * (air ? 0 : slip) + brk * 0.1), t, 0.05);
     // omezovač otáček: výpadky zapalování, když motor naráží na maximum
-    if (thr > 0.9 && rpm > ENGINE_RPM[ENGINE_RPM.length - 1] * 0.985) {
+    if (!this.ziv && thr > 0.9 && rpm > ENGINE_RPM[ENGINE_RPM.length - 1] * 0.985) {   // (živý motor má omezovač v sobě)
       this.limT = (this.limT || 0) + dt;
       if (this.limT > 0.06) { this.limT = 0; this.limOn = !this.limOn; }
       if (this.limOn) this.eg.gain.setTargetAtTime(0.05, t, 0.004);
@@ -11064,8 +11257,16 @@ const Sound = {
     if (!this.ctx || !this.opp) return;
     const t = this.ctx.currentTime;
     const fr = 6500 + clamp(speed / 80, 0, 1) * 5500, f0 = (fr / 60) * 3 * (343 / (343 - clamp(vClose, -80, 80)));
+    const zv = this.ziv && dist < 250 && !/low|potato/.test(saved.quality) && !(this.oppM && this.oppM.vadny);   // slabší zařízení: soupeř zůstane jednoduchý
+    if (zv) {
+      if (!this.oppM) this.oppM = new MotorHlas(this.ctx, this.opp);
+      const v = clamp(speed / 92, 0, 1), st = [0, 0.26, 0.38, 0.5, 0.62, 0.74, 0.87, 1.01]; let i = 1; while (i < 7 && v > st[i]) i++;   // sedm převodů: otáčky podle rychlosti
+      const pl = speed < (this.oppV ?? speed) - 0.05 ? 0.05 : 1; this.oppV = speed; if (this.oppG && i > this.oppG) this.oppM.posli({ s: 45 }); this.oppG = i;
+      this.oppM.hraj('f1', 1000 + 6600 * clamp(v / st[i], 0.3, 0.98), pl, 343 / (343 - clamp(vClose, -80, 80)));
+    }
+    if (this.oppZ !== zv) { this.oppZ = zv; if (zv) this.oppLp.disconnect(); else this.oppLp.connect(this.opp); }
     for (const { o, mul } of this.oppO) o.frequency.setTargetAtTime(f0 * mul, t, 0.05);
-    this.opp.gain.setTargetAtTime(dist < 250 ? 0.3 / (1 + dist / 8) : 0, t, 0.06);
+    this.opp.gain.setTargetAtTime(dist < 250 ? (zv ? 0.55 : 0.3) / (1 + dist / 8) : 0, t, 0.06);
     if (this.oppPan) this.oppPan.pan.setTargetAtTime(clamp(pan, -1, 1) * Math.min(1, 25 / (dist + 6)), t, 0.08); // soupeř vlevo se ozve vlevo
   },
   // policejní siréna: dva tóny střídavě (650 / 870 Hz po 0,62 s), pila s obdélníkem přes zkreslení a pásmovou propust
@@ -11363,6 +11564,7 @@ const Sound = {
   // prskání výfuku po ubrání plynu: několik ran za sebou, každá jinak
   pop(strength = 1) {
     if (!this.ctx) return;
+    if (this.ziv) { this.motor.posli({ b: strength }); return; }
     let at = this.ctx.currentTime;
     const n = strength < 0.5 ? 1 : 2 + Math.floor(Math.random() * 3);
     for (let k = 0; k < n; k++) {
@@ -30891,7 +31093,7 @@ if (hot) { try { hot.snapshot(() => ({ stageIdx: G.sel })); } catch (e) { /* nic
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data || {} : {});
 
 // pro ladění
-window.__rally = { COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, roverModel, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
+window.__rally = { MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, roverModel, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
 })();
 
 </script>
