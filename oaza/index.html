@@ -1395,7 +1395,7 @@ const BUD={
   vez:{jm:'Dělová věž',pop:'Drží pěchotu i tanky dál od základny.',cena:150,cas:7,hp:420,w:1,h:1,en:-10,vid:28,nut:['radar'],obr:1,vezb:1,zbr:'kan',dmg:22,cd:13,dos:25,let:60},
   rakvez:{jm:'Raketová věž',pop:'Dostřelí nejdál. Bez energie nestřílí.',cena:300,cas:10,hp:440,w:1,h:1,en:-25,vid:34,nut:['tovarna'],obr:1,vezb:1,zbr:'rak',dmg:36,cd:22,dos:34,let:28,proud:1},
   // --- jen Treehunt, chování je ve stavby.js ---
-  skolka:{jm:'Lesní školka',pop:'Sází kolem sebe nové stromy. Náklaďák je kácí, až vyrostou.',cena:250,cas:10,hp:380,w:2,h:2,en:-10,vid:18,nut:['rafinerie'],les:1},
+  skolka:{jm:'Lesní školka',pop:'Sází kolem sebe nové stromy. Náklaďák je kácí, až vyrostou.',cena:250,cas:10,hp:380,w:2,h:2,en:-10,vid:18,nut:['rafinerie'],les:1,teren:1,dal:16,mimo:1},
   lanovka:{jm:'Lanovka na klády',pop:'Postav ji u lesa. Náklaďák u ní složí dřevo a to odjede po laně na pilu.',cena:250,cas:8,hp:300,w:1,h:1,en:-10,vid:20,nut:['rafinerie'],obr:1,les:1,teren:1,dal:26,kPile:1},
   baterie:{jm:'Baterie z vraků',pop:'Schová proud navíc a pustí ho, když energie chybí.',cena:200,cas:8,hp:360,w:2,h:2,en:0,vid:14,nut:['vetrnik'],les:1},
   past:{jm:'Ostnatá past',pop:'Soupeř ji nevidí, dokud do ní nevjede. Vydrží tři zásahy. Táhni prstem.',cena:50,cas:2,hp:90,w:1,h:1,en:0,vid:4,nut:['radar'],obr:1,les:1,teren:1,dal:16,past:1},
@@ -1428,10 +1428,10 @@ class Svet{
       let q=c(-10,-16);this.dejJedn(p,this.smi('tank')?'tank':'ctyrka',q[0],q[1]);q=c(11,-16);this.dejJedn(p,'ctyrka',q[0],q[1]);q=c(0,-19);this.dejJedn(p,'vojak',q[0],q[1]);q=c(4,-19);this.dejJedn(p,'vojak',q[0],q[1]);}
     this.kvety=[];for(let p=0;p<2;p++)for(const k of this.pole.MI[p].kvety)this.kvety.push({x:p?MN-k[0]:k[0],z:p?MN-k[1]:k[1],on:1});
     this.cerv=this.o.cerv?{j:1,k:'cerv',id:-1,p:-1,x:MN/2,z:MN/2,a:0,hp:900,st:'spi',cas:2600,tg:0,sn:0,hl:0}:null;
-    this.boure=[];this.prepoctiNav(true);this.prepoctiVidet();this.ucty();return this;
+    this.boure=[];this.prepoctiNav(true);if(this.o.les)this.sudyNavic();this.prepoctiVidet();this.ucty();return this;
   }
   priprav(){const n=MT*MT;this.zab=new Int32Array(n);this.pru=new Uint8Array(n);this.cen=new Float32Array(n);this.komp=new Int16Array(n);this.komp1=new Int16Array(n);this.br=new Uint8Array(n);this.navV=1;
-    this.prek=new Uint8Array(n);this.mostT=new Uint8Array(n);this.sk=new Uint8Array(n);this.mista=[];this.mosty=[];this.ohne=[];   // jen Treehunt: překážky, mosty, sazenice
+    this.prek=new Uint8Array(n);this.mostT=new Uint8Array(n);this.sk=new Uint8Array(n);this.mista=[];this.mosty=[];this.ohne=[];this.vrak=[];this.stromy=[];this.klady=[];this.vrT=new Uint8Array(n);   // jen Treehunt: překážky, mosty, sazenice
     this.vid=[new Uint8Array(n),new Uint8Array(n)];this.zna=[new Uint8Array(n),new Uint8Array(n)];this.znaB=[{}, {}];this.cesty=new Map();this.mr=new Int32Array(n);this.podle=new Map();this.vody=new Float32Array(n);}
   rnd(){this.rs=(this.rs+0x6D2B79F5)|0;let t=Math.imul(this.rs^this.rs>>>15,1|this.rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
   id(i){return this.podle.get(i);}
@@ -1439,7 +1439,7 @@ class Svet{
   dejJedn(p,k,x,z,a){const d=JEDN[k],u={id:this.nid++,j:1,k,p,x,z,a:a??(p?DM.PI/2:-DM.PI/2),ta:0,v:0,hp:d.hp,o:'s',gx:x,gz:z,fx:x,fz:z,tg:0,cd:0,nab:0,st:0,cek:0,zas:0,sal:0,nx:x,nz:z,zv:0};u.ta=u.a;this.J.push(u);this.podle.set(u.id,u);return u;}
   dejBudovu(p,k,tx,tz,hned){const d=BUD[k],b={id:this.nid++,j:0,k,p,tx,tz,x:(tx+d.w/2)*TS,z:(tz+d.h/2)*TS,hp:hned?d.hp:d.hp*0.1,pr:hned?1:0,zap:0,cd:0,ta:p?DM.PI/2:-DM.PI/2,tg:0,sal:0,spr:0,fr:[],vp:0,obs:0,nabi:0,rx:-1,rz:-1,voda:0};
     if(d.bra)for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++){const q=this.id(this.zab[(tz+z)*MT+tx+x]);if(q)this.smaz(q);}   // brána do hotové zdi
-    this.B.push(b);this.podle.set(b.id,b);for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++)this.zab[(tz+z)*MT+tx+x]=b.id;this.srovnej(b,d);this.navZmena=true;if(hned||d.past)this.branaNav(b);
+    this.B.push(b);this.podle.set(b.id,b);for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++)this.zab[(tz+z)*MT+tx+x]=b.id;this.srovnej(b,d);this.navZmena=true;if(hned||d.past)this.branaNav(b);if(this.vrak.length)this.zrusVrakyV(b);
     // odstrčit jednotky
     if(!d.past)for(const u of this.J)if(this.uvnitr(b,u.x,u.z,0.5))this.vytlac(u);return b;}
   srovnej(b,d){const P=this.pole,N=MN,x0=b.tx*TS,z0=b.tz*TS,x1=x0+d.w*TS,z1=z0+d.h*TS;let s=0,n=0;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){s+=P.H[z*N+x];n++;}const h=s/n;b.y=h;
@@ -1464,7 +1464,7 @@ class Svet{
   // smí tu stát? vrací '' nebo důvod
   smiStavet(p,k,tx,tz){const d=BUD[k];if(tx<2||tz<2||tx+d.w>MT-2||tz+d.h>MT-2)return 'Mimo bojiště';let bl=false,hm=1e9,hx=-1e9,v=0;const P=this.pole;
     if(!vPulce(p,(tz+d.h/2)*TS,0))return 'Jen na své půlce';
-    for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++){const t=(tz+z)*MT+tx+x;if(this.zab[t]){const q=this.id(this.zab[t]);if(!(d.bra&&q&&q.k==='zed'&&q.p===p))return 'Tady už něco stojí';}if(!this.zna[p][t])return 'Neprozkoumané místo';if(this.prek[t]||this.mostT[t])return 'Tady stavět nejde';if(!P.ROCK[t]&&!d.teren)return 'Stavět jde jen na skále';if(this.vody[t]>0.12)return 'Je tu voda';
+    for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++){const t=(tz+z)*MT+tx+x;if(this.zab[t]){const q=this.id(this.zab[t]);if(!(d.bra&&q&&q.k==='zed'&&q.p===p))return 'Tady už něco stojí';}if(!this.zna[p][t])return 'Neprozkoumané místo';if(this.prek[t]||this.mostT[t])return 'Tady stavět nejde';if(!P.ROCK[t]&&!d.teren)return 'Stavět jde jen na skále';if(d.mimo&&P.ROCK[t])return 'Školka patří ven z tábora, do písku';if(this.vody[t]>0.12)return 'Je tu voda';
       const i=(tz+z)*TS*MN+(tx+x)*TS;for(const q of [0,3,3*MN,3*MN+3]){const h=P.H[i+q];if(h<hm)hm=h;if(h>hx)hx=h;}}
     if(hx-hm>(hradba(k)||d.teren?4:2.4))return 'Moc křivý terén';
     for(const b of this.B){if(b.p!==p||b.pr<=0||BUD[b.k].teren||(d.kPile&&b.k!=='rafinerie'))continue;const e=BUD[b.k],gx=Math.max(b.tx-(tx+d.w),tx-(b.tx+e.w)),gz=Math.max(b.tz-(tz+d.h),tz-(b.tz+e.h)),g=Math.max(gx,gz);if(g<(d.dal||DALEKO))bl=true;}
@@ -1478,7 +1478,7 @@ class Svet{
       case 'jdi':case 'utok':{ // jdi = bez boje, utok = cestou bojuj
         const us=[];for(const i of c.u||[]){const u=moje(i);if(u&&u.j)us.push(u);}if(!us.length)break;us.sort((a,b)=>a.id-b.id);const x=Math.min(MN-8,Math.max(8,+c.x||0)),z=Math.min(MN-8,Math.max(8,+c.z||0));
         let n=0;for(const u of us){const d=JEDN[u.k];let ox=0,oz=0;if(us.length>1){const r=2.6*Math.sqrt(n),a=n*2.39996;ox=r*DM.cos(a);oz=r*DM.sin(a);n++;}
-          u.vez=0;u.o=c.c==='jdi'||!d.zbr?'m':'u';u.gx=x;u.gz=z;u.fx=x+ox;u.fz=z+oz;if(this.blokXZ(u.fx,u.fz,p)){u.fx=x;u.fz=z;}u.tg=0;u.zas=0;u.st=0;u.nav=0;if(u.k==='harvestr'&&this.manaU(x,z)>0){u.o='h';u.mx=x;u.mz=z;u.st=0;}}break;}
+          u.vez=0;if(u.vr)u.vr=0;u.o=c.c==='jdi'||!d.zbr?'m':'u';u.gx=x;u.gz=z;u.fx=x+ox;u.fz=z+oz;if(this.blokXZ(u.fx,u.fz,p)){u.fx=x;u.fz=z;}u.tg=0;u.zas=0;u.st=0;u.nav=0;if(u.k==='harvestr'&&this.manaU(x,z)>0){u.o='h';u.mx=x;u.mz=z;u.st=0;}}break;}
       case 'cil':{const t=this.id(c.t|0);if(!t)break;for(const i of c.u||[]){const u=moje(i);if(u&&u.j&&t.p===p&&this.o.les&&!t.j&&t.pr>=1&&this.cilLes(u,t)){u.vez=0;continue;}if(!u||!u.j||(t.k==='nosic'&&JEDN[u.k].zbr!=='rak'))continue;const d=JEDN[u.k];u.vez=0;
           if(t.p===p){if(!t.j&&t.k==='opravna'&&d.druh!=='p'){u.o='r';u.tg=t.id;u.zas=0;}else if(!t.j&&vykupna(t.k)&&u.k==='harvestr'){u.o='h';u.st=2;u.zas=0;}else{u.o='m';u.gx=u.fx=t.x;u.gz=u.fz=t.z;u.zas=0;}}
           else if(d.zbr){u.o='a';u.tg=t.id;u.zas=0;u.zv=0;}else{u.o='m';u.gx=u.fx=t.x;u.gz=u.fz=t.z;u.zas=0;}}break;}
@@ -1494,7 +1494,7 @@ class Svet{
       case 'sraz':{const b=moje(c.b|0);if(b&&!b.j){b.rx=+c.x;b.rz=+c.z;}break;}
 
       case 'boure':{const b=moje(c.b|0);if(!b||b.k!=='boure'||b.pr<1||b.nabi<1)break;b.nabi=0;const x=Math.min(MN-12,Math.max(12,+c.x)),z=Math.min(MN-12,Math.max(12,+c.z));const dx=x-b.x,dz=z-b.z,l=Math.max(1,DM.hyp(dx,dz));this.boure.push({p,x:x-dx/l*22,z:z-dz/l*22,vx:dx/l*0.32,vz:dz/l*0.32,t:0,T:140,r:17});this.ev.push({t:'boure',x,z,p});break;}
-      case 'ven':case 'most':this.povelLes(p,c);break;
+      case 'ven':case 'most':case 'rozeber':this.povelLes(p,c);break;
       case 'let':this.letPovel(p,c,moje);break;
       case 'vzdat':this.konec(1-p);break;
     }}
@@ -1523,15 +1523,15 @@ class Svet{
   // směrové pole: z každé dlaždice nejlepší krok k cíli; sdílí ho všichni, kdo jedou na stejné místo
   pole2(cil,k,p){const key=cil*64+k+(p===1?2:0);let f=this.cesty.get(key);if(f&&(f.v===this.navV||this.t-f.t<12)){f.u=this.t;return f;}
     if(!f){if(this.cesty.size>70){let o=null,ot=1e9;for(const [q,g] of this.cesty)if(g.u<ot){ot=g.u;o=q;}this.cesty.delete(o);}f={s:new Int16Array(MT*MT),v:0,t:0,u:0};this.cesty.set(key,f);}
-    f.v=this.navV;f.t=this.t;f.u=this.t;const s=f.s;s.fill(-1);const n=MT*MT,D=this._D||(this._D=new Float32Array(n)),hq=this._h||(this._h=new Int32Array(n*6)),{pru,zab,br,cen}=this,moje=p+1;D.fill(1e9);let m=0;
+    f.v=this.navV;f.t=this.t;f.u=this.t;const s=f.s;s.fill(-1);const n=MT*MT,D=this._D||(this._D=new Float32Array(n)),hq=this._h||(this._h=new Int32Array(n*6)),{pru,zab,br,cen,vrT}=this,moje=p+1;D.fill(1e9);let m=0;
     const pus=(t,d)=>{D[t]=d;let i=m++;while(i>0){const p=(i-1)>>1;if(D[hq[p]]<=d)break;hq[i]=hq[p];i=p;}hq[i]=t;};
     const pop=()=>{const r=hq[0],l=hq[--m],d=D[l];let i=0;for(;;){let c=2*i+1;if(c>=m)break;if(c+1<m&&D[hq[c+1]]<D[hq[c]])c++;if(D[hq[c]]>=d)break;hq[i]=hq[c];i=c;}hq[i]=l;return r;};
     const b=zab[cil]?this.id(zab[cil]):null;if(b&&k){const d=BUD[b.k];for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++){const t=(b.tz+z)*MT+b.tx+x;s[t]=t;pus(t,0);}}else{s[cil]=cil;pus(cil,0);}
     while(m>0){const t=pop(),d=D[t],x=t%MT,z=(t/MT)|0;for(let q=0;q<8;q++){const dx=[1,-1,0,0,1,1,-1,-1][q],dz=[0,0,1,-1,1,-1,1,-1][q],X=x+dx,Z=z+dz;if(X<0||Z<0||X>=MT||Z>=MT)continue;const o=Z*MT+X;if(!pru[o]||(zab[o]&&br[o]!==moje&&br[o]!==3))continue;if(q>3){const a=z*MT+X,c=Z*MT+x;if(!pru[a]||(zab[a]&&br[a]!==moje&&br[a]!==3)||!pru[c]||(zab[c]&&br[c]!==moje&&br[c]!==3))continue;}
-        const nd=d+cen[o]*(q>3?1.41421:1);if(nd<D[o]-1e-4&&m<n*6-1){s[o]=t;pus(o,nd);}}}
+        const nd=d+(vrT[o]?cen[o]+5:cen[o])*(q>3?1.41421:1);if(nd<D[o]-1e-4&&m<n*6-1){s[o]=t;pus(o,nd);}}}
     return f;}
   // volná přímka mezi dvěma body?
-  primka(x0,z0,x1,z1,p){const d=DM.hyp(x1-x0,z1-z0),n=Math.ceil(d/1.6);const nx=n?-(z1-z0)/d*1.3:0,nz=n?(x1-x0)/d*1.3:0;for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(this.blokXZ(x+nx,z+nz,p)||this.blokXZ(x-nx,z-nz,p))return false;}return true;}
+  primka(x0,z0,x1,z1,p){const d=DM.hyp(x1-x0,z1-z0),n=Math.ceil(d/1.6);const nx=n?-(z1-z0)/d*1.3:0,nz=n?(x1-x0)/d*1.3:0;for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(this.blokXZ(x+nx,z+nz,p)||this.blokXZ(x-nx,z-nz,p)||this.vrak.length&&this.vrT[this.tXZ(x,z)])return false;}return true;}
   // kam teď mířit, aby jednotka dojela na (gx,gz); b = budova jako cíl
   kudy(u,gx,gz,b){const t0=this.tXZ(u.x,u.z);if(!b&&DM.hyp(gx-u.x,gz-u.z)<40&&this.primka(u.x,u.z,gx,gz,u.p)){u.nx=gx;u.nz=gz;return true;}
     let cil=b?b.tz*MT+b.tx:this.tXZ(gx,gz);const K=this.kompP(u.p);let kk=K[t0];if(!kk){const m=this.nejblizsiVolna(u.x,u.z);if(!m){u.nx=u.x;u.nz=u.z;return false;}u.nx=m[0];u.nz=m[1];return true;}
@@ -1567,7 +1567,7 @@ class Svet{
     return be;}
   // střelba; e střílí na c, z = dělo ve výšce h0
   vystrel(e,d,c,h0){const x=e.x,z=e.z,dx=c.x-x,dz=c.z-z,l=Math.max(0.1,DM.hyp(dx,dz));const cx=c.x,cz=c.z;this.ev.push({t:'vystrel',id:e.id,z:d.zbr,k:e.k,p:e.p,x,zz:z,cx,cz,n:e.sal});
-    const dm=d.dmg*(e.vet?1.3:1);if(d.zbr==='kul'||d.zbr==='zub'){this.zasah(c,dm,d.zbr,e);return;}
+    let dm=d.dmg*(e.vet?1.3:1);if(d.zbr==='kul'&&this.vrak.length){const w=this.kryt(x,z,c);if(w){dm*=0.5;w.hp-=dm*0.4;}}if(d.zbr==='kul'||d.zbr==='zub'){this.zasah(c,dm,d.zbr,e);return;}
     if(d.zbr==='ohn'){if(!c.j||c===this.cerv)this.zasah(c,dm,'ohn',e);for(const u of this.J.slice())if(u.p!==e.p&&u.hp>0&&DM.hyp(u.x-cx,u.z-cz)<3.4)this.zasah(u,dm,'ohn',e);return;}
     let tx=cx,tz=cz;if(d.roz){const a=this.rnd()*DM.T2,r=this.rnd()*d.roz;tx+=DM.cos(a)*r;tz+=DM.sin(a)*r;}
     const T=Math.max(1,Math.round(l/d.let*HZ));this.S.push({id:this.nid++,p:e.p,z:d.zbr,x0:x,z0:z,h0:this.vys(x,z)+h0,x1:tx,z1:tz,vz:c.k==='nosic'?1:0,h1:this.vys(tx,tz)+(c.k==='nosic'?c.h:c.j===0?2:0.8),t:0,T,dmg:dm,r:d.zbr==='kat'?4.6:d.zbr==='rak'?(d.roz?3.2:2.4):1.7,od:e.id,tg:c.id||0,ob:d.zbr==='kat'?l*0.34:d.zbr==='rak'?l*0.16:l*0.012});}
@@ -1580,22 +1580,23 @@ class Svet{
     const t=this.zab[this.tXZ(x,z)];let b=t?this.id(t):null;if(b&&b.p!==p&&b.hp>0)this.zasah(b,dmg,typ,o);
     for(const m of this.mosty)if(m.hp>0&&m.id===(od&&od.tg)&&this.vzd(x,z,m)<r)this.mostZasah(m,dmg*UCINEK[typ].b);
     if(this.cerv&&this.cerv.st==='lovi'&&DM.hyp(this.cerv.x-x,this.cerv.z-z)<r+2.5)this.zasah(this.cerv,dmg,typ,o);
-    for(const k of this.kvety)if(k.on&&DM.hyp(k.x-x,k.z-z)<r+2)this.kvet(k);}
+    for(const k of this.kvety)if(k.on&&DM.hyp(k.x-x,k.z-z)<r+2)this.kvet(k);if(this.o.les)this.vybuchLes(x,z,r,dmg,typ,p);}
   krokStrely(){for(const s of this.S){s.t++;const k=s.t/s.T;
       if(s.vz){const c=this.id(s.tg);if(c&&c.k==='nosic'){s.x1=c.x;s.z1=c.z;s.h1=this.vys(c.x,c.z)+c.h;}if(k>=1){s.konec=1;this.ev.push({t:'dopad',x:s.x1,z:s.z1,z2:s.z,r:s.r,y:s.h1});if(c&&c.k==='nosic')this.zasah(c,s.dmg,s.z,this.id(s.od)||{p:s.p});}continue;}
       const x=s.x0+(s.x1-s.x0)*k,z=s.z0+(s.z1-s.z0)*k;if(s.z==='rak'&&s.tg){const c=this.id(s.tg);if(c&&c.j&&k<0.8){const w=0.14;let dx=c.x-s.x1,dz=c.z-s.z1;const l=DM.hyp(dx,dz);if(l>0&&l<6){const q=Math.min(w*l,0.35)/l;s.x1+=dx*q;s.z1+=dz*q;}}}
       let hit=k>=1;if(s.z==='kan'&&!hit){const y=s.h0+(s.h1-s.h0)*k+0.5;const b=this.zab[this.tXZ(x,z)];if(b){const B=this.id(b);if(B&&B.p!==s.p&&(hradba(B.k)||B.id===s.tg)&&y<B.y+3.5)hit=true;}if(this.vys(x,z)>y+0.5)hit=true;}
+      if(s.z==='kan'&&!hit&&this.vrak.length&&k<0.95){const y=s.h0+(s.h1-s.h0)*k;for(const w of this.vrak)if(DM.hyp(w.x-x,w.z-z)<1.5&&DM.hyp(x-s.x0,z-s.z0)>4&&y<this.vys(x,z)+2.3){hit=true;break;}}
       if(hit){s.konec=1;this.vybuch(x,z,s.r,s.dmg,s.z,s.p,this.id(s.od)||{p:s.p});this.ev.push({t:'dopad',x,z,z2:s.z,r:s.r});if(!this.pole.ROCK[this.tXZ(x,z)])this.krater(x,z,s.z!=='kan'?2.2:1.5,s.z!=='kan'?0.22:0.1);if(s.z==='kat')this.ohne.push({x,z,p:s.p,t:0});}}
     if(this.S.length)this.S=this.S.filter(s=>!s.konec);}
   smaz(e){this.podle.delete(e.id);e.hp=0;e.pryc=1;if(e.k==='nosic'){this.L=this.L.filter(u=>u!==e);if(!this.L.some(n=>n.p===e.p))for(const u of this.J)if(u.p===e.p){u.vez=0;u.nosi=0;u.drz=0;}}else if(e.j)this.J=this.J.filter(u=>u!==e);else{this.B=this.B.filter(b=>b!==e);}}
   zrusBudovu(b,prodej){const d=BUD[b.k],P=this.pole;for(let z=0;z<d.h;z++)for(let x=0;x<d.w;x++)this.zab[(b.tz+z)*MT+b.tx+x]=this.br[(b.tz+z)*MT+b.tx+x]=0;for(let z=b.tz*TS;z<=(b.tz+d.h)*TS;z++)for(let x=b.tx*TS;x<=(b.tx+d.w)*TS;x++){const t=this.zab[this.tXZ(Math.min(MN-1,x),Math.min(MN-1,z))],t2=this.zab[this.tXZ(x-1,z)],t3=this.zab[this.tXZ(x,z-1)],t4=this.zab[this.tXZ(x-1,z-1)];if(!t&&!t2&&!t3&&!t4)P.LOCK[z*MN+x]=0;}
-    P.markArea(b.tx*TS-2,b.tz*TS-2,(b.tx+d.w)*TS+2,(b.tz+d.h)*TS+2,2,10);this.navZmena=true;if(vykupna(b.k)){const u=this.id(b.obs);if(u)u.st=2;}if(b.nakl>20)this.rozsyp(b.x,b.z,b.nakl,9);this.ven(b,prodej?1:0.6);this.smaz(b);this.ev.push({t:prodej?'prodano':'zniceno',id:b.id,k:b.k,p:b.p,x:b.x,z:b.z,y:b.y});}
+    P.markArea(b.tx*TS-2,b.tz*TS-2,(b.tx+d.w)*TS+2,(b.tz+d.h)*TS+2,2,10);this.navZmena=true;if(vykupna(b.k)){const u=this.id(b.obs);if(u)u.st=2;}if(b.nakl>20)this.rozsyp(b.x,b.z,b.nakl,9);if(this.o.les&&!prodej&&b.pr>=1&&(b.k==='silo'||vykupna(b.k)))this.vysypKlady(b.x,b.z,b.k==='lanovka'?3:7,d.h*TS/2+1.5,b.p);this.ven(b,prodej?1:0.6);this.smaz(b);this.ev.push({t:prodej?'prodano':'zniceno',id:b.id,k:b.k,p:b.p,x:b.x,z:b.z,y:b.y});}
   znic(e){const H=this.hr[e.p];H.ztr++;if(!e.j){this.zrusBudovu(e,false);if(e.k==='boure')this.vybuch(e.x,e.z,9,60,'kan',-1);if(e.pr>=1&&BUD[e.k].cena>=300&&this.rnd()<0.5)this.dejJedn(e.p,'vojak',e.x,e.z);return;}
-    const d=JEDN[e.k];this.smaz(e);if(e.k==='nosic'){this.ev.push({t:'mrtev',id:e.id,k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,y:this.vys(e.x,e.z)+e.h});if(e.nes){H.ztr++;this.ev.push({t:'mrtev',id:e.nes.id,k:e.nes.k,p:e.p,x:e.x,z:e.z,a:e.a});if(e.nes.nab>40)this.rozsyp(e.x,e.z,e.nes.nab*1.4,9);}return;}this.ev.push({t:'mrtev',id:e.id,k:e.k,p:e.p,x:e.x,z:e.z,a:e.a});
+    const d=JEDN[e.k];this.smaz(e);if(e.k==='nosic'){this.ev.push({t:'mrtev',id:e.id,k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,y:this.vys(e.x,e.z)+e.h});if(e.nes){H.ztr++;this.ev.push({t:'mrtev',id:e.nes.id,k:e.nes.k,p:e.p,x:e.x,z:e.z,a:e.a});if(e.nes.nab>40)this.rozsyp(e.x,e.z,e.nes.nab*1.4,9);}return;}this.ev.push({t:'mrtev',id:e.id,k:e.k,p:e.p,x:e.x,z:e.z,a:e.a});if(this.o.les&&d.druh!=='p'){this.novyVrak(e);if(e.nab>40)this.vysypKlady(e.x,e.z,2+Math.floor(e.nab/140),2.6,e.p);}
     if(d.druh!=='p'&&e.k!=='harvestr'&&this.rnd()<0.25){const v=this.dejJedn(e.p,'vojak',e.x,e.z);v.hp=35;}
     if(e.k==='harvestr'&&e.nab>40)this.rozsyp(e.x,e.z,e.nab*1.4,9);}
   rozsyp(x,z,kolik,r){const s=[];let w=0;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const X=Math.floor(x/TS)+c,Z=Math.floor(z/TS)+a;if(X<3||Z<3||X>MT-4||Z>MT-4)continue;const t=Z*MT+X,d=DM.hyp(X*TS+2-x,Z*TS+2-z);if(d>r||this.pole.ROCK[t]||!this.pru[t]||this.zab[t])continue;const q=1.1-d/r;s.push(t,q);w+=q;}for(let i=0;i<s.length;i+=2)this.pole.MANA[s[i]]=Math.min(260,Math.floor(this.pole.MANA[s[i]]+kolik*s[i+1]/w));}
-  kvet(k){k.on=0;k.cas=this.t;this.ev.push({t:'kvet',x:k.x,z:k.z});this.rozsyp(k.x,k.z,3600,14);for(const u of this.J.slice()){const d=DM.hyp(u.x-k.x,u.z-k.z);if(d<4.5&&u.hp>0){u.hp-=d<2.6?160:70;if(u.hp<=0)this.znic(u);}}}
+  kvet(k){k.on=0;k.cas=this.t;this.ev.push({t:'kvet',x:k.x,z:k.z});this.rozsyp(k.x,k.z,k.m?500:3600,k.m?8:14);for(const u of this.J.slice()){const d=DM.hyp(u.x-k.x,u.z-k.z);if(d<4.5&&u.hp>0){u.hp-=d<2.6?160:70;if(u.hp<=0)this.znic(u);}}if(this.o.les)this.kvetLes(k);}
   // ---------- krok světa ----------
   krok(povely){const g=this.kusy(povely);while(!g.next().done);}
   // Krok po kouscích: voda je nejdražší, tak ji hra rozloží do víc snímků a obraz se neseká. Na pořadí výpočtu to nic nemění.
@@ -1603,7 +1604,7 @@ class Svet{
   *kusy(povely){this.ev=[];for(const [p,c] of povely||[])this.povel(p,c);const P=this.pole;if(this.vitez<0){this.t++;}
     for(let k=0;k<8;k++){P.stepA();yield 1;P.stepB();yield 1;}P.thermal(false,false);yield 1;const vc=(this.t%4)*2;P.vegetation(0.42,vc,8);P.vegetation(0.42,vc+1,8);yield 2;
     if(this.vitez>=0)return;if(this.t%10===0){this.prepoctiNav(false);this.ucty();}
-    this.krokBudovy();this.krokJedn();this.krokLetadla();this.krokStrely();this.krokCerv();this.krokBoure();this.krokMana();if(this.o.les)this.krokLes();
+    this.krokBudovy();this.krokJedn();this.krokLetadla();this.krokStrely();this.krokCerv();this.krokBoure();this.krokMana();if(this.o.les){this.krokLes();this.krokFyz();}
     if(this.t%3===0)this.prepoctiVidet();if(this.t%10===5)this.kontrola();}
   kontrola(){if(this.vitez>=0)return;const n=[0,0];for(const b of this.B)if(!BUD[b.k].obr)n[b.p]++;
     // poražený, kterému z velké základny zbyly nejvýš tři budovy, už se neschová: soupeř je uvidí na mapě a hra může skončit
@@ -1645,12 +1646,12 @@ class Svet{
   // když hráč žádnou manu nezná, harvestr k nejbližší trefí sám, jinak by stál a nebylo by z čeho začít
   najdiManu(u,x,z){const t=this.manaKde(u,x,z,true);return t>=0?t:this.manaKde(u,x,z,false);}
   manaKde(u,x,z,zna){const M=this.pole.MANA,K=this.kompP(u.p),kk=K[this.tXZ(u.x,u.z)],tx=x/TS-0.5,tz=z/TS-0.5;let be=-1,bs=1e9;for(let t=0;t<MT*MT;t++){const v=M[t];if(v<8||(this.sk[t]&&v<90)||(kk&&K[t]!==kk)||(zna&&!this.zna[u.p][t]))continue;const a=t%MT-tx,b=((t/MT)|0)-tz;let s=Math.sqrt(a*a+b*b)*4-Math.min(v,120)*0.03;if(this.mr[t]&&this.mr[t]!==u.id&&this.id(this.mr[t]))s+=22;if(s<bs){bs=s;be=t;}}return be;}
-  krokHarv(u,d){const M=this.pole.MANA;
+  krokHarv(u,d){const M=this.pole.MANA;if(this.o.les&&(u.vr||this.vrak.length)){const r=this.krokVrak(u,d);if(r!==undefined)return r;}
     // 0 hledá, 1 jede/těží, 2 vrací se, 3 vykládá
     if(u.st===0){const x=u.mx||u.x,z=u.mz||u.z,t=this.najdiManu(u,x,z);if(t<0){if(u.nab>0){u.st=2;return null;}u.cek=20;u.st=9;return null;}if(u.mt&&this.mr[u.mt]===u.id)this.mr[u.mt]=0;this.mr[t]=u.id;u.mt=t;u.st=1;u.gx=(t%MT)*TS+2;u.gz=((t/MT)|0)*TS+2;u.mx=u.gx;u.mz=u.gz;}
     if(u.st<2&&u.nab>60&&u.zas_t&&this.t-u.zas_t<15)u.st=2;   // pod palbou ujíždí s nákladem domů
     if(u.st===9){if(--u.cek<=0){u.mx=0;u.st=0;}return null;}
-    if(u.st===1){const t=u.mt;if(M[t]<4){this.mr[t]=0;M[t]=0;u.st=u.nab>=d.nab?2:0;return null;}if(DM.hyp(u.x-u.gx,u.z-u.gz)<1.9){const q=Math.min(4.2,M[t],d.nab-u.nab);M[t]-=q;u.nab+=q;u.tez=this.t;if(u.nab>=d.nab-0.5){this.mr[t]=0;u.st=2;}return null;}return [u.gx,u.gz,null];}
+    if(u.st===1){const t=u.mt;if(M[t]<4){this.mr[t]=0;M[t]=0;u.st=u.nab>=d.nab?2:0;return null;}if(DM.hyp(u.x-u.gx,u.z-u.gz)<1.9){const q=Math.min(4.2,M[t],d.nab-u.nab),n=M[t];M[t]-=q;if(this.o.les&&patro(M[t])<patro(n))this.padni(t,DM.atan2(((t/MT)|0)*TS+2-u.z,(t%MT)*TS+2.01-u.x),u.p,0);u.nab+=q;u.tez=this.t;if(u.nab>=d.nab-0.5){this.mr[t]=0;u.st=2;}return null;}return [u.gx,u.gz,null];}
     if(u.st===2){if(u.nab<1){u.st=0;return null;}let be=this.id(u.dom||0);if(!be||be.p!==u.p||!vykupna(be.k)||(be.k==='lanovka'&&(!be.cil||be.nakl>LANO_MAX))||be.pr<1||(this.t+u.id)%40===0){be=null;let bd=1e9;for(const b of this.B)if(b.p===u.p&&vykupna(b.k)&&b.pr>=1&&(b.k==='rafinerie'||b.cil&&!(b.nakl>LANO_MAX))){const q=DM.hyp(b.x-u.x,b.z-u.z)+(b.obs&&b.obs!==u.id?30:0);if(q<bd){bd=q;be=b;}}u.dom=be?be.id:0;}
       if(!be){return null;}if(this.vzd(u.x,u.z,be)<3.4){if(!be.obs||be.obs===u.id||!this.id(be.obs)||this.id(be.obs).st!==3){be.obs=u.id;u.st=3;}return null;}return [be.x,be.z,be];}
     if(u.st===3){const b=this.id(u.dom);if(!b){u.st=2;return null;}const H=this.hr[u.p],q=Math.min(u.nab,b.hp>BUD[b.k].hp*0.98?9:b.hp>BUD[b.k].hp*0.66?7:4);u.nab-=q;H.vytezeno+=q;if(u.hp<d.hp)u.hp=Math.min(d.hp,u.hp+d.hp*0.006);const mis=Math.max(H.sklad,this.o.penize)-H.pen;if(b.k==='lanovka')b.nakl=(b.nakl||0)+q;else H.pen+=Math.max(0,Math.min(q,mis));b.jede=this.t;if(u.nab<=0.01){u.nab=0;b.obs=0;u.st=0;}return null;}
@@ -1719,13 +1720,13 @@ class Svet{
         const P=this.pole;for(let n=0;n<14;n++){const a=this.rnd()*DM.T2,r=b.r*Math.sqrt(this.rnd()),x=b.x+DM.cos(a)*r,z=b.z+DM.sin(a)*r;if(x<8||z<8||x>MN-9||z>MN-9)continue;const X=Math.floor(x),Z=Math.floor(z);for(let c=-2;c<=2;c++)for(let e=-2;e<=2;e++){const i=(Z+c)*MN+X+e;if(P.LOCK[i])continue;const s=P.D[i]>0.3?0.16:0.02;P.S[i]+=s;P.H[i]+=s;}P.markArea(X-3,Z-3,X+3,Z+3,2,10);}}
     if(this.boure.length)this.boure=this.boure.filter(b=>b.t<b.T);}
   // otisk stavu – podle něj telefony poznají, že se hry nerozešly
-  otisk(){let h=2166136261>>>0;const f=new Float32Array(1),u=new Uint32Array(f.buffer),m=v=>{f[0]=v;h=Math.imul(h^u[0],16777619)>>>0;};m(this.t);m(this.rs);m(this.nid);for(const H of this.hr){m(H.pen);m(H.en);}for(const j of this.J){m(j.id);m(j.x);m(j.z);m(j.hp);m(j.a);m(j.nab);}for(const n of this.L){m(n.id);m(n.x);m(n.z);m(n.hp);m(n.st);if(n.nes){m(n.nes.id);m(n.nes.nab);}}for(const b of this.B){m(b.id);m(b.hp);m(b.pr);m(b.vp);}for(const q of this.mista){m(q.p);m(q.ob);m(q.cas);}for(const q of this.mosty){m(q.hp);m(q.op);}const P=this.pole;for(let i=511;i<P.NN;i+=1531){m(P.H[i]);m(P.D[i]);}if(this.cerv){m(this.cerv.x);m(this.cerv.hp);}return h;}
+  otisk(){let h=2166136261>>>0;const f=new Float32Array(1),u=new Uint32Array(f.buffer),m=v=>{f[0]=v;h=Math.imul(h^u[0],16777619)>>>0;};m(this.t);m(this.rs);m(this.nid);for(const H of this.hr){m(H.pen);m(H.en);}for(const j of this.J){m(j.id);m(j.x);m(j.z);m(j.hp);m(j.a);m(j.nab);}for(const n of this.L){m(n.id);m(n.x);m(n.z);m(n.hp);m(n.st);if(n.nes){m(n.nes.id);m(n.nes.nab);}}for(const b of this.B){m(b.id);m(b.hp);m(b.pr);m(b.vp);}for(const q of this.mista){m(q.p);m(q.ob);m(q.cas);}for(const q of this.mosty){m(q.hp);m(q.op);}for(const q of this.vrak){m(q.id);m(q.x);m(q.z);m(q.hp);m(q.m);}for(const q of this.stromy){m(q.x);m(q.a);m(q.t);}for(const q of this.klady){m(q.x);m(q.z);m(q.vx);}const P=this.pole;for(let i=511;i<P.NN;i+=1531){m(P.H[i]);m(P.D[i]);}if(this.cerv){m(this.cerv.x);m(this.cerv.hp);}return h;}
   // ---------- uložení ----------
   uloz(){const P=this.pole,o={ver:1,pole:{},s:{}};for(const k in P){const v=P[k];if(ArrayBuffer.isView(v)&&k!=='tlist')o.pole[k]=v.slice();else if(!ArrayBuffer.isView(v)&&typeof v!=='function')o.pole[k]=JSON.parse(JSON.stringify(v));}
-    for(const k of ['o','t','rs','nid','J','L','B','S','vitez','hr','kvety','cerv','boure','znaB','mista','mosty','ohne'])o.s[k]=JSON.parse(JSON.stringify(this[k]));for(const k of ['zab','pru','cen','komp','komp1','br','mr','vody','prek','mostT','sk'])o.s[k]=this[k].slice();o.s.vid=this.vid.map(a=>a.slice());o.s.zna=this.zna.map(a=>a.slice());o.s.navV=this.navV;return o;}
+    for(const k of ['o','t','rs','nid','J','L','B','S','vitez','hr','kvety','cerv','boure','znaB','mista','mosty','ohne','vrak','stromy','klady'])o.s[k]=JSON.parse(JSON.stringify(this[k]));for(const k of ['zab','pru','cen','komp','komp1','br','mr','vody','prek','mostT','sk'])o.s[k]=this[k].slice();o.s.vid=this.vid.map(a=>a.slice());o.s.zna=this.zna.map(a=>a.slice());o.s.navV=this.navV;return o;}
   nacti(o){this.priprav();const P=this.pole;for(const k in o.pole){const v=o.pole[k];if(ArrayBuffer.isView(v)&&P[k]&&P[k].length===v.length)P[k].set(v);else P[k]=v;}for(const k in o.s)this[k]=o.s[k];if(!o.s.komp1)this.komp1.set(this.komp);   // uložené před branami
     this.podle=new Map();for(const e of [...this.J,...this.L,...this.B,...this.mosty])this.podle.set(e.id,e);
-    this.ev=[];this.cesty=new Map();P.dirty.fill(255);return this;}
+    for(const w of this.vrak)this.vrT[this.tXZ(w.x,w.z)]=1;this.ev=[];this.cesty=new Map();P.dirty.fill(255);return this;}
 }
 // ===== Nosiče =====
 // Letadlo z Duny (tam Carryall): samo vozí harvestry na vzdálené pole a s nákladem zpátky, rozbité stroje do opravny
@@ -1789,7 +1790,7 @@ Object.assign(Svet.prototype,{
       for(const o of [0,1]){const X=o?N-x:x,Z=o?N-z:z;this.mista.push({k:'vrakL',x:X,z:Z,y:P.heightAt(X,Z),p:-1,ob:0,kdo:-1,cas:0,a:o?DM.PI:0});for(let q=0;q<3;q++){const t=tz*MT+tx+q,T=o?zr(t):t;this.prek[T]=1;MANA[T]=MAN0[T]=0;}}break;}
     P.H0.set(H);P.refreshActivity();P.dirty.fill(255);P.navD.fill(1);},
   mostNa(x,z){const i=this.mostT[this.tXZ(x,z)];return i?this.mosty[i-1]:null;},
-  mostZasah(m,dmg){if(m.hp<=0)return;m.hp-=dmg;m.zas_t=this.t;if(m.hp>0)return;m.hp=0;m.op=0;this.ev.push({t:'mostPad',x:m.x,z:m.z,y:m.y});for(const u of this.J.slice())if(u.hp>0&&this.mostNa(u.x,u.z)===m&&this.prek[this.tXZ(u.x,u.z)])this.znic(u);this.prepoctiNav(true);},
+  mostZasah(m,dmg){if(m.hp<=0)return;m.hp-=dmg;m.zas_t=this.t;if(m.hp>0)return;m.hp=0;m.op=0;this.ev.push({t:'mostPad',x:m.x,z:m.z,y:m.y});for(const u of this.J.slice())if(u.hp>0&&this.mostNa(u.x,u.z)===m&&this.prek[this.tXZ(u.x,u.z)])this.znic(u);if(this.vrak.length){this.vrak=this.vrak.filter(w=>this.mostNa(w.x,w.z)!==m||!this.prek[this.tXZ(w.x,w.z)]);this.vrMapa();}this.prepoctiNav(true);},
   // ---------- bunkr ----------
   vejdi(u,b){if((b.pos||(b.pos=[])).length>=BUNKR_MAX)return false;this.J=this.J.filter(w=>w!==u);this.podle.delete(u.id);u.o='s';u.tg=0;u.cd=0;b.pos.push(u);this.ev.push({t:'vesel',p:b.p,x:b.x,z:b.z});return true;},
   ven(b,k){if(!b.pos||!b.pos.length)return;const L=b.pos;b.pos=[];const v=this.vychod(b);L.forEach((u,i)=>{const m=this.nejblizsiVolna(v[0]+(i%2)*2.4-1.2,v[1]+(i>1?2:0))||v;u.x=u.px=m[0]+(i%2)*0.8;u.z=u.pz=m[1]+(i>1?0.8:0);u.hp=Math.max(1,u.hp*(k||1));u.gx=u.fx=u.x;u.gz=u.fz=u.z;u.zv=0;u.nav=0;u.zas=0;u.v=0;this.J.push(u);this.podle.set(u.id,u);});},
@@ -1797,7 +1798,8 @@ Object.assign(Svet.prototype,{
   // povely na vlastní budovy; vrací true, když je vyřešený
   cilLes(u,t){const d=JEDN[u.k],st=o=>{u.o=o;u.tg=t.id;u.zas=0;u.nav=0;return true;};if(t.k==='bunkr'&&(u.k==='vojak'||u.k==='raketak'))return st('v');if(t.k==='arena'&&d.zbr&&!u.vet)return st('t');
     if(t.k==='nemocnice'&&d.druh==='p'){const m=this.vychod(t);u.o='m';u.gx=m[0];u.gz=m[1];u.fx=m[0]+(this.rnd()-0.5)*9;u.fz=m[1]+(this.rnd()-0.5)*4;u.zas=0;u.nav=0;return true;}return false;},
-  povelLes(p,c){const H=this.hr[p],b=this.id(c.b|0);if(!this.o.les||!b)return;
+  povelLes(p,c){if(c.c==='rozeber'){const w=this.o.les&&this.vrak.find(q=>q.id===c.w);if(w)for(const i of c.u||[]){const u=this.id(i);if(u&&u.p===p&&u.k==='harvestr'){u.o='h';u.vez=0;u.zas=0;if(u.nab<JEDN.harvestr.nab-20){u.st=0;this.rozeber(u,w,1);}else u.st=2;}}return;}
+    const H=this.hr[p],b=this.id(c.b|0);if(!this.o.les||!b)return;
     if(c.c==='ven'&&b.k==='bunkr'&&b.p===p)this.ven(b);
     else if(c.c==='most'&&b.k==='most'&&b.hp<=0&&!b.op&&H.pen>=MOST_CENA&&this.J.some(u=>u.p===p&&this.vzd(u.x,u.z,b)<16)){H.pen-=MOST_CENA;b.op=0.001;this.ev.push({t:'zaklad',x:b.x,z:b.z,p,k:'most'});}},
   // baterie: přebytek si schová a při nedostatku ho vrací; vrací proud, který hráč opravdu má
@@ -1826,6 +1828,61 @@ Object.assign(Svet.prototype,{
   // školka sází stromky kolem sebe a pomáhá jim růst; náklaďák si počká, až budou velké
   krokSkolka(b){const M=this.pole.MANA,r=DOSAH.skolka,cx=b.tx+1,cz=b.tz+1,kr=(this.t/10|0),pw=this.proud(b.p);let n=0;for(let z=Math.max(3,cz-r);z<=Math.min(MT-4,cz+r-1);z++)for(let x=Math.max(3,cx-r);x<=Math.min(MT-4,cx+r-1);x++){const t=z*MT+x;if(!this.sk[t])continue;if(M[t]>0){n++;if(kr%5===0&&M[t]<170)M[t]+=4*pw;}}
     if(kr%3||n>=22)return;for(let k=0;k<8;k++){const x=cx-r+Math.floor(this.rnd()*2*r),z=cz-r+Math.floor(this.rnd()*2*r);if(x<3||z<3||x>MT-4||z>MT-4)continue;const t=z*MT+x;if(M[t]>0||!this.pru[t]||this.prek[t]||this.mostT[t]||this.vody[t]>0.05)continue;let je=true;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)if(this.zab[t+a*MT+c])je=false;if(!je)continue;M[t]=20;this.sk[t]=1;b.sazi=this.t;break;}},
+});
+// ===== Fyzika Treehuntu =====
+// Padající stromy, výbušné sudy v řetězu, kutálející se klády a vraky, které překážejí. Jen s volbou o.les, Mana o tom neví.
+// Platí totéž co v pravidla.js: nic náhodného mimo rnd(), žádný Math.sin ani hodiny, oba telefony musí vyjít stejně.
+const VRAK_MAX=24,VRAK_T=1800,KLAD_MAX=26,PATRO=[13,85,170],PAD_T=11,VRAK_R=1.5;
+const patro=v=>v<14?0:v>170?3:v>85?2:1;                    // kolik stromů stojí na dlaždici; stejně je kreslí lesDl
+Object.assign(Svet.prototype,{
+  // ke každému sudu přibudou dva menší, ať má výbuch koho zapálit
+  sudyNavic(){const R=mulberry32(this.o.seed*57+11),L=this.kvety.slice(),P=this.pole,ok=(x,z)=>{const t=this.tXZ(x,z);return this.pru[t]&&!this.zab[t]&&!this.prek[t]&&!this.mostT[t]&&P.MANA[t]<=0&&this.vody[t]<0.05;};
+    for(const k of L){if(k.z<MN/2)continue;let n=0;for(let i=0;i<30&&n<2;i++){const a=R()*DM.T2,r=5+R()*4,x=k.x+DM.cos(a)*r,z=k.z+DM.sin(a)*r;if(!ok(x,z)||!ok(MN-x,MN-z)||this.kvety.some(q=>DM.hyp(q.x-x,q.z-z)<3.5))continue;n++;this.kvety.push({x,z,on:1,m:1},{x:MN-x,z:MN-z,on:1,m:1});}}},
+  // ---------- rány ----------
+  // odhodí pěšáky od místa výbuchu
+  odhod(x,z,r,sila,p){for(const u of this.J){if(u.hp<=0||u.p===p||JEDN[u.k].druh!=='p')continue;const dx=u.x-x,dz=u.z-z,l=DM.hyp(dx,dz);if(l>=r)continue;const q=sila*(1-l/r*0.7)/Math.max(0.4,l);u.kx=(u.kx||0)+dx*q;u.kz=(u.kz||0)+dz*q;const s=DM.hyp(u.kx,u.kz);if(s>16){u.kx*=16/s;u.kz*=16/s;}}},
+  vybuchLes(x,z,r,dmg,typ,p){if(typ==='kul')return;this.odhod(x,z,r+1.6,typ==='kat'?10:typ==='rak'?7:5,p);
+    for(const w of this.vrak)if(DM.hyp(w.x-x,w.z-z)<r+0.8)w.hp-=dmg;
+    // výbuch v lese porazí stromy směrem od sebe
+    const cx=Math.floor(x/TS),cz=Math.floor(z/TS),R=typ==='kat'?1:0,s=typ==='kat'?0.8:typ==='rak'?0.55:0.3;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const X=cx+a,Z=cz+b;if(X<2||Z<2||X>MT-3||Z>MT-3)continue;const t=Z*MT+X;if(this.pole.MANA[t]<14||this.rnd()>s)continue;const dx=X*TS+2-x,dz=Z*TS+2-z;this.padni(t,DM.hyp(dx,dz)<0.6?this.rnd()*DM.T2-DM.PI:DM.atan2(dz,dx),p,1);}},
+  // jeden strom z dlaždice t padá směrem a; bere = strom při pádu shoří nebo se rozlomí, dřevo z něj není
+  padni(t,a,p,bere){const M=this.pole.MANA,n=patro(M[t])+(bere?0:1);if(!n||n>3)return;if(bere)M[t]=Math.min(M[t],PATRO[n-1]);const x=(t%MT)*TS+2,z=((t/MT)|0)*TS+2;this.stromy.push({x,z,a,p,t:0});this.ev.push({t:'strom',i:t,n:n-1,a,x,z});},
+  dopadStromu(s){const c=DM.cos(s.a),q=DM.sin(s.a);this.ev.push({t:'stromPad',x:s.x+c*3,z:s.z+q*3});
+    for(const u of this.J.slice()){if(u.hp<=0||u.k==='harvestr')continue;const dx=u.x-s.x,dz=u.z-s.z,l=dx*c+dz*q,b=dz*c-dx*q;if(l<0.4||l>5.6||(b<0?-b:b)>0.9+JEDN[u.k].r*0.5)continue;const w=(JEDN[u.k].druh==='p'?46:28)*(u.p===s.p?0.5:1);u.hp-=w;if(u.hp<=0){if(u.p!==s.p&&s.p>=0)this.hr[s.p].zabil++;this.znic(u);}}
+    const b=this.id(this.zab[this.tXZ(s.x+c*4.5,s.z+q*4.5)]);if(b&&b.p!==s.p&&b.hp>0){b.hp-=30;if(b.hp<=0)this.znic(b);}},
+  // sud: odhodí pěšáky, poškodí vraky a zapálí další sudy kolem
+  kvetLes(k){k.fu=0;this.odhod(k.x,k.z,k.m?8:11,13,-1);for(const w of this.vrak)if(DM.hyp(w.x-k.x,w.z-k.z)<5)w.hp-=90;for(const q of this.kvety)if(q.on&&!q.fu){const d=DM.hyp(q.x-k.x,q.z-k.z);if(d<15)q.fu=this.t+2+Math.round(d*0.4);}
+    const cx=Math.floor(k.x/TS),cz=Math.floor(k.z/TS);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const X=cx+a,Z=cz+b;if(X<2||Z<2||X>MT-3||Z>MT-3)continue;const t=Z*MT+X;if(this.pole.MANA[t]>=14&&!this.zab[t])this.padni(t,DM.atan2(Z*TS+2-k.z,X*TS+2.01-k.x),-1,1);}},
+  // ---------- vraky ----------
+  // mapa vraků pro hledání cesty: jet kolem je levnější než se protlačit
+  vrMapa(){this.vrT.fill(0);for(const w of this.vrak)this.vrT[this.tXZ(w.x,w.z)]=1;this.navV++;this.cesty.clear();},
+  novyVrak(e){const t=this.tXZ(e.x,e.z);if(!this.pru[t]||this.zab[t]||this.vody[t]>1)return;const d=JEDN[e.k];this.vrak.push({id:this.nid++,k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,hp:d.hp*0.6,m:Math.round(d.cena*0.4),t:0,kdo:0});if(this.vrak.length>VRAK_MAX)this.vrak.shift();this.vrMapa();},
+  zrusVrakyV(b){const n=this.vrak.length;this.vrak=this.vrak.filter(w=>!this.uvnitr(b,w.x,w.z,1));if(this.vrak.length!==n)this.vrMapa();},
+  // vrak mezi střelcem a cílem, za kterým se cíl kryje
+  kryt(x,z,c){if(!c.j)return null;const dx=c.x-x,dz=c.z-z,l=DM.hyp(dx,dz);if(l<5)return null;for(const w of this.vrak){const wx=w.x-x,wz=w.z-z,k=(wx*dx+wz*dz)/l,b=(wz*dx-wx*dz)/l;if(k>3&&k<l&&l-k<6&&(b<0?-b:b)<1.5)return w;}return null;},
+  // náklaďák: vrak poblízku rozebere na dřevo; undefined = nic takového, dělej svoje
+  krokVrak(u,d){let w=u.vr?this.vrak.find(q=>q.id===u.vr):null;if(u.vr&&(!w||u.nab>=d.nab-1||this.t-u.vrOd>500||(!u.vrP&&u.zas_t&&this.t-u.zas_t<15))){if(w)w.kdo=0;u.vr=0;u.vrP=0;w=null;if(u.st<2){u.st=u.nab>=d.nab-1?2:0;}}
+    if(!u.vr&&u.st<2&&u.nab<d.nab-60&&(this.t+u.id)%10===0){let bd=24;for(const q of this.vrak){if(q.t<30||!vPulce(u.p,q.z,0)||!this.zna[u.p][this.tXZ(q.x,q.z)])continue;const o=q.kdo?this.id(q.kdo):null;if(o&&o.vr===q.id)continue;const s=DM.hyp(q.x-u.x,q.z-u.z);if(s<bd){bd=s;w=q;}}if(w)this.rozeber(u,w,0);}
+    if(!u.vr||!w||u.st>=2)return undefined;if(DM.hyp(w.x-u.x,w.z-u.z)>4.9)return [w.x,w.z,null];
+    const q=Math.min(5,w.m,d.nab-u.nab);w.m-=q;u.nab+=q;u.tez=this.t;if(w.m<=0)w.hp=0;return null;},
+  rozeber(u,w,rucne){u.vr=w.id;u.vrOd=this.t;u.vrP=rucne;w.kdo=u.id;if(u.mt&&this.mr[u.mt]===u.id)this.mr[u.mt]=0;u.nav=0;},
+  krokVraky(){if(!this.vrak.length)return;let zm=false;
+    for(const u of this.J){if(u.hp<=0||(u.o==='r'&&u.st===1))continue;const d=JEDN[u.k];for(const w of this.vrak){const r=d.r+VRAK_R,dx=u.x-w.x,dz=u.z-w.z,q=dx*dx+dz*dz;if(q>=r*r||w.hp<=0)continue;const l=Math.sqrt(q)||0.01,ex=q?dx/l:1,ez=q?dz/l:0,h=r-l;
+        if(u.k==='obrnenec'&&u.v>0.4&&DM.cos(u.a)*ex+DM.sin(u.a)*ez<0){const X=w.x-ex*h*0.7,Z=w.z-ez*h*0.7;u.v*=0.93;if(!this.blokXZ(X,Z)){const t=this.tXZ(w.x,w.z);w.x=X;w.z=Z;if(this.tXZ(X,Z)!==t)zm=true;}continue;}   // kolos vrak odtlačí
+        const f=Math.min(h*0.35,d.v*DT*0.75),b=(u.id&1)?1:-1,k=u.v>0.4?0.7:0,X=u.x+(ex-ez*b*k)*f,Z=u.z+(ez+ex*b*k)*f;if(!this.blokXZ(X,Z,u.p)){u.x=X;u.z=Z;}}}
+    for(const w of this.vrak)w.t++;const n=this.vrak.length,L=this.vrak.filter(w=>w.hp>0&&w.t<VRAK_T);if(L.length!==n){for(const w of this.vrak)if(w.hp<=0)this.ev.push({t:'vrakPryc',x:w.x,z:w.z,m:w.m<=0?1:0});this.vrak=L;zm=true;}if(zm)this.vrMapa();},
+  // ---------- klády ----------
+  vysypKlady(x,z,n,r,p){for(let i=0;i<n&&this.klady.length<KLAD_MAX;i++){const a=(i+this.rnd()*0.8)/n*DM.T2,v=3+this.rnd()*4;this.klady.push({id:this.nid++,x:x+DM.cos(a)*r,z:z+DM.sin(a)*r,vx:DM.cos(a)*v,vz:DM.sin(a)*v,a:a>DM.PI?a-DM.T2:a,p,t:0,s:0,c:0,ph:0});}},
+  krokKlady(){if(!this.klady.length)return;const P=this.pole;for(const k of this.klady){k.t++;if(k.c>0)k.c--;if(k.x<10||k.z<10||k.x>MN-10||k.z>MN-10){k.s=99;continue;}
+      const gx=(P.heightAt(k.x+1.2,k.z)-P.heightAt(k.x-1.2,k.z))/2.4,gz=(P.heightAt(k.x,k.z+1.2)-P.heightAt(k.x,k.z-1.2))/2.4,g=DM.hyp(gx,gz);if(g>0.09){k.vx-=gx*0.95;k.vz-=gz*0.95;}k.vx*=0.955;k.vz*=0.955;let v=DM.hyp(k.vx,k.vz);if(v>13){k.vx*=13/v;k.vz*=13/v;v=13;}
+      if(v<0.45){k.s++;continue;}k.s=0;k.a=DM.atan2(k.vz,k.vx);k.ph+=v*DT;const X=k.x+k.vx*DT,Z=k.z+k.vz*DT;if(this.blokXZ(X,k.z))k.vx*=-0.35;else k.x=X;if(this.blokXZ(k.x,Z))k.vz*=-0.35;else k.z=Z;
+      if(v<2.2||k.c)continue;for(const u of this.J.slice()){if(u.hp<=0||u.k==='harvestr'||DM.hyp(u.x-k.x,u.z-k.z)>JEDN[u.k].r*0.6+1.1)continue;const pe=JEDN[u.k].druh==='p';u.hp-=pe?16+v*3:12;if(pe){u.kx=(u.kx||0)+k.vx*0.8;u.kz=(u.kz||0)+k.vz*0.8;k.vx*=0.75;k.vz*=0.75;}else{k.vx*=-0.3;k.vz*=-0.3;}k.c=6;this.ev.push({t:'klada',x:k.x,z:k.z});if(u.hp<=0)this.znic(u);break;}}
+    this.klady=this.klady.filter(k=>k.s<90&&k.t<500);},
+  // ---------- krok ----------
+  krokFyz(){for(const k of this.kvety)if(k.fu&&this.t>=k.fu){if(k.on)this.kvet(k);k.fu=0;}
+    for(const u of this.J)if(u.kx||u.kz){const X=u.x+u.kx*DT,Z=u.z+u.kz*DT;if(!this.blokXZ(X,Z,u.p)){u.x=Math.min(MN-9,Math.max(9,X));u.z=Math.min(MN-9,Math.max(9,Z));}else{u.kx*=-0.3;u.kz*=-0.3;}u.kx*=0.82;u.kz*=0.82;if(DM.hyp(u.kx,u.kz)<0.4)u.kx=u.kz=0;}
+    if(this.stromy.length){for(const s of this.stromy.slice())if(++s.t===PAD_T)this.dopadStromu(s);this.stromy=this.stromy.filter(s=>s.t<PAD_T);}
+    this.krokVraky();this.krokKlady();},
 });
 // ===== Počítačový soupeř =====
 // Hraje stejnými povely jako člověk a vidí jen to, co mají prozkoumané jeho jednotky. Stavební pořadí je z rad k Duně II:
@@ -2308,7 +2365,7 @@ const LES_JM={
   velitel:['Hlavní tábor','Staví ostatní budovy. Chraň ho nejvíc.'],vetrnik:['Spalovač','Pec na dřevo, dává 100 energie. Poškozený dává míň.'],rafinerie:['Pila','Řeže dřevo na peníze. Náklaďák dostaneš k ní.'],
   silo:['Sklad dřeva','Místo na dalších 1500. Co se nevejde, propadne.'],garaz:['Dílna','Vyrábí buginy.'],radar:['Vysílač','Vidí nepřátele na mapě a otevře obranu.'],kasarna:['Úkryt','Cvičí nájezdníky a raketníky.'],
   tovarna:['Šrotárna','Šroťáky, raketové vraky a náklaďáky.'],opravna:['Svářečna','Spraví rozbitou techniku. Otevře kolosy.'],letiste:['Heliport','Vyrábí vrtuláky, letadla na převoz strojů.'],zed:['Palisáda','Zastaví vozidla i střely. Táhni prstem.'],brana:['Brána','Tvému vojsku se sama otevře. Nepřítel ji musí prostřílet.'],brana2:['Brána','Tvému vojsku se sama otevře. Nepřítel ji musí prostřílet.'],
-  vez:['Dělová věž','Drží pěchotu i tanky dál od tábora.'],rakvez:['Raketová věž','Dostřelí nejdál. Bez energie nestřílí.'],skolka:['Lesní školka','Sází kolem sebe nové stromy. Náklaďák je kácí, až vyrostou.'],lanovka:['Lanovka na klády','Postav ji u lesa. Náklaďák u ní složí dřevo a to odjede po laně na pilu.'],baterie:['Baterie z vraků','Schová proud navíc a pustí ho, když energie chybí.'],
+  vez:['Dělová věž','Drží pěchotu i tanky dál od tábora.'],rakvez:['Raketová věž','Dostřelí nejdál. Bez energie nestřílí.'],skolka:['Lesní školka','Patří ven z tábora do písku. Sází kolem sebe stromy a náklaďák je kácí, až vyrostou.'],lanovka:['Lanovka na klády','Postav ji u lesa. Náklaďák u ní složí dřevo a to odjede po laně na pilu.'],baterie:['Baterie z vraků','Schová proud navíc a pustí ho, když energie chybí.'],
   past:['Ostnatá past','Soupeř ji nevidí, dokud do ní nevjede. Vydrží tři zásahy. Táhni prstem.'],ohniva:['Ohnivá věž','Plamenomet nakrátko. Spálí celou partu pěšáků.'],straz:['Strážní věž','Vidí nejdál a reflektorem odhalí pasti.'],bunkr:['Bunkr','Pošli do něj až čtyři party pěšáků, střílejí zevnitř a dál.'],
   psinec:['Psinec','Cvičí rychlé válečné psy.'],pes:['Smečka psů','Nejrychlejší průzkumníci. Honí pěšáky a vyčenichají pasti.'],nemocnice:['Polní nemocnice','Léčí pěšáky a psy, kteří u ní stojí.'],katapult:['Katapult','Hází hořící klády hodně daleko, ale zblízka se neubrání.'],
   arena:['Aréna','Pošli do ní vojsko a vrátí se jako veteráni: víc vydrží a víc uberou.'],most:['Most přes rokli','Dá se zničit i znovu postavit.'],boure:['Popelový komín','Jednou za čas pošle na nepřítele bouři popela.'],
@@ -2329,7 +2386,7 @@ const LES_TXT={
 const PUV_JM={};for(const k in LES_JM){const d=BUD[k]||JEDN[k];PUV_JM[k]=[d.jm,d.pop];}
 const tx=t=>LES&&LES_TXT[t]||t;
 // návod se píše jednou, v lese se jen vymění jména
-const navodLes=h=>JEN_LES||LES?[['Harvestr jezdí sám pro fialovou manu a vozí ji do rafinerie. Víc harvestrů, víc peněz. Mana dorůstá, u vody mnohem rychleji. Plné sklady rozšíříš silem.','Náklaďák jezdí sám do lesa, drapákem kácí stromy a vozí je na pilu. Víc náklaďáků, víc peněz. Les dorůstá, u vody mnohem rychleji. Plné sklady rozšíříš skladem dřeva.'],['větrné lapače ji dávají','dávají ji spalovače, ve kterých hoří dřevo'],['Zdi a věže','Palisády a věže'],['raketové věže nestřílejí.</p>','raketové věže nestřílejí.</p><p>Palisádu potáhneš prstem a bránu polož přímo do ní. Tvému vojsku se brána sama otevře, nepřítel ji musí prostřílet.</p><p>Místa na mapě: kdo drží benzinku uprostřed, má rychlejší stroje. Kdo drží vrak letadla, dostává z něj dřevo nebo posily. Obsadíš je tak, že u nich pět vteřin stojí jen tvoje vojsko. Na mostě přes rokli ťukni a můžeš ho nechat zničit nebo znovu postavit.</p><p>Pěšáky pošli ťuknutím do bunkru, do nemocnice nebo do arény.</p>'],['Pramen i základny','Pramen i tábory'],['rakety na tanky a budovy','rakety na šroťáky a budovy'],['Raketomet střílí','Raketový vrak střílí'],['Tank přejede','Šroťák přejede'],['Opravna spraví','Svářečna spraví'],
+const navodLes=h=>JEN_LES||LES?[['Harvestr jezdí sám pro fialovou manu a vozí ji do rafinerie. Víc harvestrů, víc peněz. Mana dorůstá, u vody mnohem rychleji. Plné sklady rozšíříš silem.','Náklaďák jezdí sám do lesa, drapákem kácí stromy a vozí je na pilu. Víc náklaďáků, víc peněz. Les dorůstá, u vody mnohem rychleji. Plné sklady rozšíříš skladem dřeva.'],['větrné lapače ji dávají','dávají ji spalovače, ve kterých hoří dřevo'],['Zdi a věže','Palisády a věže'],['raketové věže nestřílejí.</p>','raketové věže nestřílejí.</p><p>Palisádu potáhneš prstem a bránu polož přímo do ní. Tvému vojsku se brána sama otevře, nepřítel ji musí prostřílet.</p><p>Místa na mapě: kdo drží benzinku uprostřed, má rychlejší stroje. Kdo drží vrak letadla, dostává z něj dřevo nebo posily. Obsadíš je tak, že u nich pět vteřin stojí jen tvoje vojsko. Na mostě přes rokli ťukni a můžeš ho nechat zničit nebo znovu postavit.</p><p>Pěšáky pošli ťuknutím do bunkru, do nemocnice nebo do arény.</p><p>Zničený stroj zůstane stát jako vrak. Schováš se za ním, kolos ho odtlačí a náklaďák ho rozebere na dřevo, stačí na něj ťuknout. Pozor na padající stromy a na sudy: jeden odpálí druhý.</p><p>Lesní školku polož ven z tábora do písku.</p>'],['Pramen i základny','Pramen i tábory'],['rakety na tanky a budovy','rakety na šroťáky a budovy'],['Raketomet střílí','Raketový vrak střílí'],['Tank přejede','Šroťák přejede'],['Opravna spraví','Svářečna spraví'],
   ['Letiště vyrábí nosiče. Nosič sám vozí harvestry na vzdálenou manu a zpátky, a stroje poslané do opravny. Tank převezeš takhle: ťukni na nosič, pak na tank','Heliport vyrábí vrtuláky. Vrtulák sám vozí náklaďáky do vzdáleného lesa a zpátky, a stroje poslané do svářečny. Šroťák převezeš takhle: ťukni na vrtulák, pak na šroťák'],['Víc tanků najednou','Víc strojů najednou'],['H základna','H tábor']].reduce((t,[a,b])=>t.replace(a,()=>b),h):h;
 function rezim(les){LES=les?1:0;const J=LES?LES_JM:PUV_JM;for(const k in J){const d=BUD[k]||JEDN[k];d.jm=J[k][0];d.pop=J[k][1];}document.body.classList.toggle('les',!!LES);}
 // ---------- díly ze šrotu ----------
@@ -2811,6 +2868,33 @@ propracuj('nosic',s=>{
   s.m(7,[.05,.04,.04]);for(const z of [-1,1])deska(s,[2.35,.22,z*.93],[1.0,.12,-z*.28],[0,.36,0],[0,0,z*.04]);s.m(4,KOST);for(const z of [-1,1])for(let i=0;i<5;i++){const x=2.4+i*.2,Z=z*(.99-i*.055);s.t([x,.60+i*.02,Z],[x+.06,.42,Z+z*.02],.065,.01,4,1).t([x+.1,.22+i*.02,Z],[x+.13,.38,Z+z*.02],.06,.01,4,1);}s.m(6,[1,.22,.06]);for(const z of [-1,1])s.e(2.7,.92,z*.93,.13,.09,.05,6,4);
   for(const z of [-1,1]){s.m(12,RZ[0]).t([-2.6,1.55,z*1.12],[-1.2,1.55,z*1.12],.34,.30,10);s.m(2,[.22,.19,.18]).t([-1.25,1.55,z*1.12],[-1.1,1.55,z*1.12],.33,.33,10);s.m(13,[1,.6,.2],0,[0,9,0]);kotouc(s,[-2.62,1.55,z*1.12],[-1,0,0],.27,9);s.m(12,RZ[2]);for(const x of [-2.3,-1.6])s.t([x,1.55,z*1.12],[x+.08,1.55,z*1.12],.365,.365,10,1);kulomet(s,1.0,.35,z*1.25,1.0);s.m(12,RZ[3]).t([.9,.4,z*.9],[.95,.4,z*1.25],.07,.07,5);mrizka(s,[-1.0,1.05,z*1.02],[1.7,0,0],[0,.5,0],6);retez(s,[-2.4,-1.2,z*1.38],[2.4,-1.2,z*1.38],.25,9);pruzina(s,[-1.95,-.2,z*.98],[-1.98,-.95,z*1.28],.09,4);pruzina(s,[1.74,-.2,z*.98],[1.78,-.95,z*1.28],.09,4);osten(s,[-3.4,2.6,z*.05],[-4.3,2.9,z*.8],.09);kanystr(s,-.4,1.75,z*.6,z>0);}
   s.m(12,RZ[1]).t([2.0,1.75,-.45],[-2.6,1.8,-.45],.06,.06,5).t([2.0,1.75,.45],[-2.6,1.8,.45],.06,.06,5);for(const x of [2.0,-2.7]){const y=x>0?2.55:3.3,V=[x,0,0];s.m(2,[.30,.26,.23],5,V).o(x,0,[[y+.2,.42],[y+.34,.36],[y+.62,.06]],8);for(let i=0;i<3;i++){const a=i*2.0944+(x>0?0:1);osten(s,[x+Math.cos(a)*.35,y+.3,Math.sin(a)*.35],[x+Math.cos(a)*.8,y+.62,Math.sin(a)*.8],.06,5,V);}}for(const z of [-.55,.55])retez(s,[-1.2,0,z],[-1.2,-1.5,z*1.2],0,4);s.m(2,[.38,.33,.28]).t([-1.2,-1.5,-.66],[-1.2,-1.75,-.4],.05,.02,5).t([-1.2,-1.5,.66],[-1.2,-1.75,.4],.05,.02,5);});
+// ===== Treehunt: hustší les, trosky a drobnosti pro fyziku =====
+// další stromy: 3 borovice s holým kmenem, 4 mladý hustý smrk, 5 podzimní listnáč; k tomu kapradí a padlý kmen s mechem
+const smrkT=(g,R,yh,P,od,pat)=>{for(const [y,r,h,k] of pat){const n=9,c=P[(y*7|0)%P.length];for(let i=0;i<n;i++){if(R()<od)continue;const a=i/n*6.28318+k,b=(i+1)/n*6.28318+k,q=i%2?1:.68,w=i%2?.68:1,j=.8+R()*.4,A=[Math.cos(a)*r*q,y-.1,Math.sin(a)*r*q],B=[Math.cos(b)*r*w,y-.1,Math.sin(b)*r*w],T=[.04,y+h,0];g.triN(T,A,B,[0,1,0],[Math.cos(a)*.8,.6,Math.sin(a)*.8],[Math.cos(b)*.8,.6,Math.sin(b)*.8],c.map(v=>v*.6*j),c.map(v=>v*1.25*j),c.map(v=>v*1.25*j),18);}}};
+Object.assign(LESPR,{
+  les3(){const g=new Geo(),R=mulberry32(411),K=[.46,.29,.19];g.path([[0,-.2,0],[.12,2.2,.05],[.02,4.2,.1],[.1,6.0,.04]],.24,.06,7,K,23);for(let i=0;i<6;i++){const a=i*2.3,y=1.4+i*.42,l=.75-i*.05;g.tube([.06,y,.04],[Math.cos(a)*l,y+.18,Math.sin(a)*l],.05,.012,4,[.30,.22,.17],23);}
+    const P=[[.36,.45,.22],[.43,.50,.25],[.31,.40,.20]];for(let i=0;i<5;i++){const a=i*1.26+.3,d=i<4?.72:0,y=4.1+i*.28,x=Math.cos(a)*d,z=Math.sin(a)*d;g.tube([.05,y-.5,.05],[x,y+.1,z],.06,.03,4,K,23);const h=new Geo();smrkT(h,R,0,P,.06,[[0,1.05,.55,a],[.3,.7,.55,a+.4]]);for(let q=0;q<h.p.length;q+=3){g.p.push(h.p[q]+x,h.p[q+1]+y,h.p[q+2]+z);g.n.push(h.n[q],h.n[q+1],h.n[q+2]);}g.c.push(...h.c);}return g;},
+  les4(){const g=new Geo(),R=mulberry32(97);g.path([[0,-.2,0],[.02,3.6,0]],.17,.04,5,[.30,.23,.17],23);smrkT(g,R,0,[[.30,.44,.24],[.37,.50,.27],[.26,.38,.21]],0,Array.from({length:6},(_,i)=>[.25+i*.55,1.35*(1-i*.145),.95,i*.8]));return g;},
+  les5(){const g=new Geo(),R=mulberry32(53),K=[.40,.35,.30];g.path([[0,-.2,0],[.1,1.2,.04],[-.02,2.4,.02]],.24,.13,6,K,23);const P=[[.62,.36,.14],[.70,.47,.18],[.52,.28,.13],[.55,.44,.20]];for(let i=0;i<7;i++){const a=i*2.4,l=.7+R()*.75,y=2.9+(i%3)*.62+R()*.3,x=Math.cos(a)*l,z=Math.sin(a)*l;g.tube([0,2.1+i*.06,.02],[x,y,z],.08,.025,4,K,23);if(i!==4)g.blob(x,y+.15,z,.78,.56,.78,P[i%4],i*7+3,6,4,.32,18);}return g;},
+  lesK(){const g=new Geo(),c=[.32,.43,.19];for(let i=0;i<8;i++){const a=i*.785+(i%2)*.2,l=.75+(i%3)*.16,C=Math.cos(a),Q=Math.sin(a);let p=[0,0,0];for(let k=1;k<=3;k++){const t=k/3,q=[C*l*t,.62*Math.sin(t*2.3),Q*l*t],w=(k===1?.15:k===2?.17:.02),w0=k===1?.03:k===2?.15:.17,A=[p[0]-Q*w0,p[1],p[2]+C*w0],B=[p[0]+Q*w0,p[1],p[2]-C*w0],D=[q[0]-Q*w,q[1],q[2]+C*w],E=[q[0]+Q*w,q[1],q[2]-C*w],n=[C*.3,.95,Q*.3],c0=c.map(v=>v*(.55+.45*t)),c1=c.map(v=>v*(.8+.5*t));g.triN(A,B,E,n,n,n,c0,c0,c1,18);g.triN(A,E,D,n,n,n,c0,c1,c1,18);p=q;}}return g;},
+  lesM(){const g=new Geo();g.tube([-1.5,.18,0],[1.4,.24,.15],.25,.19,8,[.30,.24,.18],23);for(const [x,s] of [[-1.5,-1],[1.4,1]]){const y=s<0?.18:.24,z=s<0?0:.15,r=s<0?.24:.18;for(let i=0;i<8;i++){const a=i*.785,b=a+.785;g.tri([x+s*.01,y,z],[x+s*.01,y+Math.cos(a)*r,z+Math.sin(a)*r],[x+s*.01,y+Math.cos(b)*r,z+Math.sin(b)*r],[.55,.38,.22],[.72,.54,.34],[.72,.54,.34],0);}}g.blob(-.4,.36,.03,.6,.10,.2,[.33,.42,.18],5,8,4,.2,18);g.tube([.5,.3,.1],[.75,.8,.3],.06,.02,4,[.30,.24,.18],23);return g;},
+});
+// jen některé části modelu; díl se posune, ať leží na zemi a točí se kolem svého středu
+const vyberDily=(g,f,dolu)=>{const o={p:[],n:[],c:[],v:[]},n=g.p.length/3;for(let i=0;i<n;i++){const v=[g.v[i*3],g.v[i*3+1],g.v[i*3+2]];if(!f(Math.round(g.c[i*4+3])&15,v))continue;o.p.push(g.p[i*3],g.p[i*3+1],g.p[i*3+2]);o.n.push(g.n[i*3],g.n[i*3+1],g.n[i*3+2]);o.c.push(...g.c.slice(i*4,i*4+4));o.v.push(...v);}
+  if(dolu&&o.p.length){let y=1e9;for(let i=1;i<o.p.length;i+=3)y=Math.min(y,o.p[i]);const x=o.v[0];for(const L of [o.p,o.v])for(let i=0;i<L.length;i+=3){L[i]-=x;L[i+1]-=y;}}return o;};
+// …T = utržená věž, …X = trup bez věže a bez jednoho kola
+for(const k of ['tank','obrnenec','salvomet','ctyrka','harvestr','stavebni']){const vez=['tank','obrnenec','salvomet','ctyrka'].includes(k),kola=['ctyrka','harvestr','stavebni'].includes(k);
+  if(vez)MODL[k+'T']=()=>vyberDily(MODL[k+'L'](),q=>q===1||q===2,1);
+  MODL[k+'X']=()=>vyberDily(MODL[k+'L'](),(q,v)=>!(vez&&(q===1||q===2))&&!(kola&&q===3&&v[0]>.4&&v[2]>=0));}
+Object.assign(MODL,{
+  trPneu(){const s=S();pneu(s,0,0,0,.6,.34);s.m(12,RZ[1]).t([0,.05,0],[0,.30,0],.2,.2,7);return s;},
+  trPlat(){const s=S();s.m(12,RZ[0]);deska(s,[-.6,.02,-.4],[1.15,.05,.1],[-.1,.12,.8],[0,.06,0]);s.m(12,RZ[2]);deska(s,[-.1,.10,-.1],[.6,.16,0],[0,0,.55],[0,.05,0]);osten(s,[.5,.1,.2],[.85,.35,.3],.05);return s;},
+  trPlatT(){const s=S();s.m(1,[1,1,1]);deska(s,[-.55,.02,-.45],[1.1,.10,0],[.08,.06,.85],[0,.06,0]);s.m(12,RZ[3]).t([-.4,.15,-.3],[.45,.2,.35],.05,.05,5);return s;},
+  trTyc(){const s=S();s.m(12,RZ[1]).t([-.9,.08,0],[.2,.1,.05],.08,.08,6).t([.2,.1,.05],[.75,.34,.3],.08,.07,6);s.m(2,[.3,.26,.24]).t([-.5,.08,0],[-.4,.08,0],.14,.14,7);return s;},
+  trPrkno(){const s=S();for(let i=0;i<2;i++){s.m(15,STARE[i]);deska(s,[-1.1+i*.3,.02+i*.08,-.2+i*.1],[2-i*.5,.03,.1+i*.3],[0,.02,.30],[0,.07,0]);}return s;},
+  kladaV(){const s=S(),V=[0,.36,0];kmen(s,[0,.36,-1.35],[0,.36,1.35],.36,.33,3,V,9);s.m(14,KURA,3,V).t([.2,.6,.4],[.42,.86,.5],.07,.05,5);return s;},
+  pochS(){const s=S();pochoden(s,0,-.2,0,2.5);s.m(12,RZ[0]).t([0,1.5,0],[0,1.6,0],.13,.13,7);kul(s,[.25,-.1,.1],[.05,1.2,.03],.07);return s;},
+});
 // ===== Shadery =====
 // Terén, voda, vodopád a mraky jsou z Oázy; přibyla mlha války, mana, koleje, spáleniny a světla výbuchů.
 const HEAD=`#version 300 es
@@ -3283,6 +3367,8 @@ void main(){
   // prach od země a na vodorovných plochách, spálená poškozená místa
   float du=smoothstep(uZem,0.,vOb.y+.5*(g1-.5))*.65+smoothstep(.85,1.,w.y)*smoothstep(.45,.75,g1)*(uLes>.5&&(vMat==1||vMat>=16)?.10:.34);if(vMat!=5&&vMat!=6&&vMat!=9&&vMat!=13)c=mix(c,(uLes>.5?vec3(.62,.54,.44):vec3(.86,.68,.47))*(.85+.25*g3),clamp(du,0.,.8));
   float dm=vI2.z;if(dm>.2){float b=smoothstep(1.05-dm*.95,1.25-dm*.8,g1*.75+g2*.35);c=mix(c,vec3(.055,.045,.04)*(.7+.9*g3),b*.9);h-=b*.05*g2;met*=1.-b;em*=1.-b;}
+  // Treehunt: průstřely, kterými je vidět dovnitř, s ohořelým a žhavým okrajem
+  if(uLes>.5&&dm>.3&&vOb.y>.35&&vMat!=5&&vMat!=6&&vMat!=7&&vMat!=9&&vMat!=13&&vMat!=3){float d2=n3(q*2.1+9.,w)*.62+n3(q*6.3+2.,w)*.38,th=.90-.27*min(dm,1.);if(d2>th)discard;float e=smoothstep(th-.075,th,d2);c=mix(c,vec3(.03,.025,.02),e);if(dm>.5){em=max(em,smoothstep(th-.035,th,d2)*(.55+.45*sin(uTime*5.+vOb.x*7.+vOb.z*5.)));c=mix(c,vec3(1.,.34,.05),smoothstep(th-.035,th,d2));}}
   if(tk>0.)n=bump(n,h*tk);
   float ndl=max(dot(n,uSun),0.);vec2 sm=smAt(vPos+n*.06);float sh=vSh*mix(1.,sm.x,sm.y);float ao=mix(.62,1.,smoothstep(0.,1.5,vOb.y));
   vec3 hv=normalize(uSun+V);vec3 lit=c*(vec3(1.,.93,.82)*1.12*ndl*sh*uLight+mix(vec3(.42,.35,.29),vec3(.56,.64,.72),n.y*.5+.5)*.72*uAmb*ao+svetla(vPos,n));
@@ -3363,6 +3449,9 @@ void main(){float r=length(vQ),t=vC.w,a=0.,px=fwidth(r)*1.2,an=atan(vQ.y,vQ.x);v
   else if(t<1.5){float k=fract(uTime*1.4),q=1.-k;a=(1.-smoothstep(0.,.10,abs(r-q)))*k+(1.-smoothstep(.1,.18,r));}   // cíl povelu
   else if(t<2.5){float d=step(.35,fract(an*R*.55+uTime*.4));a=(1.-smoothstep(.0,.25/R+px,abs(r-.98)))*d*.8+(1.-smoothstep(.98,1.,r))*.05;}   // dostřel
   else if(t<3.5){float sp=fract(an*.4775-r*2.2+uTime*.6);a=(1.-smoothstep(.96,1.,r))*(.12+.3*smoothstep(.5,1.,sp))+(1.-smoothstep(0.,.03+px,abs(r-.96)));}   // bouře
+  else if(t>4.5){float e=mlha(vPos.xz).y,g=.8+.4*vnoise(vPos.xz*1.3);   // světlo na zemi: 5 kužel světlometu, 6 záře ohně nebo reflektoru
+    if(t<5.5){float u=vQ.x*.5+.5,w=.10+.62*u,l=1.-smoothstep(w*.35,w,abs(vQ.y));a=l*smoothstep(.0,.10,u)*(1.-smoothstep(.35,.98,u))*(1.2-.5*u);}else{a=1.-smoothstep(.15,1.,r);a*=.6+.4*a;}
+    a*=e*g;if(a<.004)discard;o=vec4(c*a,0.);return;}
   else{vec2 g=abs(vQ)/1.0;float m=max(g.x,g.y);a=(1.-smoothstep(.0,.05/R*2.+px,abs(m-1.)))*.9+(1.-step(1.,m))*.22;}
   float e=mlha(vPos.xz).y;a*=e;if(a<.01)discard;o=vec4(c*(uAmb*.4+.7)*a,a*.85);}`;
 // částice: x,y,z,velikost + barva; záporné krytí = měkký obláček, barva nad 1 = svítí
@@ -3461,7 +3550,7 @@ class Kresl{
   // Treehunt má vlastní sadu modelů; postaví se, až když je potřeba
   rezim(les){this.les=les?1:0;if(les){this._les();if(!this.sady[1])this.sady[1]=this._sada(1);}this.M=this.sady[this.les];}
   // ---------- svět ----------
-  svet(s,ja){this.s=s;this.ja=ja;this.rezim(s.o.les);this.lesN=new Uint8Array(MT*MT);this.lesB=new Uint8Array(MT*MT);this.pady=[];const P=s.pole;P.dirty.fill(255);this.FX.fill(0);this.fxB.fill(1);this.v.clear();for(const k of ['p','cary','svetla','vlny','vraky','padli','padaBud','nosice','blesky','cStopa'])this[k].length=0;this.dZl.fill(1);this.mlV.fill(0);this.mlZ.fill(0);this.priroda();this.cam.yaw=ja?Math.PI:0;this.mlha(10);this.krysT=0;this.lesT0=this.t+.5;}
+  svet(s,ja){this.s=s;this.ja=ja;this.rezim(s.o.les);this.lesN=new Uint8Array(MT*MT);this.lesB=new Uint8Array(MT*MT);this.pady=[];this.lesNula();const P=s.pole;P.dirty.fill(255);this.FX.fill(0);this.fxB.fill(1);this.v.clear();for(const k of ['p','cary','svetla','vlny','vraky','padli','padaBud','nosice','blesky','cStopa'])this[k].length=0;this.dZl.fill(1);this.mlV.fill(0);this.mlZ.fill(0);this.priroda();this.cam.yaw=ja?Math.PI:0;this.mlha(10);this.krysT=0;this.lesT0=this.t+.5;}
   vys(x,z){return this.s.vys(Math.min(MN-1.01,Math.max(0,x)),Math.min(MN-1.01,Math.max(0,z)));}
   // rostliny: palmy a tráva u vody, kaktusy a kosti v poušti; jen na pohled, hru neovlivní
   priroda(){const s=this.s,P=s.pole,R=mulberry32(s.o.seed*97+5),L=this.ros=[];const klid=(x,z,r)=>{const i=(z|0)*MN+(x|0);if(P.D[i]>.03||P.LOCK[i])return false;const g=Math.max(Math.abs(P.H[i+2]-P.H[i-2]),Math.abs(P.H[i+2*MN]-P.H[i-2*MN]));return g<r;};const daj=(k,x,z,sc,o)=>{L.push({k,x,z,s:sc,a:R()*6.28,q:R(),h:1,o:o||0});};
@@ -3500,9 +3589,8 @@ class Kresl{
     for(let t=0;t<MT*MT;t++){const v=P.MANA[t];if(this.les){this.lesDl(L,t,v,s.zab[t],this.vseVid||Z[t]);continue;}if(v<26||s.zab[t]||!(this.vseVid||Z[t]))continue;const n=v>170?3:v>85?2:1;for(let k=0;k<n;k++){const h=(a)=>{const q=Math.sin(t*12.9898+k*78.233+a*37.7)*43758.5453;return q-Math.floor(q);},x=(t%MT)*TS+.4+h(1)*3.2,z=((t/MT)|0)*TS+.4+h(2)*3.2;L.krys.push(x,z,(.45+.85*h(3))*(.5+.5*Math.min(1,v/180)),h(4)*6.28,h(5),.8+.6*h(6),.05,0);}}
     const gl=this.gl;for(const k in L){const m=this.I[k];m.m=L[k].length/8;if(!m.m)continue;gl.bindBuffer(gl.ARRAY_BUFFER,m.ib2);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L[k]),gl.DYNAMIC_DRAW);}}
   // les na jedné dlaždici: čím víc dřeva, tím víc a větších stromů; po pokácených zůstanou pařezy
-  lesDl(L,t,v,zab,vid){const n=v<14||zab?0:v>170?3:v>85?2:1,b=this.lesN[t];this.lesN[t]=n;if(n>this.lesB[t])this.lesB[t]=n;if(this.s.pole.MAN0[t]&&!this.lesB[t])this.lesB[t]=1;if(!vid||zab)return;
-    const h=(k,a)=>{const q=Math.sin(t*12.9898+k*78.233+a*37.7)*43758.5453;return q-Math.floor(q);},m=this.lesB[t];for(let k=0;k<m;k++){const x=(t%MT)*TS+.5+h(k,1)*3,z=((t/MT)|0)*TS+.5+h(k,2)*3,q=h(k,5),a=h(k,4)*6.28,s=(.84+.46*h(k,3))*(.62+.38*Math.min(1,v/170));
-      if(k<n)L[q<.62?'les0':q<.82?'les2':'les1'].push(x,z,s,a,h(k,7),.9+.25*h(k,6),.05,0);else{L.parez.push(x,z,.9+.5*h(k,3),a,q,1,.02,0);if(k<b&&this.t>this.lesT0&&this.vidXZ(x,z)&&this.pady.length<14)this.pady.push({x,z,s,a:h(k,8)*6.28,t:0});}}}
+  lesDl(L,t,v,zab,vid){const n=zab?0:patro(v);this.lesN[t]=n;if(n>this.lesB[t])this.lesB[t]=n;if(this.s.pole.MAN0[t]&&!this.lesB[t])this.lesB[t]=1;if(!vid||zab)return;
+    this.lesTile(L,t,v,n,this.lesB[t]);}
   // ---------- po každém kroku světa ----------
   predKrokem(){for(const u of this.s.J){u.px=u.x;u.pz=u.z;u.pa=u.a;u.pta=u.ta;}for(const n of this.s.L){n.px=n.x;n.pz=n.z;n.pa=n.a;n.ph=n.h;}for(const b of this.s.B)b.pta=b.ta;if(this.s.cerv){this.s.cerv.px=this.s.cerv.x;this.s.cerv.pz=this.s.cerv.z;}}
   stav(e){let v=this.v.get(e.id);if(!v){v={f:0,z:0,nx:0,nz:0,y:null,fl:0,s:Math.random(),sm:0,l:0,x:e.x,za:e.z,kd:0};this.v.set(e.id,v);}v.zi=this.t;return v;}
@@ -3529,7 +3617,7 @@ KP.vybuchEf=function(x,z,s,o){o=o||{};const P=this.s.pole,i=(z|0)*MN+(x|0),voda=
   const c=this.cam,d=Math.hypot(x-c.x,z-c.z);if(s>1.2&&d<70)c.otr=Math.min(1,c.otr+.22*s*(1-d/80));};
 KP.kourek=function(x,y,z,s,a,c){this.cast(x,y,z,NA(-.2,.5),NA(.9,1.9)*Math.sqrt(s),NA(-.2,.35),NA(1.2,2.4),NA(.7,1.2)*s,c||KOUR,a||.35,{od:.4,ro:1.1*s,nab:.35});};
 // události z kroku světa → co je vidět
-KP.udalosti=function(ev){const s=this.s;if(this.les)this.udalostiLes(ev);for(const e of ev){const v=e.x===undefined||this.vidXZ(e.x,e.zz!==undefined?e.zz:e.z);
+KP.udalosti=function(ev){const s=this.s;if(this.les){this.udalostiLes(ev);this.udalostiFyz(ev);}for(const e of ev){const v=e.x===undefined||this.vidXZ(e.x,e.zz!==undefined?e.zz:e.z);
   switch(e.t){
     case 'vystrel':{if(!v)break;if(e.z==='ohn'||e.z==='kat'||e.z==='zub'){const w=this.v.get(e.id);if(w)w.z=1;break;}const u=s.id(e.id),w=this.v.get(e.id);if(w)w.z=1;const B=BUD[e.k],vy=this.vys(e.x,e.zz)+(B?(e.k==='vez'?3.9:4.9):e.k==='obrnenec'?2.2:e.k==='tank'?1.7:e.k==='salvomet'?2.4:1.2),a=Math.atan2(e.cz-e.zz,e.cx-e.x),l=B?3.5:{obrnenec:3.6,tank:3.1,ctyrka:1.6,salvomet:1.2,vojak:.95,raketak:.9}[e.k]||1;
       let bx=e.x+Math.cos(a)*l,bz=e.zz+Math.sin(a)*l;const bo=e.k==='obrnenec'?(e.n%2?.42:-.42):e.k==='salvomet'||e.k==='rakvez'?(e.n%2?.5:-.5):0;bx-=Math.sin(a)*bo;bz+=Math.cos(a)*bo;
@@ -3541,14 +3629,14 @@ KP.udalosti=function(ev){const s=this.s;if(this.les)this.udalostiLes(ev);for(con
     case 'nalozil':case 'vylozil':if(v)for(let k=0;k<8;k++)this.prach(e.x+NA(-3,3),e.z+NA(-3,3),2,1.7);break;
     case 'mrtev':{if(!v)break;const d=JEDN[e.k];if(d.druh==='p'){for(let k=0;k<2;k++)this.padli.push({k:e.k,p:e.p,x:e.x+NA(-.8,.8),z:e.z+NA(-.8,.8),a:NA(0,6.28),t:0});this.prach(e.x,e.z,3,.6);}
       else if(e.k==='nosic'){this.vybuchEf(e.x,e.z,2,{y:e.y});this.odloz(.45,()=>{this.vybuchEf(e.x,e.z,1.8);this.vraky.push({k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,ta:0,t:0,y:this.vys(e.x,e.z)});});}
-      else{const S1=e.k==='harvestr'||e.k==='obrnenec'||e.k==='stavebni'?2:1.45;this.vybuchEf(e.x,e.z,S1);this.vraky.push({k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,ta:e.a+NA(-1.5,1.5),t:0,y:this.vys(e.x,e.z)});if(e.k==='harvestr')this.manaOblak(e.x,e.z,18);}break;}
-    case 'zniceno':{if(!v)break;const d=BUD[e.k],n=mala(e.k)&&!d.bra?1:d.w*d.h;for(let k=0;k<n;k++)this.odloz(k*.13,()=>this.vybuchEf(e.x+NA(-.5,.5)*(d.w-1)*TS,e.z+NA(-.5,.5)*(d.h-1)*TS,k===n-1&&n>2?2.6:NA(1,1.7),{y:e.y+NA(0,2)}));if(e.k!=='zed')this.padaBud.push({k:e.k,p:e.p,x:e.x,z:e.z,y:e.y,t:0});if(e.k==='rafinerie'||e.k==='silo')this.manaOblak(e.x,e.z,30);break;}
+      else{const S1=e.k==='harvestr'||e.k==='obrnenec'||e.k==='stavebni'?2:1.45;this.vybuchEf(e.x,e.z,S1);if(this.les)this.rozpad(e);else this.vraky.push({k:e.k,p:e.p,x:e.x,z:e.z,a:e.a,ta:e.a+NA(-1.5,1.5),t:0,y:this.vys(e.x,e.z)});if(e.k==='harvestr')this.manaOblak(e.x,e.z,18);}break;}
+    case 'zniceno':{if(!v)break;const d=BUD[e.k],n=mala(e.k)&&!d.bra?1:d.w*d.h;for(let k=0;k<n;k++)this.odloz(k*.13,()=>this.vybuchEf(e.x+NA(-.5,.5)*(d.w-1)*TS,e.z+NA(-.5,.5)*(d.h-1)*TS,k===n-1&&n>2?2.6:NA(1,1.7),{y:e.y+NA(0,2)}));if(this.les&&e.k!=='past')this.rozpadB(e);if(e.k!=='zed')this.padaBud.push({k:e.k,p:e.p,x:e.x,z:e.z,y:e.y,t:0});if(e.k==='rafinerie'||e.k==='silo')this.manaOblak(e.x,e.z,30);break;}
     case 'prodano':if(v){const d=BUD[e.k];for(let k=0;k<d.w*d.h;k++)this.prach(e.x+NA(-.5,.5)*d.w*TS,e.z+NA(-.5,.5)*d.h*TS,3,1.4);}break;
     case 'zaklad':if(v&&e.k!=='zed'){const d=BUD[e.k];for(let k=0;k<10;k++)this.prach(e.x+NA(-.5,.5)*d.w*TS,e.z+NA(-.5,.5)*d.h*TS,1,1.1);}break;
     case 'hotovo':if(v&&e.k!=='zed'&&e.k!=='past')this.znak.push({x:e.x,z:e.z,r:BUD[e.k].w*2.4,c:[.4,1,.8],t:1,zi:.7});break;
     case 'nosic':if(v){const y=this.vys(e.x,e.z),k=e.p?-1:1;this.nosice.push({x:e.x,z:e.z+k*(BUD.rafinerie.h*2+2.4),y,t:0,p:e.p,a:k>0?-Math.PI/2:Math.PI/2});}break;
     case 'prejet':if(v)this.prach(e.x,e.z,2,.5);break;
-    case 'kvet':if(v){this.manaOblak(e.x,e.z,60);this.vybuchEf(e.x,e.z,1.5);this.svetlo(e.x,this.vys(e.x,e.z)+4,e.z,32,this.les?[1.5,1.9,.5]:[1.9,.7,2.6],1.3);}break;
+    case 'kvet':if(v){this.manaOblak(e.x,e.z,60);this.vybuchEf(e.x,e.z,1.5);this.svetlo(e.x,this.vys(e.x,e.z)+4,e.z,32,this.les?[1.7,.95,.35]:[1.9,.7,2.6],1.3);}break;
     case 'snezeno':case 'cervKonec':case 'cerv':if(v){for(let k=0;k<12;k++)this.prach(e.x+NA(-2,2),e.z+NA(-2,2),2,2);this.cam.otr=Math.min(1,this.cam.otr+.35);}break;
     case 'obsazeno':if(v)this.znak.push({x:e.x,z:e.z,r:8,c:e.p===this.ja?[.4,1,.8]:[1,.3,.2],t:1,zi:1.2});break;
     case 'utopen':if(v){this.vlny.unshift({x:e.x,z:e.z,t:0,a:.25});if(this.vlny.length>6)this.vlny.pop();}break;
@@ -3566,7 +3654,7 @@ KP.zivot=function(dt){const s=this.s,c=this.cam;if(this.fronta){for(const q of t
     if(q.z==='rak'||q.z==='kat'){const d=q.lx===undefined?0:Math.hypot(x-q.lx,z-q.lz),n=Math.min(5,Math.ceil(d/.8));for(let i=0;i<n;i++){const f=i/n;this.cast(q.lx+(x-q.lx)*f,q.ly+(y-q.ly)*f,q.lz+(z-q.lz)*f,NA(-.2,.2),NA(0,.3),NA(-.2,.2),NA(.6,1.3),NA(.45,.7),[.72,.69,.66],.38,{ro:.9,nab:.2,od:.5});}this.cast(x,y,z,0,0,0,.05,1.3,[2.2,1.2,.45],.9);}q.lx=x;q.ly=y;q.lz=z;}
   for(const b of s.boure){for(let k=0;k<dt*170;k++){const r=b.r*Math.sqrt(Math.random()),a=NA(0,6.28),h=NA(0,1),x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r,v=9+h*8;this.cast(x,this.vys(x,z)+h*9,z,-Math.sin(a)*v-Math.cos(a)*1.5,NA(.5,2.6),Math.cos(a)*v-Math.sin(a)*1.5,NA(.5,1.1),NA(2.6,5.2),[.80,.60,.38],.40,{od:.2,ro:2.5});}if(Math.random()<dt*2.2){const a=NA(0,6.28),r=NA(0,b.r*.7),x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r;this.blesk(x,z);}c.otr=Math.max(c.otr,.32*Math.max(0,1-Math.hypot(b.x-c.x,b.z-c.z)/70));}
   // jiskřičky many a prach ve větru
-  if(Math.random()<dt*22){const x=c.x+NA(-.6,.6)*c.d,z=c.z+NA(-.6,.6)*c.d;if(x>4&&z>4&&x<MN-4&&z<MN-4&&this.vidXZ(x,z)){const m=s.pole.MANA[s.tXZ(x,z)];if(m>50&&this.les){if(Math.random()<.4)this.cast(x,this.vys(x,z)+NA(3,5),z,NA(.2,.8),NA(-.5,-.2),NA(0,.5),NA(3,5),NA(.12,.2),[.42,.36,.18],.8,{ro:0,od:.05});}else if(m>50)this.cast(x,this.vys(x,z)+.3,z,NA(-.2,.3),NA(.4,1.1),NA(-.2,.2),NA(1.4,2.8),NA(.16,.34),[1.45,.75,1.9],.75,{ro:.02,od:.1});}}
+  if(this.les)this.lesVzduch(dt);else if(Math.random()<dt*22){const x=c.x+NA(-.6,.6)*c.d,z=c.z+NA(-.6,.6)*c.d;if(x>4&&z>4&&x<MN-4&&z<MN-4&&this.vidXZ(x,z)){const m=s.pole.MANA[s.tXZ(x,z)];if(m>50&&this.les){if(Math.random()<.4)this.cast(x,this.vys(x,z)+NA(3,5),z,NA(.2,.8),NA(-.5,-.2),NA(0,.5),NA(3,5),NA(.12,.2),[.42,.36,.18],.8,{ro:0,od:.05});}else if(m>50)this.cast(x,this.vys(x,z)+.3,z,NA(-.2,.3),NA(.4,1.1),NA(-.2,.2),NA(1.4,2.8),NA(.16,.34),[1.45,.75,1.9],.75,{ro:.02,od:.1});}}
   for(const k of s.kvety)if(k.on&&Math.random()<dt*2.5&&this.vidXZ(k.x,k.z))this.cast(k.x+NA(-.8,.8),this.vys(k.x,k.z)+NA(.8,1.6),k.z+NA(-.8,.8),0,NA(.5,1.4),0,NA(.8,1.6),NA(.4,.8),this.les?[.7,1.3,.3]:[1.4,.6,1.9],this.les?.35:.6,{ro:.3});
   // vodopády
   for(const f of s.pole.falls){let q=0;for(let y=Math.floor(f.ly-3);y<=f.ly+3;y++)for(let x=Math.floor(f.lx-3);x<=f.lx+3;x++){const i=y*MN+x;if(s.pole.H[i]>f.bot+4)q+=s.pole.D[i];}const v=Math.min(1,Math.max(0,(q-.04)/.35));f.vis=(f.vis||0)+(v-(f.vis||0))*Math.min(1,dt*1.5);if(f.vis>.1&&Math.random()<dt*15*f.vis&&this.vidXZ(f.bx,f.by)){const l=NA(-.7,.7)*f.w,w=NA(0,2.5);this.cast(f.bx-f.dy*l+f.dx*w,f.bot+NA(.3,1.6),f.by+f.dx*l+f.dy*w,f.dx*NA(.4,1.6),NA(.7,2),f.dy*NA(.4,1.6),NA(1.4,3),NA(1.3,2.4),[.95,.98,1],.28,{g:-.2,od:.4,ro:1.1});}}};
@@ -3584,14 +3672,14 @@ KP.stinT=function(x,y,z){const S2=this.slunce;let s=1;for(let k=1;k<=10;k++){
 KP.slozStroje=function(dt,vyb){const s=this.s,al=this.al,ja=this.ja,L=(a,b)=>a+(b-a)*al,U=(a,b)=>a+DM.du(a,b)*al;for(const k in this.M){this.M[k].d.length=0;this.M[k].m=0;}this.pruh.length=0;this.zn=[];this.tl=[];const daleko=this.cam.d>62;let nv=0;for(const u of s.J)if(u.vis)nv++;const hrube=this.les&&(this.cam.d>125||nv>44)?'L':'';
   for(const u of s.J){const d=JEDN[u.k],x=L(u.px??u.x,u.x),z=L(u.pz??u.z,u.z),a=U(u.pa??u.a,u.a),ta=U(u.pta??u.ta,u.ta),v=this.stav(u);u.X=x;u.Z=z;u.vis=this.vseVid||u.p===ja||s.vid[ja][s.tXZ(u.x,u.z)]===1;const mv=Math.hypot(x-v.x,z-v.za);v.x=x;v.za=z;if(mv<4)v.f+=mv*(Math.cos(a)*1>-9?1:1);v.z=Math.max(0,v.z-dt*4.5);const h0=v.hp??u.hp;if(u.hp<h0-.5)v.fl=1;v.hp=u.hp;v.fl=Math.max(0,v.fl-dt*6);if(v.fl>.95||u.hp<h0)v.kd=3;v.kd=Math.max(0,v.kd-dt);
     if(!u.vis)continue;const ca=Math.cos(a),sa=Math.sin(a),r=d.r*.8;let y;
-    if(d.druh==='p')y=this.vys(x,z);else{const hf=this.vys(x+ca*r,z+sa*r),hb=this.vys(x-ca*r,z-sa*r),hl=this.vys(x+sa*r*.7,z-ca*r*.7),hr=this.vys(x-sa*r*.7,z+ca*r*.7);y=Math.max((hf+hb)/2,(hl+hr)/2,this.vys(x,z)-.1);const f=(hb-hf)/(2*r),g=(hr-hl)/(1.4*r),q=1-Math.exp(-dt*9),nx=ca*f+sa*g,nz=sa*f-ca*g;v.nx+=(nx-v.nx)*q;v.nz+=(nz-v.nz)*q;}
+    if(d.druh==='p')y=this.vys(x,z);else{const hf=this.vys(x+ca*r,z+sa*r),hb=this.vys(x-ca*r,z-sa*r),hl=this.vys(x+sa*r*.7,z-ca*r*.7),hr=this.vys(x-sa*r*.7,z+ca*r*.7);y=Math.max((hf+hb)/2,(hl+hr)/2,this.vys(x,z)-.1);const f=(hb-hf)/(2*r),g=(hr-hl)/(1.4*r),q=1-Math.exp(-dt*9),nx=ca*f+sa*g,nz=sa*f-ca*g;v.nx+=(nx-v.nx)*q;v.nz+=(nz-v.nz)*q;if(this.les)this.houpni(v,Math.min(.03,dt));}
     const op=u.o==='r'&&u.st===1;if(op){const b=s.id(u.tg);if(b)y=b.y+.5;}v.y=v.y===null?y:v.y+(y-v.y)*(1-Math.exp(-dt*14));y=v.y;const mok=s.pole.D[(z|0)*MN+(x|0)];if(!this.jeVidet(x,y+1,z,4))continue;u.Y=y;
     const pos=1-u.hp/d.hp,sh=this.stinT(x,y+1.2,z),vz=vyb&&vyb.has(u.id);
-    if(d.druh==='p'){const n=u.k==='vojak'?4:u.k==='pes'?2:3,zv=Math.max(1,Math.ceil(u.hp/d.hp*n)),k=u.k+(daleko?'L':''),jde=u.v>.3?1:0;for(let i=0;i<zv;i++){const q=i*2.4+v.s*6,rr=u.k==='pes'?.85:i?.95:.25,ox=Math.cos(q)*rr,oz=Math.sin(q)*rr,X=x+ox,Z=z+oz;this.dej(k,X,this.vys(X,Z)-.02,Z,jde?a:ta,0,0,0,v.f+i*1.3,u.p,1,0,0,i*.21+v.s,1.28,jde,v.fl,sh);}}
-    else{const jd=u.k==='harvestr'?(u.tez&&s.t-u.tez<4?1:0):0,ld=this.les&&u.k==='harvestr';v.te=Math.max(0,Math.min(1,(v.te||0)+(jd?dt:-dt)*1.6));if(this.les)this.vyfuky(u,v,x,y,z,ca,sa,dt,mv);this.dej(this.les&&this.M[u.k+hrube]?u.k+hrube:u.k,x,y+(this.les?Math.sin(v.f*2.3+v.s*9)*.05*Math.min(1,u.v*.25)+Math.sin(this.t*31+v.s*40)*.008:0),z,a,v.nx,v.nz,ld?u.nab/d.nab:d.vez||d.kola?a-ta:0,v.f,u.p,1,pos,v.z,v.s,1,ld?v.te:jd,v.fl,sh);if(this.les)this.tlac(x,z,d.r,ld&&jd?.35:1.25);
+    if(d.druh==='p'){const n=u.k==='vojak'?4:u.k==='pes'?2:3,zv=Math.max(1,Math.ceil(u.hp/d.hp*n)),k=u.k+(daleko?'L':''),jde=u.v>.3?1:0;if(this.les){const q=Math.hypot(u.kx||0,u.kz||0),c=Math.min(2.4,q*q*.018+q*.05);v.hop=(v.hop||0)+(c-(v.hop||0))*Math.min(1,dt*11);if(v.hop<.01)v.hop=0;}for(let i=0;i<zv;i++){const q=i*2.4+v.s*6,rr=u.k==='pes'?.85:i?.95:.25,ox=Math.cos(q)*rr,oz=Math.sin(q)*rr,X=x+ox,Z=z+oz;this.dej(k,X,this.vys(X,Z)-.02+(u.kx||u.kz||v.hop?i?v.hop*(.8+i*.12):v.hop:0),Z,jde?a:ta,0,0,0,v.f+i*1.3,u.p,1,0,0,i*.21+v.s,1.28,jde,v.fl,sh);}}
+    else{const jd=u.k==='harvestr'?(u.tez&&s.t-u.tez<4?1:0):0,ld=this.les&&u.k==='harvestr';v.te=Math.max(0,Math.min(1,(v.te||0)+(jd?dt:-dt)*1.6));if(this.les)this.vyfuky(u,v,x,y,z,ca,sa,dt,mv);this.dej(this.les&&this.M[u.k+hrube]?u.k+hrube:u.k,x,y+(this.les?Math.sin(v.f*2.3+v.s*9)*.05*Math.min(1,u.v*.25)+Math.sin(this.t*31+v.s*40)*.008:0),z,a,v.nx+(v.hx||0),v.nz+(v.hz||0),ld?u.nab/d.nab:d.vez||d.kola?a-ta:0,v.f,u.p,1,pos,v.z,v.s,1,ld?v.te:jd,v.fl,sh);if(this.les){this.tlac(x,z,d.r,ld&&jd?.35:1.25);this.svetlomet(u,x,z,a,ca,sa);}
       if(mv>.004){v.l+=mv;if(v.l>.35&&d.druh!=='p'){v.l=0;const w=d.kola?.98:u.k==='tank'||u.k==='salvomet'?1.12:1.45;this.stopa(x-sa*w-ca*r*.6,z+ca*w-sa*r*.6,d.kola?60:95);this.stopa(x+sa*w-ca*r*.6,z-ca*w-sa*r*.6,d.kola?60:95);if(mok>.05){if(Math.random()<.5)this.cast(x-ca*r,y+mok,z-sa*r,NA(-1,1),NA(1,2.5),NA(-1,1),.5,.7,[.95,.98,1],.5,{g:-6});}else if(!s.pole.ROCK[s.tXZ(x,z)]&&Math.random()<Math.min(.9,u.v*.12))this.cast(x-ca*r*1.2+NA(-.6,.6),y+.35,z-sa*r*1.2+NA(-.6,.6),-ca*.6,NA(.3,.9),-sa*.6,NA(.8,1.6),NA(.7,1.2),PRACH,.30,{od:.8,ro:1.5});}}
       if(ld){if(jd&&Math.random()<dt*9){const b=v.s>.5?1:-1,X=x-sa*3.6*b+NA(-1,1),Z=z+ca*3.6*b+NA(-1,1);this.cast(X,this.vys(X,Z)+NA(.3,2),Z,NA(-1,1),NA(1,2.6),NA(-1,1),NA(.6,1.2),Math.random()<.5?.16:NA(.5,.9),Math.random()<.5?[.72,.54,.32]:[.40,.38,.24],.6,{g:-5,ro:.3});}}else if(jd&&Math.random()<dt*26){const X=x+ca*3+NA(-1.2,1.2),Z=z+sa*3+NA(-1.2,1.2);this.cast(X,y+.5,Z,NA(-1,1),NA(1,2.6),NA(-1,1),NA(.6,1.3),NA(.6,1.2),u.k==='harvestr'&&Math.random()<.45?[1.15,.55,1.5]:PRACH,.42,{g:-1.5,ro:1.2});}
-      if(pos>.5&&Math.random()<dt*(pos-.35)*14)this.kourek(x-ca*.6,y+1.7,z-sa*.6,.9,.34);}
+      if(this.les)this.poskoz(u,v,x,y,z,ca,sa,d.r,d.r*.7,u.k==='obrnenec'?2.6:1.9,pos,dt);else if(pos>.5&&Math.random()<dt*(pos-.35)*14)this.kourek(x-ca*.6,y+1.7,z-sa*.6,.9,.34);}
     if(u.vet)this.dej('odznak',x,y+(d.druh==='p'?3.2:u.k==='obrnenec'?5.4:4.2)+Math.sin(this.t*2+u.id)*.12,z,this.t*1.4,0,0,0,0,u.p,1,0,0,.5,.62,0,0,1);
     if(vz||v.kd>0&&(u.p===ja||pos>.02)||(u.k==='harvestr'&&u.p===ja&&u.nab>20&&vz)){const Y=y+(d.druh==='p'?2.6:u.k==='harvestr'?4:3.3);this.pruh.push([x,Y,z,u.hp/d.hp,u.p===ja?0:1,0]);if(u.k==='harvestr'&&u.p===ja&&vz)this.pruh.push([x,Y+.6,z,u.nab/d.nab,0,1+this.les]);}
     if(vz)this.zn.push([x,z,d.r*1.35+.5,a,u.p===ja?[.35,1,.8]:[1,.35,.2],0]);}
@@ -3601,9 +3689,9 @@ KP.slozStroje=function(dt,vyb){const s=this.s,al=this.al,ja=this.ja,L=(a,b)=>a+(
     if(d.bra)this.branaDily(b,a,v,cizi,dt,pos,sh);
     if(b.k==='zed'){for(const [dx,dz,r] of [[1,0,0],[0,1,Math.PI/2]]){const q=s.zab[(b.tz+dz)*MT+b.tx+dx],o=q&&s.id(q);if(o&&o.p===b.p&&vRade(o.k)&&!BUD[o.k].bra)this.dej('zedR',b.x,b.y+(o.y-b.y)*.5-.05,b.z,r,dx?-(o.y-b.y)/4:0,dz?-(o.y-b.y)/4:0,0,0,b.p,Math.min(b.pr,o.pr),pos,0,(b.id%13)/13,1,0,0,sh);}}
     if(cizi)return;const vz=vyb&&vyb.has(b.id),W=d.w*TS/2,H=d.h*TS/2;
-    if(b.pr>=1&&pos>.35&&Math.random()<dt*pos*7){const x=b.x+NA(-.7,.7)*W,z=b.z+NA(-.7,.7)*H;this.kourek(x,b.y+NA(2,4),z,1.7,.4);if(pos>.6)this.cast(x,b.y+NA(1.5,3),z,0,NA(1,2.4),0,.5,NA(1,1.8),[1.7,.8,.22],.75);}
+    if(this.les&&b.pr>=1)this.poskoz(b,v,b.x,b.y,b.z,1,0,W,H,(VRSTVA_B[b.k]||5)*.62,pos,dt);else if(b.pr>=1&&pos>.35&&Math.random()<dt*pos*7){const x=b.x+NA(-.7,.7)*W,z=b.z+NA(-.7,.7)*H;this.kourek(x,b.y+NA(2,4),z,1.7,.4);if(pos>.6)this.cast(x,b.y+NA(1.5,3),z,0,NA(1,2.4),0,.5,NA(1,1.8),[1.7,.8,.22],.75);}
     if(b.pr<1&&b.k!=='zed'&&Math.random()<dt*10&&s.hr[b.p].pen>1){const x=b.x+NA(-.8,.8)*W,z=b.z+NA(-.8,.8)*H,y=b.y+b.pr*(VRSTVA_B[b.k]||5);for(let k=0;k<4;k++)this.cast(x,y,z,NA(-2,2),NA(1,4),NA(-2,2),NA(.3,.6),.11,[2.4,1.7,.7],1,{m:0,g:-12,ro:0});this.svetlo(x,y+.5,z,6,[1.2,.95,.6],.1);}
-    if(b.pr>=1&&this.les&&!cizi)this.hori(b,dt,sil);
+    if(b.pr>=1&&this.les&&!cizi){this.hori(b,dt,sil);this.nocB(b,dt,sil);}
     if(b.pr>=1){if((b.k==='rafinerie'||b.k==='tovarna'&&b.fr.length)&&Math.random()<dt*4){const f=b.p?-1:1;this.kourek(b.k==='rafinerie'?b.x-4.6*f:b.x+4.35*f,b.y+(b.k==='rafinerie'?7.8:9),b.z-2.7*f,1,.26,b.k==='rafinerie'&&!this.les?[.50,.42,.54]:[.36,.34,.33]);}
       if(b.k==='rafinerie'&&b.jede&&s.t-b.jede<3&&Math.random()<dt*30){const f=b.p?-1:1;this.cast(b.x-2.4*f+NA(-1.5,1.5),b.y+1.2,b.z+2.2*f+NA(-1,1),NA(-.4,.4),NA(.8,2),NA(-.4,.4),NA(.6,1.2),NA(.6,1.1),this.les?[.80,.64,.42]:[1.2,.55,1.6],.45);}
       if(b.k==='boure'&&b.nabi>=1&&Math.random()<dt*7){const a=NA(0,6.28);this.cary.push({ax:b.x,ay:b.y+7.4,az:b.z,bx:b.x+Math.cos(a)*4,by:b.y+NA(6,8),bz:b.z+Math.sin(a)*4,w:.08,c:this.les?[2.5,1.2,.4]:[1.7,1.1,2.5],zi:.1,z0:.1,cek:0});}
@@ -3630,9 +3718,9 @@ KP.slozStroje=function(dt,vyb){const s=this.s,al=this.al,ja=this.ja,L=(a,b)=>a+(
 KP.vyfuky=function(u,v,x,y,z,ca,sa,dt,mv){const L=VYFUK[u.k];if(!L||this.cam.d>150)return;const roz=u.v-(v.rv||0)>.4;v.rv=(v.rv||0)+(u.v-(v.rv||0))*Math.min(1,dt*3);for(const [a,h,b] of L){const X=x+ca*a-sa*b,Y=y+h,Z=z+sa*a+ca*b;if(Math.random()<dt*(roz?16:u.v>.3?3:.8))this.cast(X,Y+.15,Z,NA(-.2,.2),NA(1.4,2.6),NA(-.2,.2),NA(.18,.36),NA(.3,.55),Math.random()<.5?[2.1,.95,.2]:[1.6,.45,.1],.75,{ro:.3});if(Math.random()<dt*(u.v>.3?5:1.2))this.kourek(X,Y+.3,Z,.55,.26,[.13,.12,.115]);}};
 KP.tlac=function(x,z,r,s){this.tl.push([x,z,r+1.5,s]);};
 KP.lesVeci=function(dt){const s=this.s,c=this.cam;this.tl.sort((a,b)=>Math.hypot(a[0]-c.x,a[1]-c.z)-Math.hypot(b[0]-c.x,b[1]-c.z));const T=this.tlA||(this.tlA=new Float32Array(40));T.fill(0);this.tl.slice(0,10).forEach((q,i)=>T.set(q,i*4));
-  for(const q of this.pady){q.t+=dt;const g=Math.min(1,q.t/1.1),u=g*g*1.46,y=this.vys(q.x,q.z)-Math.max(0,q.t-2.4)*.5;if(this.jeVidet(q.x,y+1,q.z,6)){const k=Math.tan(u)*1;this.dej('strom',q.x,y+.12,q.z,q.a,Math.cos(q.a)*k,Math.sin(q.a)*k,0,0,0,1,0,0,.3,q.s,0,0,1);if(g>=1&&!q.d){q.d=1;for(let i=1;i<6;i++)this.prach(q.x+Math.cos(q.a)*i*.8,q.z+Math.sin(q.a)*i*.8,1,.9);}}}
-  this.pady=this.pady.filter(q=>q.t<4);
-  for(const k of s.kvety)if(k.on&&(this.vseVid||s.zna[this.ja][s.tXZ(k.x,k.z)])&&this.jeVidet(k.x,this.vys(k.x,k.z),k.z,3))this.dej('sudy',k.x,this.vys(k.x,k.z)-.04,k.z,k.x,0,0,0,0,0,1,0,0,.4,1.15,0,0,1);this.mistaEf(dt);};
+  for(const q of this.pady){q.t+=dt;const g=Math.min(1,q.t/1.1),u=g*g*1.46,y=this.vys(q.x,q.z)-Math.max(0,q.t-4)*.6;if(this.jeVidet(q.x,y+1,q.z,6)){const k=Math.tan(u)*1;this.dej('strom',q.x,y+.12,q.z,q.a,Math.cos(q.a)*k,Math.sin(q.a)*k,0,0,0,1,0,0,.3,q.s,0,0,1);if(g>=1&&!q.d){q.d=1;for(let i=1;i<6;i++)this.prach(q.x+Math.cos(q.a)*i*.8,q.z+Math.sin(q.a)*i*.8,1,.9);}}}
+  this.pady=this.pady.filter(q=>q.t<6);
+  for(const k of s.kvety)if(k.on&&(this.vseVid||s.zna[this.ja][s.tXZ(k.x,k.z)])&&this.jeVidet(k.x,this.vys(k.x,k.z),k.z,3))this.dej('sudy',k.x,this.vys(k.x,k.z)-.04,k.z,k.x,0,0,0,0,0,1,0,0,.4,k.m?.85:1.15,0,0,1);this.kresliVraky(dt);this.kresliTrosky(dt);this.mistaEf(dt);};
 // oheň ve spalovači: jazyky z tlamy a komínů, jiskry, kouř a mihotavé světlo
 KP.hori=function(b,dt,sil){const f=b.p?-1:1,v=this.stav(b),bod=(x,y,z)=>[b.x+x*f,b.y+y,b.z+z*f];
   if(b.k==='vetrnik'){const q=.45+.55*Math.min(1,sil);v.sv=(v.sv||0)-dt;if(v.sv<=0){v.sv=NA(.07,.13);const p=bod(-.5,2.2,4);this.svetlo(p[0],p[1],p[2],NA(8.5,10.5),[1.5*q,.66*q,.18*q],.16);}
@@ -3643,7 +3731,7 @@ KP.hori=function(b,dt,sil){const f=b.p?-1:1,v=this.stav(b),bod=(x,y,z)=>[b.x+x*f
   else if(b.k==='ohniva'){v.sv=(v.sv||0)-dt;if(v.sv<=0){v.sv=.15;this.svetlo(b.x,b.y+2,b.z,NA(6,7.5),[1.1,.45,.12],.2);}if(Math.random()<dt*5)this.cast(b.x+1.55,b.y+1.6,b.z-.2,0,NA(1,2),0,.5,NA(.4,.7),[1.7,.7,.16],.6);}
   else if(b.k==='katapult'){if(Math.random()<dt*10){const a=b.ta||0;this.cast(b.x-Math.cos(a)*4.25,b.y+7.7,b.z-Math.sin(a)*4.25,0,NA(1.4,2.6),0,NA(.4,.7),NA(.5,.9),[1.7,.72,.16],.65,{ro:.2,nab:.3});}}
   else if(b.k==='baterie'){const q=(b.nab||0)/BAT_MAX;if(q>.02&&Math.random()<dt*(2+q*7)){const x=Math.random()<.5?-1.8:.7,p=bod(x,4.6,-1.2);this.cary.push({ax:p[0],ay:p[1],az:p[2],bx:p[0]+NA(-1,1),by:p[1]+NA(.2,1.2),bz:p[2]+NA(-1,1),w:.05,c:[.8,1.4,2.6],zi:.08,z0:.08,cek:0});this.svetlo(p[0],p[1],p[2],5,[.3,.6,1.1],.08);}}
-  else if(b.k==='straz'){if(sil>=.5){const a=Math.sin(this.t*.7+(b.id%17)/17*5)*1.1,x=b.x+Math.cos(a)*13,z=b.z+Math.sin(a)*13;v.sv=(v.sv||0)-dt;if(v.sv<=0){v.sv=.05;this.svetlo(x,this.vys(x,z)+3,z,9,[.85,.80,.55],.09);}}}
+  else if(b.k==='straz')this.reflektor(b,dt,sil);
   else if(b.k==='skolka'){if(b.sazi&&s_t(this)-b.sazi<8&&Math.random()<dt*12)this.prach(b.x+NA(-3,2),b.z+NA(-2,2),1,.5);}
   else if(b.k==='nemocnice'){if(b.leci>0&&s_t(this)-b.leci<12&&Math.random()<dt*5)this.cast(b.x+NA(-6,6),b.y+NA(1,2),b.z+NA(-6,6),0,1.1,0,.8,.28,[.5,2.0,.6],1,{m:0,ro:0});}
   else if(b.k==='arena'){for(const x of [-1.6,1.6])if(Math.random()<dt*5){const p=bod(x,4.0,5);this.cast(p[0],p[1],p[2],0,NA(1,2),0,.5,NA(.4,.7),[1.7,.7,.16],.6);}if(b.trenu&&s_t(this)-b.trenu<4&&Math.random()<dt*9)this.prach(b.x+NA(-3,3),b.z+NA(-3,3),2,1.2);}
@@ -3673,7 +3761,7 @@ KP.mistaEf=function(dt){const s=this.s,Z=s.zna[this.ja],zn=(x,z)=>this.vseVid||Z
 KP.spol=function(P){const gl=this.gl,u=P.u,S2=this.sv;gl.useProgram(P.p);gl.uniformMatrix4fv(u.uVP,false,this.VP);const f3=(k,v)=>{if(u[k])gl.uniform3fv(u[k],v);},f1=(k,v)=>{if(u[k])gl.uniform1f(u[k],v);};f3('uEye',this.oko);f3('uSun',this.slunce);f3('uFog',S2.fog);f3('uLight',S2.L);f3('uAmb',S2.A);f3('uSkyR',S2.sky);f1('uNight',S2.n);f1('uTime',this.t);f1('uFogD',.0036);f1('uFogS',this.cam.d*1.15);f1('uRain',0);f1('uLes',this.les);if(u.uTl)gl.uniform4fv(u.uTl,this.tlA||(this.tlA=new Float32Array(40)));f1('uWetR',0);f1('uCloud',this.bezMraku?0:.30);
   if(u.uWind)gl.uniform2f(u.uWind,.022,.013);if(u.uSMK){gl.uniform4f(u.uSMK,this.smOn?1:0,1.5/this.smN,.0005,0);gl.uniformMatrix4fv(u.uSMM,false,this.SM);}if(u.uWav){const a=new Float32Array(24);this.vlny.slice(0,6).forEach((w,i)=>a.set([w.x,w.z,Math.max(.05,w.t),w.a],i*4));gl.uniform4fv(u.uWav,a);}
   if(u.uSv){gl.uniform4fv(u.uSv,this.svA);gl.uniform3fv(u.uSvB,this.svC);}if(u.uTym)gl.uniform3fv(u.uTym,this.tymB||(this.tymB=new Float32Array([...TYM_BARVY[0],...TYM_BARVY[1],.5,.5,.5])));};
-KP.denni=function(dt){this.den=(this.den+dt/620)%1;const f=this.den;let i=0;while(i<DEN.length-2&&f>=DEN[i+1][0])i++;const a=DEN[i],b=DEN[i+1],q=(f-a[0])/(b[0]-a[0]),k=q*q*(3-2*q),M=(x,y)=>x+(y-x)*k,S2=this.sv;for(let j=0;j<3;j++){S2.L[j]=M(a[1][j],b[1][j]);S2.A[j]=M(a[2][j],b[2][j]);S2.fog[j]=M(a[3][j],b[3][j]);S2.sky[j]=M(a[4][j],b[4][j]);}S2.n=M(a[5],b[5]);if(this.les){const L=[[.96,.93,.86],[.96,.95,.92],[.80,.77,.70],[.90,.88,.82]];['L','A','fog','sky'].forEach((q,i)=>{for(let j=0;j<3;j++)S2[q][j]*=L[i][j];});}
+KP.denni=function(dt){this.den=(this.den+dt/(this.les?this.den>.84?700:430:620))%1;const f=this.den;let i=0;while(i<DEN.length-2&&f>=DEN[i+1][0])i++;const a=DEN[i],b=DEN[i+1],q=(f-a[0])/(b[0]-a[0]),k=q*q*(3-2*q),M=(x,y)=>x+(y-x)*k,S2=this.sv;for(let j=0;j<3;j++){S2.L[j]=M(a[1][j],b[1][j]);S2.A[j]=M(a[2][j],b[2][j]);S2.fog[j]=M(a[3][j],b[3][j]);S2.sky[j]=M(a[4][j],b[4][j]);}S2.n=M(a[5],b[5]);if(this.les){const L=[[.96,.93,.86],[.96,.95,.92],[.80,.77,.70],[.90,.88,.82]];['L','A','fog','sky'].forEach((q,i)=>{for(let j=0;j<3;j++)S2[q][j]*=L[i][j]*(1-[.42,.34,.25,.3][i]*S2.n);});}
   // slunce i měsíc jdou po stejném oblouku; aby stíny neskákaly, výška nikdy neklesne pod 24°
   const p=f<.86?f/.86:(f-.86)/.14,noc=f>=.86,el=(noc?46:24+34*Math.sin(Math.PI*Math.min(1,p)))*Math.PI/180,az=(noc?250-125*p:125+125*p)*Math.PI/180;this.slunce=[Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)];};
 KP.svetlaU=function(){const a=this.svA=new Float32Array(32),c=this.svC=new Float32Array(24),z=this.cam,L=this.svetla.map(l=>({l,k:l.zi/l.z0,d:Math.hypot(l.x-z.x,l.z-z.z)})).filter(q=>q.d<z.d*1.2).sort((x,y)=>y.l.r*y.k-x.l.r*x.k).slice(0,8);L.forEach((q,i)=>{const l=q.l;a.set([l.x,l.y,l.z,l.r],i*4);c.set(l.c.map(v=>v*q.k),i*3);});};
@@ -3708,7 +3796,7 @@ KP.balvany=function(){if(this.bldT!==undefined&&this.t-this.bldT<.5)return th
 KP.znacky=function(){const gl=this.gl,V=this.vZnak,Z=this.zn;if(!Z.length)return;const d=new Float32Array(Z.length*8);Z.forEach((z,i)=>d.set([z[0],z[1],z[2],z[3],...z[4],z[5]],i*8));const P=this.P.znak;this.spol(P);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(V.a);gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,V.n,Z.length);gl.depthMask(true);gl.disable(gl.BLEND);};
 KP.kreslCastice=function(){const gl=this.gl,n=this.p.length;if(!n)return;const o=this.oko,L=this.p,f=new Float32Array(n*8);for(const p of L)p.q=(p.x-o[0])**2+(p.y-o[1])**2+(p.z-o[2])**2;L.sort((a,b)=>b.q-a.q);for(let i=0;i<n;i++){const p=L[i],k=p.zi/p.z0,a=p.a*Math.min(1,k*2.2)*Math.min(1,(1-k)*9+.35),j=i*8;f[j]=p.x;f[j+1]=p.y;f[j+2]=p.z;f[j+3]=p.ve;f[j+4]=p.c[0];f[j+5]=p.c[1];f[j+6]=p.c[2];f[j+7]=p.m?-a:a;}
   const P=this.P.cast;this.spol(P);gl.uniform1f(P.u.uPS,this.c.height*1.3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(this.vCast.a);gl.bindBuffer(gl.ARRAY_BUFFER,this.vCast.b);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,n);};
-KP.kreslCary=function(){const gl=this.gl,d=[];for(const l of this.cary){if(l.cek>0)continue;const k=l.zi/l.z0;let ax=l.ax,ay=l.ay,az=l.az,bx=l.bx,by=l.by,bz=l.bz;if(l.let){const q=1-k,m=(a,b,t)=>a+(b-a)*t,t0=Math.max(0,q-.25),t1=Math.min(1,q+.18);[ax,ay,az,bx,by,bz]=[m(l.ax,l.bx,t0),m(l.ay,l.by,t0),m(l.az,l.bz,t0),m(l.ax,l.bx,t1),m(l.ay,l.by,t1),m(l.az,l.bz,t1)];}d.push(ax,ay,az,l.w,bx,by,bz,l.w,...l.c,l.let?1:k);}
+KP.kreslCary=function(){const gl=this.gl,d=[];for(const l of this.cary){if(l.cek>0)continue;const k=l.zi/l.z0;let ax=l.ax,ay=l.ay,az=l.az,bx=l.bx,by=l.by,bz=l.bz;if(l.let){const q=1-k,m=(a,b,t)=>a+(b-a)*t,t0=Math.max(0,q-.25),t1=Math.min(1,q+.18);[ax,ay,az,bx,by,bz]=[m(l.ax,l.bx,t0),m(l.ay,l.by,t0),m(l.az,l.bz,t0),m(l.ax,l.bx,t1),m(l.ay,l.by,t1),m(l.az,l.bz,t1)];}d.push(ax,ay,az,l.w,bx,by,bz,l.w2||l.w,...l.c,l.let?1:k);}
   for(const q of this.s.S)if(q.z==='kan'&&q.X!==undefined&&q.lx!==undefined){const dx=q.x1-q.x0,dz=q.z1-q.z0,l=Math.hypot(dx,dz)||1,e=Math.min(3.2,q.T*.6);d.push(q.X-dx/l*e,q.Y,q.Z-dz/l*e,.03,q.X,q.Y,q.Z,.13,2.6,1.7,.6,1);}
   const n=d.length/12;if(!n)return;const P=this.P.cara,V=this.vCara;this.spol(P);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(V.a);gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,6,n);};
 KP.kreslPruhy=function(){const gl=this.gl,Z=this.pruh;if(!Z.length)return;const k=this.c.height/this.ch*Math.min(1.25,Math.max(.7,95/this.cam.d)),d=new Float32Array(Z.length*8);Z.forEach((z,i)=>d.set([z[0],z[1],z[2],(z[6]||30)*k,Math.max(0,z[3]),z[4],z[5],5*k],i*8));const P=this.P.pruh,V=this.vPruh;this.spol(P);gl.uniform2f(P.u.uRes,this.c.width,this.c.height);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(V.a);gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,6,Z.length);};
@@ -3729,6 +3817,59 @@ KP.nafot=function(k,w,h,p){const gl=this.gl,m=this.M[k],b=BUD[k],c=this.c,W0=c.w
   this.akt=this.P.stroj;this.spol(this.akt);const u=this.akt.u;gl.uniform1f(u.uFogS,900);gl.uniform1f(u.uDuch,0);gl.uniform1f(u.uVy,m.y);gl.uniform1f(u.uZem,.2);for(const w of dily){gl.uniform1f(u.uVy,w.y);gl.bindVertexArray(w.a);gl.drawElementsInstanced(gl.TRIANGLES,w.n,gl.UNSIGNED_INT,0,w.m);w.m=0;}
   const px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),im=x.createImageData(w,h);for(let y=0;y<h;y++)for(let q=0;q<w;q++){const i=((h-1-y)*w+q)*4,j=(y*w+q)*4,z=px[i]+px[i+1]+px[i+2];im.data[j]=px[i];im.data[j+1]=px[i+1];im.data[j+2]=px[i+2];im.data[j+3]=z<4?0:255;}x.putImageData(im,0,0);
   gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);m.m=0;Object.assign(this,{VP:ulo.VP,oko:ulo.oko,slunce:ulo.sl,sv:ulo.sv,bezMraku:false,smOn:so});if(c.width!==W0||c.height!==H0){c.width=W0;c.height=H0;}return cv;};
+// ===== Efekty Treehuntu: rozpad strojů, poškození, noční světla a hustý les =====
+const jemne=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const nahoda=(t,k,a)=>{const q=Math.sin(t*12.9898+k*78.233+a*37.7)*43758.5453;return q-Math.floor(q);};
+KP.lesNula=function(){this.trosky=[];this.vrVid=new Set();this.vrOd=new Map();this.lesS=null;};
+// ---------- trosky ----------
+KP.odpad=function(k,p,x,y,z,sila,o){if(this.trosky.length>=(this.q.stiny>1?90:60))this.trosky.shift();const a=NA(0,6.28),v=NA(2.5,7)*sila;this.trosky.push(Object.assign({k,p,x,y,z,vx:Math.cos(a)*v,vy:NA(6,11)*Math.sqrt(sila),vz:Math.sin(a)*v,a:NA(0,6.28),va:NA(-6,6),w:NA(4,9),f:NA(0,6),n:NA(.6,1.5),na:NA(0,6.28),s:NA(.75,1.2),t:0,kl:0,d:NA(.7,1.4),h:Math.random()<.55?NA(1,2.4):0},o));};
+KP.rozpad=function(e){const y=this.vys(e.x,e.z)+1.3,velky=e.k!=='ctyrka',M=this.M;if(M[e.k+'T'])this.odpad(e.k+'T',e.p,e.x,y+.5,e.z,.42,{vy:NA(11,14),s:1,a:e.a,h:2.6,n:.7,d:1.2});
+  const L=['trPneu','trPlat','trPlatT','trTyc','trPlat','trPlatT'];if(velky)L.push('trPneu','trTyc','trPlat');for(const k of L)this.odpad(k,e.p,e.x+NA(-.8,.8),y,e.z+NA(-.8,.8),1);};
+KP.rozpadB=function(e){const d=BUD[e.k];if(e.k==='zed'){for(let i=0;i<2;i++)this.odpad('trPrkno',e.p,e.x,e.y+1.2,e.z,.7);return;}const n=Math.min(16,3+d.w*d.h*2);for(let i=0;i<n;i++)this.odloz(NA(0,.6),()=>this.odpad(['trPrkno','trPlat','trPlatT','trTyc','trPrkno'][i%5],e.p,e.x+NA(-.4,.4)*d.w*TS,e.y+NA(1,4),e.z+NA(-.4,.4)*d.h*TS,1.1,{s:NA(.9,1.6)}));};
+KP.kresliTrosky=function(dt){for(const q of this.trosky){q.t+=dt;if(!q.kl){q.vy-=17*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=q.va*dt;const g=this.vys(q.x,q.z);if(q.y<g){q.y=g;if(q.vy<-3.5){this.prach(q.x,q.z,2,.6);q.vy*=-.34;q.vx*=.55;q.vz*=.55;q.va*=.5;q.n*=.6;}else{q.kl=1;const e=1.2;q.sx=(this.vys(q.x-e,q.z)-this.vys(q.x+e,q.z))/(2*e)+NA(-.1,.1);q.sz=(this.vys(q.x,q.z-e)-this.vys(q.x,q.z+e))/(2*e)+NA(-.1,.1);}}}
+      if(q.t<q.h&&Math.random()<dt*22){this.kourek(q.x,q.y+.4,q.z,.5,.32);this.cast(q.x,q.y+.3,q.z,0,NA(.5,1.4),0,.3,NA(.4,.8),[1.8,.8,.2],.7);}
+      if(q.t>45)q.y-=dt*.12;if(!this.vidXZ(q.x,q.z)&&!q.kl||!this.jeVidet(q.x,q.y,q.z,3))continue;const l=q.kl?0:Math.sin(q.f+q.t*q.w)*q.n;this.dej(q.k,q.x,q.y-.03,q.z,q.a,q.kl?q.sx:Math.cos(q.na)*l,q.kl?q.sz:Math.sin(q.na)*l,0,0,q.p,1,.62,0,.3+q.d*.2,q.s,0,0,1);}
+  this.trosky=this.trosky.filter(q=>q.t<53);};
+// ---------- vraky a klády ----------
+KP.kresliVraky=function(dt){const s=this.s,al=this.al;for(const w of s.vrak){if(!this.vrVid.has(w.id)){if(!this.vidXZ(w.x,w.z))continue;this.vrVid.add(w.id);}const v=this.stav(w);v.x+=(w.x-v.x)*Math.min(1,dt*9);v.za+=(w.z-v.za)*Math.min(1,dt*9);const x=v.x,z=v.za,y=this.vys(x,z);if(!this.jeVidet(x,y,z,5))continue;
+      const e=1.5,sx=(this.vys(x-e,z)-this.vys(x+e,z))/(2*e),sz=(this.vys(x,z-e)-this.vys(x,z+e))/(2*e),k=this.M[w.k+'X']?w.k+'X':w.k;this.dej(k,x,y-.2-Math.max(0,w.t+al-VRAK_T+60)*.03,z,w.a,sx+.10*Math.cos(w.id),sz+.12*Math.sin(w.id*1.7),0,0,w.p,1,1.05,0,(w.id%13)/13,1,0,0,this.stinT(x,y+1,z));
+      const c=w.t/10;if(c<26&&Math.random()<dt*(c<12?9:3)){this.kourek(x+NA(-.8,.8),y+1.4,z+NA(-.8,.8),c<12?1.3:.8,.42);if(c<14)this.cast(x+NA(-.8,.8),y+1,z+NA(-.8,.8),0,NA(1.2,2.4),0,NA(.35,.6),NA(.7,1.3),Math.random()<.5?[1.8,.9,.25]:[1.6,.5,.12],.75);}if(c<14)this.mihot(v,x,y+1.6,z,6.5,[1.3,.55,.15],dt);
+      if(w.kdo&&w.m<Math.round(JEDN[w.k].cena*.4)&&Math.random()<dt*14)this.cast(x+NA(-1,1),y+1,z+NA(-1,1),NA(-2,2),NA(2,4),NA(-2,2),.5,.12,[2.4,1.6,.6],1,{m:0,g:-12,ro:0});}
+  for(const k of s.klady){const v=this.stav(k);v.x+=(k.x-v.x)*Math.min(1,dt*11);v.za+=(k.z-v.za)*Math.min(1,dt*11);const x=v.x,z=v.za;if(!this.vidXZ(x,z))continue;const y=this.vys(x,z);if(!this.jeVidet(x,y,z,3))continue;const sp=Math.hypot(k.vx,k.vz),A=1.2,c=Math.cos(k.a),q=Math.sin(k.a),sx=(this.vys(x+q*A,z-c*A)-this.vys(x-q*A,z+c*A))/(2*A),u=Math.max(0,k.s-70)*.03;this.dej('kladaV',x,y-u,z,k.a,-q*sx,c*sx,0,k.ph,k.p,1,0,0,.3,1,0,0,1);if(sp>2&&Math.random()<dt*sp*2)this.prach(x,z,1,.6);}};
+// mihotavé světlo ohně, ale jen občas, ať na všechno zbude místo
+KP.mihot=function(v,x,y,z,r,c,dt){v.mh=(v.mh||0)-dt;if(v.mh>0)return;v.mh=NA(.08,.15);const k=.55+.6*this.sv.n;this.svetlo(x,y,z,r*NA(.9,1.1),c.map(q=>q*k),.18);};
+// ---------- poškození: čím hůř, tím víc kouře a ohně, vždycky ze stejných míst ----------
+KP.poskoz=function(e,v,x,y,z,ca,sa,W,H,Y,pos,dt){const n=pos>.78?3:pos>.52?2:pos>.28?1:0;if(!n)return;const b=W>3,dal=this.cam.d>130?.5:1;for(let i=0;i<n;i++){const h=e.id*7.3+i*2.4,ox=Math.cos(h)*W*.55,oz=Math.sin(h)*H*.55,X=x+ca*ox-sa*oz,Z=z+sa*ox+ca*oz,q=pos*.8+.2;
+      if(Math.random()<dt*dal*(b?5:3.6)*q)this.kourek(X+NA(-.3,.3),y+Y,Z+NA(-.3,.3),(b?1.7:.9)*q,.2+.34*pos,pos>.5?[.07,.065,.06]:[.24,.23,.22]);
+      if(pos>.5&&i<n-(pos<.6?1:0)&&Math.random()<dt*dal*(b?12:8)*pos)this.cast(X+NA(-.4,.4),y+Y*NA(.75,.95),Z+NA(-.4,.4),NA(-.2,.3),NA(1.4,2.8),NA(-.2,.2),NA(.35,.65),NA(.6,1.1)*(b?1.5:.8),Math.random()<.5?[1.9,.95,.25]:[1.6,.5,.12],.75,{ro:-.2});}
+  if(pos>.55)this.mihot(v,x,y+Y,z,b?10:5.5,[1.4,.6,.16],dt);if(pos>.65&&Math.random()<dt*2.2)for(let i=0;i<5;i++)this.cast(x+NA(-.5,.5),y+Y,z+NA(-.5,.5),NA(-2.5,2.5),NA(1.5,4),NA(-2.5,2.5),NA(.3,.6),.09,[2.5,1.7,.7],1,{m:0,g:-12,ro:0});};
+// stroj se zhoupne po výstřelu i po výbuchu
+KP.houpni=function(v,dt){v.hx=v.hx||0;v.hz=v.hz||0;v.wx=(v.wx||0)+(-v.hx*95-(v.wx||0)*7)*dt;v.wz=(v.wz||0)+(-v.hz*95-(v.wz||0)*7)*dt;v.hx+=v.wx*dt;v.hz+=v.wz*dt;};
+KP.razVln=function(x,z,r,s){for(const u of this.s.J){if(!u.vis||JEDN[u.k].druh==='p')continue;const dx=u.x-x,dz=u.z-z,l=Math.hypot(dx,dz);if(l>r||l<.1)continue;const v=this.stav(u),q=s*(1-l/r)/l;v.wx=(v.wx||0)+dx*q;v.wz=(v.wz||0)+dz*q;}};
+KP.udalostiFyz=function(ev){const s=this.s;for(const e of ev){
+    if(e.t==='strom'){const t=e.i,k=e.n;this.lesN[t]=Math.min(this.lesN[t],k);if(k>=this.lesB[t])this.lesB[t]=k+1;this.krysT=-9;const [x,z,S]=this.stromMisto(t,k);if(this.vidXZ(x,z)&&this.pady.length<26)this.pady.push({x,z,s:S,a:e.a,t:0});}
+    else if(e.t==='stromPad'){if(this.vidXZ(e.x,e.z)){this.prach(e.x,e.z,4,1.1);for(let i=0;i<8;i++)this.cast(e.x+NA(-2,2),this.vys(e.x,e.z)+NA(.3,1.4),e.z+NA(-2,2),NA(-1.5,1.5),NA(.6,2.6),NA(-1.5,1.5),NA(1,2.2),NA(.10,.2),Math.random()<.5?[.36,.42,.18]:[.50,.38,.2],.9,{m:0,g:-3,ro:0,od:1.2});}}
+    else if(e.t==='klada'){if(this.vidXZ(e.x,e.z))this.prach(e.x,e.z,4,.9);}
+    else if(e.t==='vrakPryc'){if(this.vidXZ(e.x,e.z)){if(!e.m)this.vybuchEf(e.x,e.z,.8);for(let i=0;i<(e.m?3:6);i++)this.odpad(['trPlat','trTyc','trPlat'][i%3],2,e.x,this.vys(e.x,e.z)+.8,e.z,.7);}}
+    else if(e.t==='dopad')this.razVln(e.x,e.z,e.z2==='kat'?11:7,e.z2==='kan'?1.6:2.6);
+    else if(e.t==='kvet'){this.razVln(e.x,e.z,16,5);if(this.vidXZ(e.x,e.z))for(let i=0;i<3;i++)this.odpad('trPlat',2,e.x,this.vys(e.x,e.z)+.6,e.z,1.3,{h:2});}
+    else if(e.t==='vystrel'&&(e.z==='kan'||e.z==='rak')&&!BUD[e.k]&&this.vidXZ(e.x,e.zz)){const u=s.id(e.id);if(u&&JEDN[u.k].druh!=='p'){const a=Math.atan2(e.cz-e.zz,e.cx-e.x),v=this.stav(u),q=e.k==='tank'?1.0:.75;v.wx=(v.wx||0)-Math.cos(a)*q;v.wz=(v.wz||0)-Math.sin(a)*q;}}}};
+// ---------- noc ----------
+const POCH={velitel:[[-6.6,7],[6.6,7],[-6.6,-6.6],[6.6,-6.6]],kasarna:[[-4.4,4.6],[4.4,4.6]],garaz:[[4.4,4.6]],tovarna:[[-6.5,4.7],[6.5,4.7]],rafinerie:[[6.5,4.7]],brana:[[-5,1.8],[5,1.8]],brana2:[[1.8,-5],[1.8,5]],bunkr:[[3.6,4.7]],nemocnice:[[-4.5,4.6]],psinec:[[4.4,4.6]]};
+KP.nocB=function(b,dt,sil){const L=POCH[b.k],f=BUD[b.k].bra||!b.p?1:-1,n=this.sv.n;if(L&&this.cam.d<150)for(const [x,z] of L){const X=b.x+x*f,Z=b.z+z*f,y=this.vys(X,Z);this.dej('pochS',X,y,Z,0,0,0,0,0,b.p,1,0,0,((b.id+x)%7+7)%7/7,1,1,0,1);if(Math.random()<dt*3)this.cast(X,y+2.7,Z,NA(0,.3),NA(1,2),0,NA(.3,.5),NA(.25,.45),[1.8,.8,.2],.65,{ro:.1});}
+  if(n<.12||b.k==='zed'||b.k==='past')return;const k=jemne(.12,.7,n),m=.82+.12*Math.sin(this.t*9+b.id)+.08*Math.sin(this.t*17.3+b.id*2),W=BUD[b.k].w*TS/2;if(b.k==='vetrnik'||L||b.k==='arena'||b.k==='ohniva'||b.k==='katapult'||b.k==='boure')this.zn.push([b.x,b.z+(L?1.5*f:0),W+(L?7:5.5),0,[.50*k*m,.24*k*m,.07*k*m],6]);else if(sil>=.5)this.zn.push([b.x,b.z,W+3,0,[.20*k,.15*k,.08*k],6]);};
+// reflektor na strážní věži: hlídá dokola, a když vidí nepřítele, drží se ho
+KP.reflektor=function(b,dt,sil){if(sil<.5)return;const s=this.s,v=this.stav(b);let c=null,bd=34;for(const u of s.J)if(u.p!==b.p&&u.vis){const d=Math.hypot(u.x-b.x,u.z-b.z);if(d<bd){bd=d;c=u;}}const a=Math.sin(this.t*.45+(b.id%17)/17*5)*1.9+(b.p?1.57:-1.57),r=17+4*Math.sin(this.t*.31+b.id),gx=c?c.x:b.x+Math.cos(a)*r,gz=c?c.z:b.z+Math.sin(a)*r,q=1-Math.exp(-dt*(c?4:1.6));v.rx=(v.rx??gx)+(gx-(v.rx??gx))*q;v.rz=(v.rz??gz)+(gz-(v.rz??gz))*q;
+  const n=.22+.78*this.sv.n,x=v.rx,z=v.rz,y=this.vys(x,z);this.zn.push([x,z,6.2,0,[.55*n,.50*n,.34*n],6]);this.cary.push({ax:x,ay:y,az:z,bx:b.x+(x-b.x)*.06,by:b.y+9.2,bz:b.z+(z-b.z)*.06,w:3.6,w2:.45,c:[.30*n,.27*n,.18*n],zi:.0001,z0:.0001,cek:0});v.sv=(v.sv||0)-dt;if(v.sv<=0){v.sv=.05;this.svetlo(x,y+3,z,8,[.9*n,.84*n,.6*n],.09);}};
+KP.svetlomet=function(u,x,z,a,ca,sa){const n=this.sv.n;if(n<.15||this.cam.d>155)return;const k=jemne(.15,.65,n)*.85,r=u.k==='ctyrka'?7.5:7;this.zn.push([x+ca*(r+1.1),z+sa*(r+1.1),r,a,[.62*k,.50*k,.29*k],5]);};
+// ---------- les ----------
+KP.stromMisto=function(t,k){const h=a=>nahoda(t,k,a);return [(t%MT)*TS+.5+h(1)*3,((t/MT)|0)*TS+.5+h(2)*3,(.84+.46*h(3))*(.62+.38*Math.min(1,this.s.pole.MANA[t]/170))];};
+const STROMY=[[.34,'les0'],[.52,'les3'],[.68,'les4'],[.80,'les2'],[.91,'les5'],[2,'les1']];
+// jedna dlaždice lesa: stromy na kácení, mezi nimi podrost (ten je jen na pohled)
+KP.lesTile=function(L,t,v,n,m){const bohaty=this.q.stiny>1,H=(k,a)=>nahoda(t,k,a),X=(t%MT)*TS,Z=((t/MT)|0)*TS;for(let k=0;k<m;k++){const [x,z,s]=this.stromMisto(t,k),q=H(k,5),a=H(k,4)*6.28;if(k<n){let i=0;while(q>=STROMY[i][0])i++;L[STROMY[i][1]].push(x,z,s,a,H(k,7),.9+.25*H(k,6),.05,0);}else L.parez.push(x,z,.9+.5*H(k,3),a,q,1,.02,0);}
+  if(!n)return;const o=.7+.3*Math.min(1,v/120);{const j=bohaty&&n>1?2:n>1||H(2,17)<.5?1:0;for(let k=0;k<j;k++)L[H(k,15)<.7?'les4':'les0'].push(X+H(k,11)*4,Z+H(k,12)*4,(.30+.30*H(k,13))*o,H(k,14)*6.28,H(k,16),1,.05,0);}for(let k=0;k<n;k++)L.lesK.push(X+H(k,21)*4,Z+H(k,22)*4,(.7+.6*H(k,23))*o,H(k,24)*6.28,H(k,25),1,.03,0);if(H(1,31)<.07)L.lesM.push(X+2,Z+2,.8+.5*H(1,32),H(1,33)*6.28,H(1,34),1,.02,0);};
+// mlha mezi kmeny, padající jehličí: jen to, co je vidět z výšky
+KP.lesVzduch=function(dt){const s=this.s,c=this.cam,n=dt*46;for(let i=0;i<n;i++){if(i+1>n&&Math.random()>n-i)break;const x=c.x+NA(-.62,.62)*c.d,z=c.z+NA(-.62,.62)*c.d;if(x<4||z<4||x>MN-4||z>MN-4||s.pole.MANA[s.tXZ(x,z)]<45||!this.vidXZ(x,z))continue;const y=this.vys(x,z);if(Math.random()<.20)this.cast(x,y+NA(.3,1.5),z,NA(.1,.4),NA(-.02,.06),NA(0,.25),NA(5,8),NA(4,7),[.60,.63,.58],.13+.07*this.sv.n,{ro:.35,od:0});else this.cast(x,y+NA(2.5,5.5),z,NA(.2,.9),NA(-.8,-.35),NA(0,.6),NA(3,5),NA(.10,.19),Math.random()<.7?[.40,.40,.17]:[.62,.36,.13],.9,{m:0,ro:0,od:.05});}};
 // ===== Vzorky =====
 // Každý zvuk a nástroj se jednou spočítá do pole čísel a pak se jen přehrává. Žádné nahrávky, nic se nestahuje.
 const VZF=32000;
@@ -3954,7 +4095,7 @@ const HLH=.62;
 // ===== Hra ve dvou =====
 // Oba telefony počítají stejný svět a posílají si jen povely. Každá zpráva nese všechno, co druhý ještě nepotvrdil,
 // takže když se některá ztratí, další ji nahradí.
-const SIT_ZPOZ=4,SIT_VER=6;
+const SIT_ZPOZ=4,SIT_VER=7;
 const novyKod=()=>{const z='abcdefghjkmnpqrstuvwxyz23456789';let k='';for(let i=0;i<5;i++)k+=z[Math.floor(Math.random()*z.length)];return k;};
 // ---------- přepravci ----------
 // uvnitř Claude: místnost artefaktu
@@ -4073,7 +4214,7 @@ class UI{
   // události ze světa: co slyšíš a co ti hra řekne
   udalosti(ev){const h=this.h,s=h.s,ja=h.ja,z=h.zvuk,v=(x,q)=>h.k.vidXZ(x,q),hr=(k,x,q,m,r,min)=>{if(v(x,q))z.hraj(k,Math.max(min||0,h.blizko(x,q)*(m||1)),h.strana(x),r);};for(const q of h.k.vrata||[])hr('poloz',q[0],q[1],.7,.7);h.k.vrata=[];
     for(const e of ev){switch(e.t){
-        case 'past':hr('dopad',e.x,e.z,1,1.5);break;case 'mostPad':hr('velky',e.x,e.z,1,.8,.2);break;case 'vystrel':if(e.z==='ohn')hr('rak',e.x,e.zz,.5,.6);else if(e.z==='zub')hr('pesak',e.x,e.zz,.8,1.6);else if(e.z==='kat')hr('poloz',e.x,e.zz,1,.55);hr(e.z,e.x,e.zz,BUD[e.k]?1:.85,e.z==='kan'?(e.k==='obrnenec'?.78:BUD[e.k]?.86:e.k==='ctyrka'?1.25:1):1);if(e.p===ja||h.vidim(e.cx,e.cz))h.strelba=performance.now();break;
+        case 'past':hr('dopad',e.x,e.z,1,1.5);break;case 'stromPad':hr('poloz',e.x,e.z,.55,.6);break;case 'klada':hr('poloz',e.x,e.z,.8,.8);break;case 'vrakPryc':hr('dopad',e.x,e.z,.7,.8);break;case 'mostPad':hr('velky',e.x,e.z,1,.8,.2);break;case 'vystrel':if(e.z==='ohn')hr('rak',e.x,e.zz,.5,.6);else if(e.z==='zub')hr('pesak',e.x,e.zz,.8,1.6);else if(e.z==='kat')hr('poloz',e.x,e.zz,1,.55);hr(e.z,e.x,e.zz,BUD[e.k]?1:.85,e.z==='kan'?(e.k==='obrnenec'?.78:BUD[e.k]?.86:e.k==='ctyrka'?1.25:1):1);if(e.p===ja||h.vidim(e.cx,e.cz))h.strelba=performance.now();break;
         case 'dopad':e.z2==='kat'?hr('buch',e.x,e.z,1,.8):hr('dopad',e.x,e.z,e.z2==='rak'?1:.75,e.z2==='rak'?.85:1.1);break;
         case 'mrtev':if(JEDN[e.k].druh==='p')hr('pesak',e.x,e.z);else hr('buch',e.x,e.z,1,e.k==='harvestr'||e.k==='obrnenec'||e.k==='nosic'?.85:1,e.p===ja?.14:0);break;
         case 'zniceno':if(mala(e.k)&&!BUD[e.k].bra)hr('dopad',e.x,e.z,1,.7);else hr('velky',e.x,e.z,1,BUD[e.k].w*BUD[e.k].h<3?1.25:1,e.p===ja?.3:0);break;
@@ -4089,6 +4230,7 @@ class UI{
         case 'misto':{const B=e.k==='benzinka';if(M){this.zprava(B?'Benzinka je tvoje, stroje jezdí rychleji':'Vrak letadla je tvůj, budou z něj zásoby','dob',[e.x,e.z]);z.hraj('hotovo');}else if(e.p0===ja){this.zprava(B?'Soupeř ti sebral benzinku!':'Soupeř ti sebral vrak letadla!','zle',[e.x,e.z]);z.hraj('ne');}break;}
         case 'odmena':if(M){this.zprava('Z vraku letadla: '+(e.co==='drevo'?'dřevo':JEDN[e.co].jm.toLowerCase()),'dob',[e.x,e.z]);z.hraj('penize');}break;
         case 'veteran':if(M){if(this.jednou('vet',4))this.zprava('Máš veterána: '+JEDN[e.k].jm.toLowerCase(),'dob',[e.x,e.z]);z.hraj('jednotka');}break;
+        case 'mrtev':if(s.o.les&&JEDN[e.k].druh!=='p'&&v(e.x,e.z)&&s.J.some(u=>u.p===ja&&u.k==='harvestr')&&this.jednou('vrak',1e6))this.zprava('Vrak překáží v cestě. Pošli na něj náklaďák a máš dřevo navíc.','dob',[e.x,e.z]);break;
         case 'vesel':if(M)z.hraj('poloz',.6);break;
         case 'zaklad':if(M)z.hraj('poloz');break;
         case 'utok':if(M&&this.jednou(BUD[e.k]?'utokB':'utok',9)){this.zprava(e.k==='harvestr'?'Útočí ti na harvestr!':e.k==='nosic'?'Raketa zasáhla tvůj nosič!':BUD[e.k]?'Nepřítel útočí na základnu!':'Tvoje jednotky jsou pod palbou!','zle',[e.x,e.z]);this.pop={x:e.x,z:e.z,t:performance.now()};h.posledni=[e.x,e.z];if(BUD[e.k])z.hraj('poplach');else z.hraj('ne',1,0,1.5);}break;
@@ -4150,7 +4292,7 @@ const dbUloz=async(k,v)=>{const d=await databaze();await new Promise((ok,ne)=>{c
 const dbNacti=async k=>{const d=await databaze();const v=await new Promise((ok,ne)=>{const r=d.transaction('h').objectStore('h').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ne(r.error);});d.close();return v;};
 const tahem=k=>k==='zed'||k==='past';   // staví se tažením prstu
 class Hra{
-  constructor(){this.c=$('hra');this.zvuk=new Zvuk();this.vyb=new Set();this.rez='menu';this.ja=0;this.rychl=1;this.acc=0;this.gen=null;this.kus=0;this.hot=false;this.fronta=[];this.boti=[];this.mod=null;this.bojem=true;this.skup={};this.klav=new Set();this.uk0=new Map();this.pauza=false;this.boj=-1e9;this.posledni=null;this.mys=null;
+  constructor(){this.c=$('hra');this.zvuk=new Zvuk();this.vyb=new Set();this.rez='menu';this.ja=0;this.rychl=1;this.acc=0;this.gen=null;this.kus=0;this.hot=false;this.fronta=[];this.boti=[];this.mod=null;this.bojem=!JEN_LES;this.skup={};this.klav=new Set();this.uk0=new Map();this.pauza=false;this.boj=-1e9;this.posledni=null;this.mys=null;
     this.dotyk=matchMedia('(pointer:coarse)').matches;this.dpr=Math.min(devicePixelRatio||1,this.dotyk?2:1.75);this.mer=[];this.mer0=0;
     this.k=new Kresl(this.c,{stiny:this.dotyk?1:2});this.ui=new UI(this);this.velikost();addEventListener('resize',()=>this.velikost());
     this.c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ztrata=true;});this.c.addEventListener('webglcontextrestored',()=>{const c=this.k.cam,q=this.k.q,V=this.k.vseVid;this.k=new Kresl(this.c,q);this.velikost();this.k.svet(this.s,this.ja);Object.assign(this.k.cam,c);this.k.vseVid=V;this.ztrata=false;});
@@ -4205,7 +4347,7 @@ class Hra{
   start(){const O=window.OAZA;if(O){const m=$('mOaza');if(m){m.hidden=false;m.onclick=()=>{try{this.zvuk.uspi(true);}catch(e){}O.konec();};}}this.doMenu();if(O&&O.kod&&!O.bezSite){const k=O.kod;O.kod='';this.ui.cekej(null);this.zacniNet(k,false,null);}$('nacit').classList.add('pryc');const f=t=>{requestAnimationFrame(f);this.snimek(t);};requestAnimationFrame(f);}
   snimek(t){if(this.ztrata||!this.s)return;const dt=Math.min(.25,this.posl?(t-this.posl)/1000:.016);this.posl=t;if(!this.pauza)this.svetKrok(dt);const k=this.k,d2=Math.min(dt,.06);
     if(this.rez==='menu'){const q=k.t*.05,m=this.s.pole.MI[0].z;k.cam.tx=m[0]+Math.sin(q)*20;k.cam.tz=m[1]-12+Math.cos(q*.8)*8;k.cam.yaw=Math.sin(q*.6)*.35;}else{this.posun(d2);this.znacky();}
-    const m=this.mod;k.snimek(this.pauza?0:d2,this.al||0,this.vyb,{skala:m&&m.t==='stav'?1:0,pulka:m&&m.t==='stav'?1:0});
+    const m=this.mod;k.snimek(this.pauza?0:d2,this.al||0,this.vyb,{skala:m&&m.t==='stav'&&!BUD[m.k].mimo?1:0,pulka:m&&m.t==='stav'?1:0});
     if(this.rez!=='menu'&&t-(this.uiT||0)>120){this.uiT=t;this.ui.obnov();this.cekaniUI();this.okoli(t);if(m&&m.t==='stav')this.duch();}this.zvuk.pauza(this.pauza);this.vykon(dt);}
   cekaniUI(){const C=$('cekani');if(this.rez!=='net'||this.s.vitez>=0){C.hidden=true;return;}const t=this.sit.ticho();const c=this.cekam&&t>1500;if(c===C.hidden){C.hidden=!c;}if(c){C.firstElementChild.textContent=t<9000?'Čekám na kamaráda…':'Kamarád se neozývá.';const b=C.querySelector('button');b.hidden=t<9000;b.onclick=()=>this.prevezmi();}}
   // když telefon nestíhá, ubere se rozlišení a pak stíny; když má rezervu, zase se přidá
@@ -4236,12 +4378,15 @@ class Hra{
   tuk(sx,sy,mys,pridat){if(this.mod&&this.mod.t==='nos'){const u=this.jednU(sx,sy,mys?20:34,u=>u.p===this.ja&&JEDN[u.k].druh!=='p');if(u){this.zvuk.hraj('klik');this.nastavMod({t:'let',u:[u.id]});}else{this.zvuk.hraj('ne');this.ui.zprava('Ťukni přímo na tank nebo jiné vozidlo');}return;}
     if(!this.mod&&!pridat){const n=this.letU(sx,sy,mys?18:26);if(n){const V=this.moje().filter(u=>JEDN[u.k].druh!=='p');if(!V.length||n.st===0){this.zvuk.hraj('klik');this.nastavMod(V.length?{t:'let',u:V.map(u=>u.id)}:{t:'nos'});return;}}}
     if(this.mod){const q=this.k.bod(sx,sy);if(q)this.modTuk(q,mys,pridat);return;}const R=mys?16:27,ja=this.ja,L=this.moje();
+    if(L.length&&!mys&&this.naVrak(sx,sy,R,L))return;
     if(L.length&&!mys){const n=this.jednU(sx,sy,R,u=>u.p!==ja)||this.budU(sx,sy,b=>b.p!==ja);if(n&&this.naCil(n))return;}
     const u=this.jednU(sx,sy,R,u=>u.p===ja);if(u){const t=performance.now();if(this.dvoj&&this.dvoj.k===u.k&&t-this.dvoj.t<380){const V=this.s.J.filter(o=>{if(o.p!==ja||o.k!==u.k)return false;const q=this.k.naObr(o.x,this.k.vys(o.x,o.z),o.z);return q&&q[0]>0&&q[1]>0&&q[0]<innerWidth&&q[1]<innerHeight;});this.dvoj=null;this.vezmiJe(V);return;}this.dvoj={k:u.k,t};if(pridat&&this.vyb.has(u.id)){this.vyb.delete(u.id);return;}this.vezmiJe([u],pridat);return;}
     this.dvoj=null;const b=this.budU(sx,sy);if(b){if(b.p===ja&&L.length&&!mys&&this.naCil(b))return;if(this.s.id(b.id)){this.vezmiJe([b]);return;}}
     if(L.length&&!mys){const q=this.k.bod(sx,sy);if(q)this.naZem(q);return;}if(!pridat)this.vycisti();if(this.ui.zal&&!mys)this.ui.zalozka(null);}
   pravy(sx,sy){if(this.mod){this.zrusMod();return;}const ja=this.ja,sr=[...this.vyb].map(i=>this.s.id(i))[0];if(sr&&!sr.j&&sr.p===ja&&['kasarna','garaz','tovarna','psinec'].includes(sr.k)){const q=this.k.bod(sx,sy);if(q)this.povel({c:'sraz',b:sr.id,x:q[0],z:q[1]});return;}
-    const n=this.jednU(sx,sy,16,u=>u.p!==ja)||this.budU(sx,sy);if(n&&this.naCil(n))return;const q=this.k.bod(sx,sy);if(q)this.naZem(q);}
+    if(this.naVrak(sx,sy,18,this.moje()))return;const n=this.jednU(sx,sy,16,u=>u.p!==ja)||this.budU(sx,sy);if(n&&this.naCil(n))return;const q=this.k.bod(sx,sy);if(q)this.naZem(q);}
+  // ťuk na vrak s vybraným náklaďákem: rozebrat na dřevo
+  naVrak(sx,sy,R,L){const h=L.filter(u=>u.k==='harvestr');if(!h.length||!this.s.vrak.length)return false;let be=null,bd=R*1.3;for(const w of this.s.vrak){if(!this.k.vrVid.has(w.id))continue;const q=this.k.naObr(w.x,this.k.vys(w.x,w.z)+1,w.z);if(!q)continue;const d=Math.hypot(q[0]-sx,q[1]-sy);if(d<bd){bd=d;be=w;}}if(!be)return false;this.povel({c:'rozeber',u:h.map(u=>u.id),w:be.id});this.zvuk.hraj('rozkaz');this.k.znak.push({x:be.x,z:be.z,r:3,c:[.35,1,.8],t:1,zi:.8});return true;}
   vyberRam(x0,y0,x1,y1,pridat){const a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1);let L=this.s.J.filter(u=>{if(u.p!==this.ja)return false;const q=this.k.naObr(u.x,this.k.vys(u.x,u.z)+1,u.z);return q&&q[0]>=a&&q[0]<=b&&q[1]>=c&&q[1]<=d;});const z=L.filter(u=>JEDN[u.k].zbr);if(z.length)L=z;if(L.length)this.vezmiJe(L,pridat);else if(!pridat)this.vycisti();}
   // ---------- pokládání, shromaždiště, bouře ----------
   nastavMod(m){this.vycisti();this.ram=false;this.mod=m;this.k.duch=null;const P=$('potvrd');P.hidden=false;$('pAno').hidden=m.t!=='stav'||tahem(m.k)||!this.dotyk;$('pOt').hidden=m.t!=='stav'||!BUD[m.k].bra;$('pTxt').textContent=tx(m.t==='sraz'?'Ťukni, kam mají jezdit nové jednotky':m.t==='nos'?'Ťukni na tank, který má nosič převézt':m.t==='let'?'Teď ťukni, kam ho má odvézt. Jde to i v malé mapě.':m.t==='boure'?'Ťukni na cíl. Můžeš i do mapy.':tahem(m.k)?m.k==='zed'?'Táhni prstem po skále':'Táhni prstem, kde mají být pasti':'');
