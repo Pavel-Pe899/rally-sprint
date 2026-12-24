@@ -10,10 +10,12 @@ Celá hra je v jednom souboru `index.html` (three.js, modely aut i textury uvnit
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční (některé modely mají licenci CC BY-NC).
 
 ## Autoři použitých děl
-- **Corsa 6S, Falco R, Viaggio Rocca Q4, Viaggio Borgo Furgone a Viaggio Livia Turismo:** modely od
-  [Leonxlnx a spoluautorů Strada](https://github.com/Leonxlnx/Strada), licence MIT (Copyright (c) 2026 Leonxlnx and Strada
-  contributors; celé znění v `web/assets/alba-auta.LICENSE.txt` a uvnitř hry u modelů). Převzaté z Alba Rush, vlastní verze
-  hry od autora, kola a rozdělení na díly jsou dodělané pro Rally Sprint (`web/auta.js`).
+- **Expedition 4×4, Track Day Coupe a Widebody Drift Coupe:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
+  licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené: zjednodušené, barvy místo textur, bez značek.
+- **Dune V10:** model [„Car Concept“](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept),
+  Eric Chadwick / Darmstadt Graphics Group, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené:
+  nový lak, zjednodušený, přidané křídlo. Všechna čtyři auta jsou převzatá ze Snow Drift, vlastní hry autora
+  (`tools/snowdrift-auta.mjs`).
 - **Fotografické stromy, louka, trsy trávy, hory a mraky:** podklady jsou převzaté z Alba Rush, vlastní verze hry od autora;
   materiály a panoramata v ní pocházejí z [Poly Haven](https://polyhaven.com), licence
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Do atlasů je skládají skripty v `tools/les/`.
@@ -31,7 +33,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   (`examples/assets/textures`, včetně záznamu o původu) a [mrdoob/three.js](https://github.com/mrdoob/three.js)
   (`examples/textures/ambientcg`). Zmenšené a převedené skriptem `tools/prep-tex.py`; normálové mapy štěrku, balvanu
   a betonu dopočtené z jasu fotky.
-- **Povrchy cest na ostrově (sníh, písek, bláto, polní cesta, asfalt) a reliéf sněhu:** skeny „Snow 01“, „Aerial Sand“,
+- **Povrchy cest na ostrově a rally tratích (sníh, písek, bláto, polní cesta, asfalt) a reliéf sněhu:** skeny „Snow 01“, „Aerial Sand“,
   „Muddy Tracks“ a „Rocky Trail 02“ z [Poly Haven](https://polyhaven.com) a „Road 013 B“, „Road 015 B“ a „Snow 010 A“
   z [ambientCG](https://ambientcg.com), všechno [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volná díla).
   Koleje, okraje a dlaždice z nich počítá `tools/cesty-tex.py`.
@@ -52,12 +54,6 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volné dílo). Staženo z GitHubu:
   [netnetdev/net-forge](https://github.com/netnetdev/net-forge) (`packages/asset-library-files/library/lowpoly`,
   seznam balíčků a licencí v `NOTICE`). `tools/traffic-to-json.mjs` je převádí do čitelného JSON (`web/assets/traffic.json`).
-- **Bugatti Chiron:** model „Bugatti Chiron 2017“ od Boba Kimaniho (Kimz Auto), sdílený na
-  [Blend Swap](https://blendswap.com/blend/32484) (apexmesh) pod licencí CC BY-NC (Creative Commons Uveďte původ – Neužívejte komerčně), jak ji uvádí Blend Swap:
-  **jen nekomerční použití** (stejně jako u G 63). Webovou verzi (rovné auto ve skutečné velikosti, kola a křídlo zvlášť,
-  méně materiálů) připravil Mohammed Benkhattab v repozitáři [1337Impact/bugatti-chiron-showroom](https://github.com/1337Impact/bugatti-chiron-showroom)
-  na GitHubu (`public/models/chiron.glb`). Pro hru zjednodušený (`tools/prep-chiron.mjs`) a bez znaků a nápisů značky.
-  Bugatti a Chiron jsou ochranné známky Bugatti; hra s nimi není nijak spojená.
 - **Model auta:** [„[FREE] BMW M3 E30“](https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422)
   od Martina Trafase (Sketchfab), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Stažený z repozitáře [Distinguish101/raj-garage](https://github.com/Distinguish101/raj-garage).
