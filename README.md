@@ -31,6 +31,10 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   (`examples/assets/textures`, včetně záznamu o původu) a [mrdoob/three.js](https://github.com/mrdoob/three.js)
   (`examples/textures/ambientcg`). Zmenšené a převedené skriptem `tools/prep-tex.py`; normálové mapy štěrku, balvanu
   a betonu dopočtené z jasu fotky.
+- **Povrchy cest na ostrově (sníh, písek, bláto, polní cesta, asfalt) a reliéf sněhu:** skeny „Snow 01“, „Aerial Sand“,
+  „Muddy Tracks“ a „Rocky Trail 02“ z [Poly Haven](https://polyhaven.com) a „Road 013 B“, „Road 015 B“ a „Snow 010 A“
+  z [ambientCG](https://ambientcg.com), všechno [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volná díla).
+  Koleje, okraje a dlaždice z nich počítá `tools/cesty-tex.py`.
 - **Monster truck:** model [„Free Monster Truck Model“](https://sketchfab.com/3d-models/free-monster-truck-model-96d16754451d4ca3a0b4c5252452f0b5)
   od steelcyclonestudios (Sketchfab), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Stažený z GitHubu: [freaxnx01/game-rhyflitzer](https://github.com/freaxnx01/game-rhyflitzer)
