@@ -15,6 +15,12 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 - **Rally Hatchback, Hypercar, Super Saloon, V12 Grand Coupe a Desert Buggy:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-auta.mjs`): zjednodušeno ze 130–145 tisíc na 56–66 tisíc
   trojúhelníků, 60 materiálů sloučeno do 12 a barevné palety, bez skrytých dílů podvozku, lak se dá přebarvit.
+- **Příroda a chaty:** Autumn Beech, Autumn Oak, Beech Tree, Berry Bush, Boxwood Ball, Coconut Palm, Date Palm, Elm Tree, Fan Palm Clump, Golden Cane Palm,
+  Red Autumn Bush, Snow-Laden Spruce, Spreading Juniper, Spreading Oak, Bur-Reed, Eelgrass Clump, Horsetail Clump, Grass Tuft, Meadow Patch, Snowy Rocks, Ice Crystal Cluster,
+  Iceberg, Snow-Covered Log, Snowdrift,
+  Log Cabin, Woodland Cabin, Hunting Cabin, Firewood Store, House Sparrow, Robin a Mallard Duck od [vinish.dev](https://vinish.dev/free-3d-models/),
+  licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-stromy.mjs`, `vinish-obrazky.mjs`, `vinish-ptaci.mjs`): zjednodušené sítě
+  ve třech stupních, listy v jedné textuře, smrk i bez sněhu, buk i s růžovými květy, přeslička zvětšená na bambus, animace ptáků upečené do pár poloh.
 - **Expedition 4×4, Track Day Coupe a Widebody Drift Coupe:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené: zjednodušené, barvy místo textur, bez značek.
 - **Dune V10:** model [„Car Concept“](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept),
