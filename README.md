@@ -21,6 +21,15 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   Log Cabin, Woodland Cabin, Hunting Cabin, Firewood Store, House Sparrow, Robin a Mallard Duck od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-stromy.mjs`, `vinish-obrazky.mjs`, `vinish-ptaci.mjs`): zjednodušené sítě
   ve třech stupních, listy v jedné textuře, smrk i bez sněhu, buk i s růžovými květy, přeslička zvětšená na bambus, animace ptáků upečené do pár poloh.
+- **Další stromy, stavby, zvířata a kulisy:** Fig, Cherry, Lemon, Orange, Peach, Pear a Plum Tree; Winter Fir, Small Winter Fir, Winter Fir Group, Winter Pine;
+  Ash, Lime, Lombardy Poplar, Plane Tree, Pollard Willow; Adobe Courtyard House, Mud Brick House, Shaduf Well, Desert Oasis, Animal Skeleton in Sand,
+  Bleached Dead Tree, Dry Desert Bush, Saguaro Cactus, Tumbleweed; Tyrannosaurus Rex; African Bush Elephant, Common Hippopotamus, Yawning Hippo, Giraffe, Lion, Zebra;
+  Erupting Volcano, Glowing Magma Boulders, Lava Lake Pool, Lava River Tile, Lavafall Cliff, Lightning-Struck Tree, Obsidian Shard Cluster, Twisted Dead Oak;
+  Habitat Dome, Power Unit, Solar Array od [vinish.dev](https://vinish.dev/free-3d-models/), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Úpravy (`tools/vinish-stromy.mjs`, `vinish-zver.mjs`, `vinish-kulisy.mjs`): zjednodušené sítě, zmenšené textury.
+- **Miami Brickell:** Brickell, Miami, Classic Station Wagon, Classic Taxi, Fin-Tail Sedan, Seventies Pickup Truck a Seventies Rally Hatchback od
+  [vinish.dev](https://vinish.dev/free-3d-models/), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); mapové podklady USGS 3D Elevation Program
+  a US Census Bureau. Úpravy (`tools/mesto-brickell.mjs`): zjednodušené a zabalené.
 - **Expedition 4×4, Track Day Coupe a Widebody Drift Coupe:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené: zjednodušené, barvy místo textur, bez značek.
 - **Dune V10:** model [„Car Concept“](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept),
@@ -34,11 +43,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Do atlasů je skládají skripty v `tools/les/`.
 - **Italské domy a střešní tašky na ostrově:** fotografické fasády jsou převzaté z Alba Rush, vlastní verze hry od autora;
   atlas skládá `tools/les/domy.py`, domy z něj staví `web/domy.js`.
-- **T-rex (Džungle):** model „Trex“ od [Quaternius](https://quaternius.com) ([Poly Pizza](https://poly.pizza/m/UYtneO5FpF)),
-  licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volné dílo), s kostrou a animacemi.
-  Stažený z GitHubu: [netnetdev/net-forge](https://github.com/netnetdev/net-forge)
-  (`packages/asset-library-files/library/lowpoly/trex.glb`, tamtéž soubor NOTICE s původem a licencí).
-  Ve hře převedený do JSON (`tools/trex-to-json.mjs`), větší a se světlejšími barvami. Zvuky T-rexe jsou vlastní syntéza.
+- **T-rex (Džungle):** Tyrannosaurus Rex od vinish.dev (viz výš), kostra a animace upravené pro hru. Zvuky T-rexe jsou vlastní syntéza.
 - **3D textury povrchů (CC0 1.0, volná díla):** fotografické PBR textury s normálovými mapami z [Poly Haven](https://polyhaven.com)
   – „Rocky Trail“ (štěrková cesta), „Rock Face 03“ (Dario Barresi a Rico Cilliers, skály), „Aerial Rocks 02“, „Dirt Aerial 02“
   a „Aerial Beach 01“ (Rob Tuytel), „Sparse Grass“ (Amal Kumar), „Rock Boulder Cracked“ – a z [ambientCG](https://ambientcg.com)
