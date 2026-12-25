@@ -2,20 +2,27 @@
 
 3D rallye a F1 hra v prohlížeči. **Hraj na https://pavel-pe899.github.io/rally-sprint/**
 
+Druhá hra **Velký Ostrov** (volná jízda, drift, derby, autofotbal, drag, megarampa, honička): https://pavel-pe899.github.io/rally-sprint/ostrov.html
+
 Na iPhonu: otevři odkaz v Safari, otoč telefon na šířku a přes Sdílet → Přidat na plochu si hru dej jako ikonu.
 Hra pro dva: v menu „Proti sobě“ → jeden ťukne na „Založit hru“ a řekne kód, druhý ho napíše a ťukne na „Připojit“
 (telefony se spojí napřímo přes WebRTC, k nalezení se používá bezplatný server PeerJS).
 
 Hra je v `index.html`, modely aut, textury a mapy se stahují ze složky `data/`, až když jsou potřeba. Zdrojový kód je v soukromém
-repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční (některé modely mají licenci CC BY-NC).
+repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 
 ## Autoři použitých děl
+- **Rally Hatchback, Hypercar, Super Saloon, V12 Grand Coupe a Desert Buggy:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
+  licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-auta.mjs`): zjednodušeno ze 130–145 tisíc na 56–66 tisíc
+  trojúhelníků, 60 materiálů sloučeno do 12 a barevné palety, bez skrytých dílů podvozku, lak se dá přebarvit.
 - **Expedition 4×4, Track Day Coupe a Widebody Drift Coupe:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené: zjednodušené, barvy místo textur, bez značek.
 - **Dune V10:** model [„Car Concept“](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept),
   Eric Chadwick / Darmstadt Graphics Group, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené:
   nový lak, zjednodušený, přidané křídlo. Všechna čtyři auta jsou převzatá ze Snow Drift, vlastní hry autora
   (`tools/snowdrift-auta.mjs`).
+- **Nábytek a kytky v autosalonu:** „Sofa 02“ a „Coffee Table Round 01“, „Mid Century Lounge Chair“ (Kuutti Siitonen), „Potted Plant 01/02“ a ořechová dýha z
+  [Poly Haven](https://polyhaven.com), licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), z balíčku npm `fitout-assets`; zmenšuje je `tools/salon.mjs`.
 - **Fotografické stromy, louka, trsy trávy, hory a mraky:** podklady jsou převzaté z Alba Rush, vlastní verze hry od autora;
   materiály a panoramata v ní pocházejí z [Poly Haven](https://polyhaven.com), licence
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Do atlasů je skládají skripty v `tools/les/`.
@@ -37,12 +44,6 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   „Muddy Tracks“ a „Rocky Trail 02“ z [Poly Haven](https://polyhaven.com) a „Road 013 B“, „Road 015 B“ a „Snow 010 A“
   z [ambientCG](https://ambientcg.com), všechno [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volná díla).
   Koleje, okraje a dlaždice z nich počítá `tools/cesty-tex.py`.
-- **Monster truck:** model [„Free Monster Truck Model“](https://sketchfab.com/3d-models/free-monster-truck-model-96d16754451d4ca3a0b4c5252452f0b5)
-  od steelcyclonestudios (Sketchfab), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  Stažený z GitHubu: [freaxnx01/game-rhyflitzer](https://github.com/freaxnx01/game-rhyflitzer)
-  (`assets/src/free_monster_truck_model.glb`, nezměněný originál je v `web/assets/src/monster.glb`).
-  Změny (`tools/prep-monster.mjs`): zvětšený na skutečnou velikost, kola rozdělená do čtyř uzlů, odstraněný znak
-  na bocích korby, materiály s kovem a leskem, zjednodušená geometrie (177 tisíc → 38 tisíc trojúhelníků).
 - **Rodinné domky na ostrově:** `house_a`–`house_d` a garáž z [Starter Kit City Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder)
   od [Kenney](https://kenney.nl), licence MIT (Copyright (c) 2025 Kenney), převod `tools/props-to-json.mjs` → `web/assets/props.json`.
 - **Valník na ostrově:** kabina rozvážkové dodávky z Car Kit (Kenney, CC0, viz auta v provozu), korba dřevěná s bočnicemi (vlastní).
@@ -54,20 +55,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (volné dílo). Staženo z GitHubu:
   [netnetdev/net-forge](https://github.com/netnetdev/net-forge) (`packages/asset-library-files/library/lowpoly`,
   seznam balíčků a licencí v `NOTICE`). `tools/traffic-to-json.mjs` je převádí do čitelného JSON (`web/assets/traffic.json`).
-- **Model auta:** [„[FREE] BMW M3 E30“](https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422)
-  od Martina Trafase (Sketchfab), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  Stažený z repozitáře [Distinguish101/raj-garage](https://github.com/Distinguish101/raj-garage).
-  Změny (`tools/prep-car.mjs`): odstraněné odznaky BMW, srovnaná přední kola, zjednodušená geometrie,
-  textury zmenšené na 512 px, komprese meshopt; ve hře vlastní lak, startovní čísla a rallyové doplňky.
-  BMW a M3 jsou ochranné známky BMW AG; hra s nimi není nijak spojená.
-- **Další auta** (staženo z veřejných ukázek na GitLabu, kde byla s licencí uvnitř souboru):
-  - [„FREE 1975 Porsche 911 (930) Turbo“](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e)
-    od Lionsharp Studios, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (z gitlab.com/Hussain.H/car-showcase)
-  - [„McLaren Senna Free“](https://sketchfab.com/3d-models/mclaren-senna-free-ea3e43a6eb004853a87fe9c58422eb96)
-    od Black Snow, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (z gitlab.com/Sunil56224972/Wretched-Lab-Nfs-Unbound-Virtual-Lab)
-  - [„Mercedes-Benz G63 AMG (W464)“](https://sketchfab.com/3d-models/mercedes-benz-g63-amg-w464-3b25ec59233a4a82a6732b0a1419e553)
-    od ceron_alex, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): **jen nekomerční použití**, proto je celá hra nekomerční
-    (z gitlab.com/kukmara-tech/car-configurator)
+- **Formule** (veřejné ukázky na GitLabu a GitHubu):
   - [„Formula 1 Car (Version 1)“](https://sketchfab.com/3d-models/formula-1-car-version-1-84423c99221240c497f38a549ea50a2a)
     od Snoozy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (z gitlab.com/dev.keshwani345/termf1);
     obarveno do barev zvoleného týmu, bez log
@@ -75,15 +63,8 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
     formule týmu Red Bull a kola s pneumatikami všech formulí. Úpravy: zmenšeno z 2,9 milionu na asi 76 tisíc trojúhelníků, lak a nápisy převedené do jedné textury,
     pneumatiky postavené znovu (`tools/rb22-blender.py`, `tools/rb22-glb.mjs`). Neoficiální model; názvy a loga patří svým majitelům,
     hra s nimi není nijak spojená
-  - [„2020 Audi RS5 Coupé“](https://sketchfab.com/3d-models/2020-audi-rs5-coupe-db82f980fc0d408fbbde8deff36a82bd)
-    od Ddiaz Design, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): upravený model
-    `web/assets/cars/audi.json` se šíří pod stejnou licencí (z gitlab.com/kukmara-tech/car-configurator)
-  - [„Skoda Fabia R5 Rally Car“](https://sketchfab.com/3d-models/skoda-fabia-r5-rally-car-fe062f0fd05e43a6a32a88a1aa39ef14)
-    od SenturyUK, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (z github.com/cherchimarc-pixel/speciale-deco,
-    kde je model s autorem a licencí uvnitř souboru); `tools/prep-fabia.mjs` rozdělil kola na samostatné díly,
-    auto vycentroval a zjednodušil geometrii; vlastní lak. Škoda a Fabia jsou ochranné známky Škoda Auto a.s.
   - změny: odstraněný interiér, motor, podvozek, značky a loga (kde byla samostatným dílem), zjednodušená geometrie,
-    menší textury, vlastní lak a rallyové doplňky. Porsche, McLaren, Mercedes-Benz, Audi, Formule 1 a jména týmů
+    menší textury, vlastní lak a rallyové doplňky. Formule 1 a jména týmů
     (Ferrari, Mercedes, Red Bull, Aston Martin, Alpine, McLaren, Williams, Racing Bulls, Haas, Audi) a názvy sponzorů na vozech jsou ochranné známky svých vlastníků;
     hra s nimi není nijak spojená.
 - **Postava jezdce:** X Bot z [Adobe Mixamo](https://www.mixamo.com), převzatý z ukázek [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) (Mixamo dovoluje postavy použít ve hrách a projektech bez poplatků); zjednodušená síť, vlastní barvy a helma.
