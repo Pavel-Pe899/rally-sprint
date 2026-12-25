@@ -6,7 +6,7 @@ Na iPhonu: otevři odkaz v Safari, otoč telefon na šířku a přes Sdílet →
 Hra pro dva: v menu „Proti sobě“ → jeden ťukne na „Založit hru“ a řekne kód, druhý ho napíše a ťukne na „Připojit“
 (telefony se spojí napřímo přes WebRTC, k nalezení se používá bezplatný server PeerJS).
 
-Celá hra je v jednom souboru `index.html` (three.js, modely aut i textury uvnitř). Zdrojový kód je v soukromém
+Hra je v `index.html`, modely aut, textury a mapy se stahují ze složky `data/`, až když jsou potřeba. Zdrojový kód je v soukromém
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční (některé modely mají licenci CC BY-NC).
 
 ## Autoři použitých děl
@@ -71,6 +71,10 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční 
   - [„Formula 1 Car (Version 1)“](https://sketchfab.com/3d-models/formula-1-car-version-1-84423c99221240c497f38a549ea50a2a)
     od Snoozy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (z gitlab.com/dev.keshwani345/termf1);
     obarveno do barev zvoleného týmu, bez log
+  - [„RB22 Blender model“](https://github.com/LonlySteve/RB22-blender) od LonlySteve, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+    formule týmu Red Bull a kola s pneumatikami všech formulí. Úpravy: zmenšeno z 2,9 milionu na asi 76 tisíc trojúhelníků, lak a nápisy převedené do jedné textury,
+    pneumatiky postavené znovu (`tools/rb22-blender.py`, `tools/rb22-glb.mjs`). Neoficiální model; názvy a loga patří svým majitelům,
+    hra s nimi není nijak spojená
   - [„2020 Audi RS5 Coupé“](https://sketchfab.com/3d-models/2020-audi-rs5-coupe-db82f980fc0d408fbbde8deff36a82bd)
     od Ddiaz Design, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): upravený model
     `web/assets/cars/audi.json` se šíří pod stejnou licencí (z gitlab.com/kukmara-tech/car-configurator)
