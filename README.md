@@ -15,6 +15,15 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 - **Rally Hatchback, Hypercar, Super Saloon, V12 Grand Coupe a Desert Buggy:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-auta.mjs`): zjednodušeno ze 130–145 tisíc na 56–66 tisíc
   trojúhelníků, 60 materiálů sloučeno do 12 a barevné palety, bez skrytých dílů podvozku, lak se dá přebarvit.
+- **Diváci:** Man in Flannel Shirt, Man in Hoodie, Man in Shorts and Cap, Older Man in Cardigan, Woman in Denim Jacket, Woman in Dungarees a Woman in Oversized Sweater
+  od [vinish.dev](https://vinish.dev/free-3d-models/), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/lide.mjs`): zjednodušeno ze 13–19 tisíc
+  na 1 700 a 380 trojúhelníků, látky jen barvou, svršek se přebarvuje, postoje zapečené do vrcholů.
+- **Textury navíc (tlačítko Textury v lobby):** Basalt Columns, Cracked Dry Mud, Cracked Lake Ice, Desert Sand Ripples, Forest Dirt Path, Fresh Snow, Glowing Lava, Grey Gravel,
+  Lush Green Grass, Mossy Stones, Wet Mud and Puddles a shadery Ground Mist, Molten Lava, Ocean Waves a Wind Grass od [vinish.dev](https://vinish.dev/free-3d-models/),
+  licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy: `tools/povrchy-tex.py` (1024 px, webp), shadery přepsané do materiálů hry (`web/povrchy.js`).
+- **Rostliny k texturám:** Cattails, Clover Patch, Dandelions and Weeds, Dry Grass, Grass Tuft, Moss Patch, Reeds, Rushes, Sedum Mat a Tall Grass od [vinish.dev](https://vinish.dev/free-3d-models/),
+  licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/rostliny.mjs`): dvě lehčí sítě (600–1 300 a 130–350 trojúhelníků), barvy ve vrcholech.
+- **Hudba v lobby:** „Neon Alley“, nahrávku dodal majitel hry (`tools/hudba.sh`).
 - **Příroda a chaty:** Autumn Beech, Autumn Oak, Beech Tree, Berry Bush, Boxwood Ball, Coconut Palm, Date Palm, Elm Tree, Fan Palm Clump, Golden Cane Palm,
   Red Autumn Bush, Snow-Laden Spruce, Spreading Juniper, Spreading Oak, Bur-Reed, Eelgrass Clump, Horsetail Clump, Grass Tuft, Meadow Patch, Snowy Rocks, Ice Crystal Cluster,
   Iceberg, Snow-Covered Log, Snowdrift,
