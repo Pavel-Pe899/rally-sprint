@@ -104,10 +104,22 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
     formule týmu Red Bull a kola s pneumatikami všech formulí. Úpravy: zmenšeno z 2,9 milionu na asi 76 tisíc trojúhelníků, lak a nápisy převedené do jedné textury,
     pneumatiky postavené znovu (`tools/rb22-blender.py`, `tools/rb22-glb.mjs`). Neoficiální model; názvy a loga patří svým majitelům,
     hra s nimi není nijak spojená
+  - Formule týmů (CC BY 4.0, <http://creativecommons.org/licenses/by/4.0/>; staženo z <https://github.com/AarushShetty346/motorsport-viz>):
+    „2025 McLaren MCL39“ od Abu Saif (<https://sketchfab.com/3d-models/2025-mclaren-mcl39-710fc591067848d0b3068ae3fb160ede>),
+    „Ferrari SF-25“ od Abu Saif (<https://sketchfab.com/3d-models/ferrari-sf-25-11b53fd8dc324ab7b7fed6b43c62e398>),
+    „Aston Martin Aramco AMR25“ od Abu Saif (<https://sketchfab.com/3d-models/aston-martin-aramco-amr25-be45a8647a8d4770a85acecfee77e781>),
+    „2025 alpine A525“ od Abu Saif (<https://sketchfab.com/3d-models/2025-alpine-a525-5f029644bc2d4eaebbec88712ea46dfa>),
+    „Visa Cash App Red Bull Racing VCARB01“ od bachlamanh406 (<https://sketchfab.com/3d-models/visa-cash-app-red-bull-racing-vcarb01-b9fd0d3d26e349cebfceed712b577f97>).
+    Upraveno: zjednodušená síť, jedna společná textura, nápravy posunuté na místa ve hře (`tools/formule-tymy.mjs`);
+    volanty v kabině jsou ze stejných modelů a navíc z „F1-2025 Redbull RB21“ od Abu Saif (<https://sketchfab.com/3d-models/f1-2025-redbull-rb21-418c3b3cdf9d41ea8beb15076d875a86>) a „c45“ od MattDoesBlender (<https://sketchfab.com/3d-models/c45-60526d0d43fe4551b35ac7c6c6dd3087>), obojí CC BY 4.0, narovnané a s živým displejem (`tools/volanty.mjs`). Neoficiální modely; názvy a loga patří svým majitelům.
+  - **kabiny rallyových aut**: „Ferrari 458 Italia“ od vicent091036 (<https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6>, z ukázek three.js)
+    a „Car Concept“ od Erica Chadwicka, © 2024 Darmstadt Graphics Group GmbH (Khronos glTF Sample Assets,
+    <https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept>, CC BY 4.0); jen vnitřek, zjednodušený, bez log a v jiných barvách (`tools/interiery.mjs`)
   - změny: odstraněný interiér, motor, podvozek, značky a loga (kde byla samostatným dílem), zjednodušená geometrie,
     menší textury, vlastní lak a rallyové doplňky. Formule 1 a jména týmů
     (Ferrari, Mercedes, Red Bull, Aston Martin, Alpine, McLaren, Williams, Racing Bulls, Haas, Audi) a názvy sponzorů na vozech jsou ochranné známky svých vlastníků;
     hra s nimi není nijak spojená.
+- **Ruce v kabině:** „generic-hand“ z [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), licence MIT, © 2019 Amazon; ohnuté kolem volantu, vlastní rukavice.
 - **Postava jezdce:** X Bot z [Adobe Mixamo](https://www.mixamo.com), převzatý z ukázek [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) (Mixamo dovoluje postavy použít ve hrách a projektech bez poplatků); zjednodušená síť, vlastní barvy a helma.
 - **Tvary okruhů Miami, Monza, Silverstone, Red Bull Ring a Spa:** [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) od Tomislava Bacingera, licence MIT.
 - **Fotografické textury:** skeny Asphalt033, Ground111, Grass005 a Concrete034 z [ambientCG](https://ambientcg.com) (CC0, volné dílo),
