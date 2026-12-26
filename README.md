@@ -61,7 +61,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   Grass Clumps, Uncut Grass, Grass, Bigleaf Hydrangea, Forest Rocky Ground, Forest European Broadleaf Ground Rock M 03, Sandstone Rocky Ground, Fresh Snow, Modular Snow Road, Snow Hill, Snowy Rocks Pile,
   Hawaiian Lava Stone, Icelandic Lava Sand, Icelandic Rocky Surface, Volcanic Dolerite Cliff a Rocks, Stone Wall, Red Roof Tiles; strom Aleppo Pine 01 (Epic Games). Topol: HighPoly Tree (Next Spring, Fab).
   Toulcovník Quiver Tree 01 – James Ray Cock (Poly Haven, CC0 1.0).
-- **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House a Gravel Ground (stažené přes Fab), Beech Tree a kvetoucí větvička sakury. Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
+- **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House a Gravel Ground (stažené přes Fab), Beech Tree kvetoucí větvička sakury a textura Weathered Rock 02 (Mat 027). Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
 - **3D textury povrchů (CC0 1.0, volná díla):** fotografické PBR textury s normálovými mapami z [Poly Haven](https://polyhaven.com)
   – „Rocky Trail“ (štěrková cesta), „Rock Face 03“ (Dario Barresi a Rico Cilliers, skály), „Aerial Rocks 02“, „Dirt Aerial 02“
   a „Aerial Beach 01“ (Rob Tuytel), „Sparse Grass“ (Amal Kumar), „Rock Boulder Cracked“ – a z [ambientCG](https://ambientcg.com)

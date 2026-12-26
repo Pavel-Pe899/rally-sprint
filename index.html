@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my4m7z01';
+window.__BUILD = 'my4n6hwi';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -1558,6 +1558,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   .gar-h { margin: 14px 0 6px; font-family: var(--display); font-size: 15px; color: #fff; } .gar-kola { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); } .gar-vlastni { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; font-family: var(--display); font-size: 12px; color: #fff; cursor: pointer; background: rgba(255, 255, 255, .06); border: 3px solid transparent; } .gar-vlastni input { width: 100%; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
   .gar-sw button i { width: 100%; height: 30px; display: block; } .gar-sw button[aria-pressed="true"] { border-color: #ffc419; } .gar-sw button.locked { opacity: .5; }
   .gar-pick { flex: none; font-size: 18px; padding: 8px; }
+  /* rallycross: stejný salon a panel jako garáž */
+  .rxg-lab { margin: 4px 0 -1px; font-size: 13px; font-weight: 800; color: #c9ced6; }
+  .rxg-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } .rxg-seg.tri, .rxg-cupgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rxg-cupgrid { display: grid; gap: 5px; }
+  .rxg .rxg-seg .tpick, .rxg-tile { position: relative; min-width: 0; border: 3px solid transparent; border-radius: 0; background: rgba(255, 255, 255, .06); box-shadow: none; color: #fff; font-family: var(--display); padding: 5px 7px; cursor: pointer; text-align: left; }
+  .rxg .rxg-seg .tpick b, .rxg-tile b { display: block; font-size: 14px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rxg .rxg-seg .tpick small, .rxg-tile small { display: block; margin-top: 1px; font-size: 11px; color: #c9ced6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rxg .rxg-seg .tpick[aria-pressed="true"], .rxg-tile[aria-pressed="true"] { border-color: #ffc419; background: linear-gradient(180deg, rgba(255, 196, 25, .3), rgba(10, 12, 16, .5)); }
+  .rxg .tpick svg.thumb, .rxg-tile svg.thumb { display: block; width: 100%; max-width: 84px; height: auto; aspect-ratio: 1; margin: 0 auto 4px; border-radius: 4px; }
+  .rxg-tile .no { position: absolute; left: 7px; top: 3px; font-size: 17px; font-weight: 900; font-style: italic; }
+  .rxg-tile .st { color: #ffc419; font-size: 13px; letter-spacing: 1px; } .rxg-tile .st i { font-style: normal; opacity: .3; color: #fff; }
+  .rxg-tile.locked { cursor: not-allowed; } .rxg-tile.locked > :not(.lock) { opacity: .38; } .rxg-tile .lock { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); font-size: 26px; }
+  .rxg-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: #c9ced6; } .rxg-hint.warn { color: #ffb347; }
   @media (max-height: 560px) { .gar-head small { display: none; } .gar-stats { grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; font-size: 11px; } .gar-stats i { height: 7px; } }
   @media (max-height: 450px) { .gar-tabs button { padding: 2px 0; font-size: 14px; } .gar-tile { padding: 4px 6px; } .gar-top h2 { font-size: 22px; } .gar-back { height: 38px; } .gar-panel { top: calc(54px + env(safe-area-inset-top, 0px)); padding: 8px 10px; gap: 6px; } .gar-head h3 { font-size: 19px; } .gar-stats { font-size: 11px; } .gar-hint { top: calc(54px + env(safe-area-inset-top, 0px)); } .gar-pick { font-size: 16px; padding: 7px; } }
   @media (orientation: portrait) {
@@ -1565,7 +1578,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     .gar-cars { right: 10px; bottom: calc(52% + 16px); }
     .gar-hint { transform: translateX(-50%); }
   }
-  .rxg { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
   /* filmový úvod před finále rallycrossu: černé pruhy nahoře a dole, titulky v dolním pruhu */
   .cine { position: fixed; inset: 0; z-index: 7; cursor: pointer; font-family: var(--display); -webkit-tap-highlight-color: transparent; }
   .cine[hidden] { display: none; }
@@ -1580,65 +1592,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   .cine.on .cine-skip { opacity: 1; }
   body.cine-on #hud, body.cine-on #touch { visibility: hidden; }
   #shopModal { z-index: 30; }   /* dílna jde otevřít i z garáže rallycrossu */
-  .rxg-in { position: absolute; left: 0; top: 0; width: var(--rw, 100vw); height: var(--rh, 100vh); pointer-events: auto; container-type: size; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
-  .rxg.rot .rxg-in { width: var(--rh, 100vh); height: var(--rw, 100vw); transform-origin: 0 0; transform: translateX(var(--rw, 100vw)) rotate(90deg); }
-  .rxg-box { box-sizing: border-box; width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .7em;
     padding: max(.75em, env(safe-area-inset-top, 0px)) max(1.1em, env(safe-area-inset-right, 0px)) max(.85em, env(safe-area-inset-bottom, 0px)) max(1.1em, env(safe-area-inset-left, 0px));
     font: 600 clamp(10.5px, 3.55cqh, 18px) / 1.25 var(--body); color: var(--fg);
     background: radial-gradient(130% 95% at 48% 58%, rgba(4, 6, 10, 0) 45%, rgba(4, 6, 10, .6) 100%); }
-  .rxg-top { display: flex; align-items: center; gap: .9em; min-width: 0; }
-  .rxg-top .btn { font-size: 1.15em; padding: .32em .95em .38em; border-radius: .7em; }
-  .rxg-title { margin: 0; font: italic 900 2.15em/1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-shadow: 0 .07em 0 #050608; white-space: nowrap; }
-  .rxg-title em { color: var(--accent); font-size: .6em; margin-left: .3em; vertical-align: .2em; }
-  .rxg-money { margin-left: auto; padding: .3em .85em .32em; border-radius: 99px; border: 2px solid #050608; background: linear-gradient(180deg, #2b2f38, #1b1e24); box-shadow: 0 3px 0 #050608; font: italic 900 1.25em/1.1 var(--display); color: #8dff55; white-space: nowrap; }
-  .rxg-page { position: relative; min-height: 0; }
-  .rxg-hub, .rxg-cars { display: flex; align-items: center; justify-content: space-between; gap: 1em; height: 100%; }
-  .rxg-stats { box-sizing: border-box; width: min(17em, 31cqw); padding: .8em .95em .95em; border-radius: .9em; border: 2px solid #050608; background: linear-gradient(180deg, rgba(31, 34, 42, .92), rgba(15, 17, 22, .92)); box-shadow: 0 4px 0 #050608, 0 14px 34px rgba(0, 0, 0, .4); }
-  .rxg-stats h3 { margin: 0; font: italic 900 1.5em/1.02 var(--display); text-transform: uppercase; }
-  .rxg-stats .ds { margin: .3em 0 .55em; color: var(--muted); font-size: .82em; font-weight: 600; line-height: 1.25; }
-  .rxg-bar { display: grid; grid-template-columns: 6.1em 1fr; align-items: center; gap: .55em; margin-top: .45em; font-size: .9em; font-weight: 700; }
-  .rxg-bar i { position: relative; height: .62em; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55); }
-  .rxg-bar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #ff9d00, #ffc419 60%, #ffe46b); transition: width .35s; }
-  .rxg-tags { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .75em; }
-  .rxg-tags span { padding: .16em .6em; border-radius: 99px; background: rgba(255, 196, 25, .14); color: #ffd23f; font-size: .78em; font-weight: 800; }
-  .rxg-menu { display: flex; flex-direction: column; gap: .6em; width: min(19em, 35cqw); }
-  .rxg-menu .btn { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; width: 100%; font-size: 1.42em; padding: .38em .8em .42em; text-align: left; }
-  .rxg-menu .btn small { font-size: .5em; line-height: 1.2; }
-  .rxg-hint { margin: 0; color: var(--muted); font-size: .76em; line-height: 1.3; }
-  .rxg-menu .rxg-hint { padding: .5em .7em; border-radius: .7em; background: rgba(8, 10, 14, .78); }
-  @container (max-height: 430px) { .rxg-menu .rxg-hint { display: none; } }
-  .rxg-hint.warn { color: #ffb347; }
-  .rxg-arrow { position: absolute; top: 44%; transform: translateY(-50%); width: 2.6em; height: 2.6em; display: grid; place-items: center; border-radius: 50%; border: 3px solid #050608; background: linear-gradient(180deg, #ffe46b, #ffc419 48%, #ff9d00); color: #1d1500; font: 900 1.7em/1 var(--display); box-shadow: 0 4px 0 #050608; cursor: pointer; padding: 0 0 .12em; }
-  .rxg-arrow:active { transform: translateY(calc(-50% + 3px)); box-shadow: 0 1px 0 #050608; }
-  .rxg-arrow.l { left: 35cqw; } .rxg-arrow.r { right: 1cqw; }
-  .rxg-cars { align-items: flex-start; }
-  .rxg-chips { position: absolute; left: 34cqw; right: 0; bottom: 0; display: flex; justify-content: center; gap: .35em; }
-  .rxg-chips .tpick { flex: 0 1 auto; min-width: 0; padding: .3em .65em .32em; border-radius: 99px; border: 2px solid #050608; background: linear-gradient(180deg, #2f333c, #1d2027); }
-  .rxg-chips .tpick b { font-size: .92em; white-space: nowrap; } .rxg-chips .tpick small { display: none; }
-  .rxg-pick { position: absolute; left: 0; bottom: 0; box-sizing: border-box; width: min(17em, 31cqw); font-size: 1.3em; padding: .4em .9em .45em; }
-  .rxg-panel { touch-action: pan-y; position: absolute; right: 0; top: 0; bottom: 0; box-sizing: border-box; width: min(40em, 63cqw); display: flex; flex-direction: column; gap: .45em; padding: .75em .9em .85em; border-radius: 1em; border: 2px solid #050608; background: linear-gradient(180deg, rgba(24, 27, 34, .94), rgba(11, 13, 17, .95)); box-shadow: 0 4px 0 #050608, 0 18px 44px rgba(0, 0, 0, .45); overflow: auto; }
-  .rxg-panel .label { margin: .1em 0 0; font-size: .74em; }
-  .rxg-panel .tracks { gap: .45em; }
-  .rxg-panel .tpick { padding: .38em .55em; border-radius: .7em; min-width: 0; }
-  .rxg-panel .tpick b { font-size: 1.02em; } .rxg-panel .tpick small { font-size: .72em; }
-  .rxg-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .35em; }
-  .rxg-seg .tpick small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rxg-row { display: grid; grid-template-columns: 3fr 2fr; gap: .7em; }
-  .rxg-panel .btn.go { margin-top: auto; flex: none; font-size: 1.45em; padding: .4em .9em .45em; }
-  .rxg-trk { display: grid; grid-template-columns: 3.1em minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .55em; align-items: center; }
-  .rxg-trk svg.thumb { grid-row: span 2; width: 3.1em; height: 3.1em; border-radius: .5em; }
-  .rxg-cupgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55em; }
-  .rxg-tile { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .18em; padding: .45em .4em .5em; border-radius: .9em; border: 2px solid #050608; background: linear-gradient(180deg, #2f333c, #1d2027); box-shadow: 0 3px 0 #050608; color: var(--fg); font: inherit; cursor: pointer; overflow: hidden; }
-  .rxg-tile .no { font: italic 900 1.9em/1 var(--display); text-shadow: 0 .06em 0 #050608; }
-  .rxg-tile svg.thumb { width: clamp(3.2em, calc(32cqh - 4.6em), 11em); height: auto; aspect-ratio: 1; max-width: 92%; border-radius: .55em; }
-  .rxg-tile b { font: italic 800 1.05em/1 var(--display); text-transform: uppercase; }
-  .rxg-tile .st { color: #ffc419; font-size: 1.05em; letter-spacing: .08em; line-height: 1; }
-  .rxg-tile .st i { color: rgba(255, 255, 255, .16); font-style: normal; }
-  .rxg-tile small { color: var(--muted); font-size: .72em; }
-  .rxg-tile[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(180deg, rgba(255, 196, 25, .24), #23262d 72%); box-shadow: 0 3px 0 #050608, 0 0 0 3px rgba(255, 196, 25, .22), 0 0 18px rgba(255, 196, 25, .28); }
-  .rxg-tile.locked { cursor: not-allowed; background: linear-gradient(180deg, #1f2228, #15171b); }
-  .rxg-tile.locked > :not(.lock) { filter: grayscale(.9) brightness(.45); }
-  .rxg-tile .lock { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-size: 2.3em; filter: drop-shadow(0 3px 0 #050608); }
   /* ---------- moderní vzhled menu: skleněné panely, měkké stíny, akcentový přechod, výraznější záložky ---------- */
   #menu .sheet { background: linear-gradient(180deg, rgba(16, 21, 33, .86), rgba(8, 11, 18, .93)) !important; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07); }
   .mode-tabs button { border: 1px solid rgba(255, 255, 255, .1); border-radius: 16px; background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)); box-shadow: 0 6px 16px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08); transition: transform .12s, box-shadow .15s, background .15s, border-color .15s; }
@@ -2271,56 +2227,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   </div>
 </div>
 
-<div id="rxModal" class="rxg" hidden>
-  <div class="rxg-in" id="rxgIn">
-   <div class="rxg-box">
-    <div class="rxg-top">
-      <button class="btn ghost rxg-back" id="rxClose" aria-label="Zpět">‹ Zpět</button>
-      <h2 class="rxg-title">Rallycross <em id="rxgSub">garáž</em></h2>
-      <div class="rxg-money" id="rxgMoney"></div>
-    </div>
-    <!-- garáž: vlevo parametry auta, uprostřed auto na podiu (3D), vpravo nabídka -->
-    <div class="rxg-page rxg-hub" id="rxgHub">
-      <div class="rxg-stats" id="rxgStats"></div>
-      <div class="rxg-menu">
-        <button class="btn rxg-item" id="rxgCupB"><span class="t">Pohár</span><small id="rxgCupSub"></small></button>
-        <button class="btn ghost rxg-item" id="rxgRaceB"><span class="t">Rychlý závod</span><small id="rxgRaceSub"></small></button>
-        <button class="btn ghost rxg-item" id="rxgCarB"><span class="t">Auto</span><small id="rxgCarSub"></small></button>
-        <button class="btn ghost rxg-item" id="rxgShopB"><span class="t">Dílna</span><small>úpravy a barva auta</small></button>
-        <p class="rxg-hint">Okruh z asfaltu a šotoliny proti čtyřem soupeřům. Jednou za závod musíš projet joker (delší objížďku se šikanou – ostrůvky objeď podle modrých značek), jinak +30 s. Strkání ani opření o zeď se netrestá.</p>
-      </div>
-    </div>
-    <!-- výběr auta: šipky, parametry, jména aut dole -->
-    <div class="rxg-page rxg-cars" id="rxgCars" hidden>
-      <div class="rxg-stats" id="rxgStats2"></div>
-      <button class="rxg-arrow l" id="rxgPrev" aria-label="Předchozí auto">‹</button>
-      <button class="rxg-arrow r" id="rxgNext" aria-label="Další auto">›</button>
-      <div class="rxg-chips" id="rxCarList"></div>
-      <button class="btn rxg-pick" id="rxgPick">Vybrat auto</button>
+<div id="rxModal" class="gar rxg" hidden>
+  <div class="gar-top">
+    <button class="gar-back" id="rxClose" aria-label="Zpět do lobby">‹</button><h2>RALLYCROSS</h2>
+    <span class="gar-money"><i>$</i><b id="rxgMoney"></b></span>
+  </div>
+  <div class="gar-cars" id="rxCarList"></div>
+  <div class="gar-ceka" id="rxCeka" role="status" hidden><i></i>Chystám auto…</div>
+  <div class="gar-hint">táhni = kolem auta dokola · kolečko nebo dva prsty = blíž / dál</div>
+  <div class="gar-panel">
+    <div class="gar-head"><h3 id="rxgName"></h3><span class="gar-up" id="rxgUp"></span><small id="rxgDesc"></small></div>
+    <div class="gar-stats row" id="rxgStats"></div>
+    <div class="gar-tabs" id="rxgTabs"><button data-t="cup">Pohár</button><button data-t="race">Rychlý závod</button><button data-t="shop">Dílna</button></div>
+    <!-- pohár: tratě po sobě, další se odemkne za 1. nebo 2. místo -->
+    <div class="gar-list" id="rxgCup">
+      <p class="rxg-lab">Soupeři</p><div class="rxg-seg" id="rxCupDiff"></div>
+      <p class="rxg-lab">Tratě</p><div class="rxg-cupgrid" id="rxCupGrid"></div>
+      <p class="rxg-hint" id="rxCupHint"></p>
     </div>
     <!-- rychlý závod: trať, soupeři, kola, kvalifikace -->
-    <div class="rxg-page" id="rxgRace" hidden>
-      <div class="rxg-panel">
-        <div class="tracks" id="rxList"></div>
-        <p class="label">Soupeři</p>
-        <div class="rxg-seg" id="rxDiffList"></div>
-        <div class="rxg-row">
-          <div><p class="label">Počet kol</p><div class="rxg-seg" id="rxLapsList"></div></div>
-          <div><p class="label">Kvalifikace</p><div class="rxg-seg" id="rxQualiList"></div></div>
-        </div>
-        <button class="btn go" id="rxGo">Odstartovat <small id="rxGoSub"></small></button>
-      </div>
+    <div class="gar-list" id="rxgRace" hidden>
+      <p class="rxg-lab">Trať</p><div class="rxg-seg tri" id="rxList"></div>
+      <p class="rxg-lab">Soupeři</p><div class="rxg-seg" id="rxDiffList"></div>
+      <p class="rxg-lab">Počet kol</p><div class="rxg-seg tri" id="rxLapsList"></div>
+      <p class="rxg-lab">Kvalifikace</p><div class="rxg-seg" id="rxQualiList"></div>
+      <p class="rxg-hint">Jednou za závod musíš projet joker (delší objížďku, ostrůvky objeď podle modrých značek), jinak +30 s. Strkání se netrestá.</p>
     </div>
-    <!-- pohár: tratě po sobě, další se odemkne za 1. nebo 2. místo -->
-    <div class="rxg-page" id="rxgCup" hidden>
-      <div class="rxg-panel">
-        <div class="rxg-seg" id="rxCupDiff"></div>
-        <div class="rxg-cupgrid" id="rxCupGrid"></div>
-        <p class="rxg-hint" id="rxCupHint"></p>
-        <button class="btn go" id="rxCupGo">Odstartovat <small id="rxCupGoSub"></small></button>
-      </div>
-    </div>
-   </div>
+    <button class="btn gar-pick" id="rxCupGo">Odstartovat <small id="rxCupGoSub"></small></button>
+    <button class="btn gar-pick" id="rxGo" hidden>Odstartovat <small id="rxGoSub"></small></button>
   </div>
 </div>
 <div id="tutModal" class="modal" hidden>
@@ -4081,7 +4015,7 @@ const STAGES = [
     len: 5300, seed: 211, turn: 0.95, hills: 34, hillScale: 1 / 400, crests: 5, water: -5.5, seaSides: '-', tilt: [0, 0],
     grip: 0.8, offGrip: 0.5, loose: true, lava: true, volcano: true, dustK: 0.7, quake: true,
     sky: { top: '#1d0e12', hor: '#b8502e', bottom: '#3a1c16' }, sun: { dir: [0.45, 0.2, 0.6], color: '#ff9a62', int: 2.5 },
-    hemi: { sky: '#ffa07e', ground: '#5a3a30', int: 2.3 }, fog: [90, 560], exposure: 1.12,
+    hemi: { sky: '#ffa07e', ground: '#5a3a30', int: 2.3 }, fog: [160, 1150], fogBarva: '#5c2318', exposure: 1.12,
     ground: { a: '#4d4742', b: '#3d3935', dirt: '#5a4a40', rock: '#26221f', beach: '#2e2825' },
     shoulder: { inner: '#423b35', outer: '#36312c' }, dust: '#655c55', waterColor: '#ff5a14',
     trees: [['mrtvy', 0.6], ['suchbush', 0.4]], density: 0.1, rocks: 1.5,
@@ -5146,9 +5080,9 @@ function dataNacti(src, pokus = 0) {
     .catch((e) => (pokus < 3 ? new Promise((q) => setTimeout(q, 700 * (pokus + 1))).then(() => dataNacti(src, pokus + 1)) : (DATA_CEKA.delete(src), console.warn('data se nestáhla', e.message), null)));
   if (!pokus) DATA_CEKA.set(src, p); return p;
 }
-let PHOTO_SRC = {"asphalt_d":"data/tex-asphalt_d.js?v=dbd6382b","asphalt_n":"data/tex-asphalt_n.js?v=89e86bb1","boulder_d":"data/tex-boulder_d.js?v=9627639a","boulder_n":"data/tex-boulder_n.js?v=349689ab","br_balvan_d":"data/tex-br_balvan_d.js?v=9a81e9ae","br_balvan_n":"data/tex-br_balvan_n.js?v=f416335f","br_csnih_d":"data/tex-br_csnih_d.js?v=7b25a448","br_csnih_n":"data/tex-br_csnih_n.js?v=7b983217","br_dol_d":"data/tex-br_dol_d.js?v=584cfb55","br_dol_n":"data/tex-br_dol_n.js?v=fc31d94b","br_dolstena_d":"data/tex-br_dolstena_d.js?v=f58f31d5","br_dolstena_n":"data/tex-br_dolstena_n.js?v=e7d2720a","br_farma_d":"data/tex-br_farma_d.js?v=3e09b0a7","br_farma_n":"data/tex-br_farma_n.js?v=0862c82f","br_kamen_d":"data/tex-br_kamen_d.js?v=404efd73","br_kamen_n":"data/tex-br_kamen_n.js?v=a83e07a4","br_karty":"data/tex-br_karty.js?v=4a27d5d1","br_kmen_d":"data/tex-br_kmen_d.js?v=231bf91f","br_kmen_n":"data/tex-br_kmen_n.js?v=f0139b33","br_mechA_d":"data/tex-br_mechA_d.js?v=73f5c645","br_mechA_n":"data/tex-br_mechA_n.js?v=6d899d03","br_mechB_d":"data/tex-br_mechB_d.js?v=a6ae1531","br_mechB_n":"data/tex-br_mechB_n.js?v=a21353fd","br_mesic4_d":"data/tex-br_mesic4_d.js?v=93a922b3","br_mesic4_n":"data/tex-br_mesic4_n.js?v=8b699b05","br_mesic5_d":"data/tex-br_mesic5_d.js?v=e36ca8e5","br_mesic5_n":"data/tex-br_mesic5_n.js?v=8919b222","br_mesic6_d":"data/tex-br_mesic6_d.js?v=75d81a4c","br_mesic6_n":"data/tex-br_mesic6_n.js?v=ea453c7e","br_nama_d":"data/tex-br_nama_d.js?v=a22ca4fb","br_nama_n":"data/tex-br_nama_n.js?v=3e74915a","br_parez_d":"data/tex-br_parez_d.js?v=bac04415","br_parez_n":"data/tex-br_parez_n.js?v=903c7fb0","br_piskA_d":"data/tex-br_piskA_d.js?v=ac79236d","br_piskA_n":"data/tex-br_piskA_n.js?v=f9f5266a","br_piskB_d":"data/tex-br_piskB_d.js?v=9fad9c72","br_piskB_n":"data/tex-br_piskB_n.js?v=a3123d49","br_pudaB_d":"data/tex-br_pudaB_d.js?v=a6b2ea2a","br_pudaB_n":"data/tex-br_pudaB_n.js?v=942fe2fa","br_puda_d":"data/tex-br_puda_d.js?v=f29b5874","br_puda_n":"data/tex-br_puda_n.js?v=4628b1ce","br_snehkam_d":"data/tex-br_snehkam_d.js?v=6520ea3c","br_snehkam_n":"data/tex-br_snehkam_n.js?v=dc9485e5","br_snehkopec_d":"data/tex-br_snehkopec_d.js?v=648bd034","br_snehkopec_n":"data/tex-br_snehkopec_n.js?v=b49d50b2","br_stena_d":"data/tex-br_stena_d.js?v=ee7e9ba1","br_stena_n":"data/tex-br_stena_n.js?v=077658ca","br_tasky_d":"data/tex-br_tasky_d.js?v=ebbd900c","br_tasky_n":"data/tex-br_tasky_n.js?v=44d295ec","br_zed_d":"data/tex-br_zed_d.js?v=d9dce9cd","br_zed_n":"data/tex-br_zed_n.js?v=cca59575","cesta_blato_d":"data/tex-cesta_blato_d.js?v=87ab3f26","cesta_blato_n":"data/tex-cesta_blato_n.js?v=85c5caf1","cesta_pisek_d":"data/tex-cesta_pisek_d.js?v=d1fc1b3c","cesta_pisek_n":"data/tex-cesta_pisek_n.js?v=b912deca","cesta_polni_d":"data/tex-cesta_polni_d.js?v=05a0bed9","cesta_polni_n":"data/tex-cesta_polni_n.js?v=8a25a1dc","cesta_snih_d":"data/tex-cesta_snih_d.js?v=d08f6b70","cesta_snih_n":"data/tex-cesta_snih_n.js?v=df42418f","concrete_d":"data/tex-concrete_d.js?v=b1406eab","concrete_n":"data/tex-concrete_n.js?v=0f394135","dirt_d":"data/tex-dirt_d.js?v=8aa579b4","dirt_n":"data/tex-dirt_n.js?v=1972d4e2","domy":"data/tex-domy.js?v=e3034e12","domy_sv":"data/tex-domy_sv.js?v=33627dd9","dune_d":"data/tex-dune_d.js?v=07f7a86e","dune_n":"data/tex-dune_n.js?v=4051c8a8","grass_d":"data/tex-grass_d.js?v=40b407c8","grass_n":"data/tex-grass_n.js?v=b7f4cf07","gravel_d":"data/tex-gravel_d.js?v=64ecae02","gravel_n":"data/tex-gravel_n.js?v=3eb5788f","ground_d":"data/tex-ground_d.js?v=1741c99f","ground_n":"data/tex-ground_n.js?v=7125d9f7","hory":"data/tex-hory.js?v=b0ac50d4","ice_d":"data/tex-ice_d.js?v=24aeeca6","ice_n":"data/tex-ice_n.js?v=9ac81729","ice_r":"data/tex-ice_r.js?v=037ee657","kopce":"data/tex-kopce.js?v=009f4bc4","lide":"data/tex-lide.js?v=9151ddd2","louka_d":"data/tex-louka_d.js?v=4bc500d7","louka_n":"data/tex-louka_n.js?v=ab87aae9","meadow_d":"data/tex-meadow_d.js?v=5289b634","meadow_n":"data/tex-meadow_n.js?v=f6d94e4a","mossrock_d":"data/tex-mossrock_d.js?v=78591826","mossrock_n":"data/tex-mossrock_n.js?v=4ffabcce","mraky":"data/tex-mraky.js?v=a290e18c","palma":"data/tex-palma.js?v=291ef7db","pv_bazalt_d":"data/tex-pv_bazalt_d.js?v=c2d9e75d","pv_bazalt_n":"data/tex-pv_bazalt_n.js?v=74a14680","pv_blato_d":"data/tex-pv_blato_d.js?v=0b477c48","pv_blato_n":"data/tex-pv_blato_n.js?v=27660fec","pv_divoka_d":"data/tex-pv_divoka_d.js?v=e9c6addf","pv_divoka_n":"data/tex-pv_divoka_n.js?v=bcb52b94","pv_jetel_d":"data/tex-pv_jetel_d.js?v=66922220","pv_jetel_n":"data/tex-pv_jetel_n.js?v=870a65e3","pv_lava_d":"data/tex-pv_lava_d.js?v=49d642e1","pv_lava_e":"data/tex-pv_lava_e.js?v=dd7d7092","pv_lava_n":"data/tex-pv_lava_n.js?v=d6f30475","pv_lavkam_d":"data/tex-pv_lavkam_d.js?v=c0db8736","pv_lavkam_n":"data/tex-pv_lavkam_n.js?v=d8759877","pv_lavpis_d":"data/tex-pv_lavpis_d.js?v=1ce14dce","pv_lavpis_n":"data/tex-pv_lavpis_n.js?v=2760bf48","pv_led_d":"data/tex-pv_led_d.js?v=0e13a1b8","pv_led_n":"data/tex-pv_led_n.js?v=7c3690ad","pv_led_r":"data/tex-pv_led_r.js?v=d7e757cb","pv_lesni_d":"data/tex-pv_lesni_d.js?v=76e23899","pv_lesni_n":"data/tex-pv_lesni_n.js?v=da591260","pv_mech_d":"data/tex-pv_mech_d.js?v=ee16ee2c","pv_mech_n":"data/tex-pv_mech_n.js?v=fae48e11","pv_ostrkam_d":"data/tex-pv_ostrkam_d.js?v=187a6ef5","pv_ostrkam_n":"data/tex-pv_ostrkam_n.js?v=13d616f2","pv_pisek_d":"data/tex-pv_pisek_d.js?v=fe36af22","pv_pisek_n":"data/tex-pv_pisek_n.js?v=96c3764e","pv_plotna_d":"data/tex-pv_plotna_d.js?v=1855c01e","pv_prasan_d":"data/tex-pv_prasan_d.js?v=09b14011","pv_prasan_n":"data/tex-pv_prasan_n.js?v=ea7e17d7","pv_snih_d":"data/tex-pv_snih_d.js?v=dd9cf1b6","pv_snih_n":"data/tex-pv_snih_n.js?v=a0e4e2ed","pv_sterk_d":"data/tex-pv_sterk_d.js?v=6d9f2889","pv_sterk_n":"data/tex-pv_sterk_n.js?v=43a949ec","pv_struska_d":"data/tex-pv_struska_d.js?v=b7d358b2","pv_struska_n":"data/tex-pv_struska_n.js?v=fd7f8d85","pv_sucho_d":"data/tex-pv_sucho_d.js?v=8386de31","pv_sucho_n":"data/tex-pv_sucho_n.js?v=866dcd33","pv_trava_d":"data/tex-pv_trava_d.js?v=0af6b33d","pv_trava_n":"data/tex-pv_trava_n.js?v=4f576515","rock_d":"data/tex-rock_d.js?v=fdc5dc51","rock_n":"data/tex-rock_n.js?v=e9c9f503","sand_d":"data/tex-sand_d.js?v=1cf61a5a","sand_n":"data/tex-sand_n.js?v=7f722dc7","silnice_d":"data/tex-silnice_d.js?v=7de2d723","silnice_n":"data/tex-silnice_n.js?v=1fc21a50","snih_n":"data/tex-snih_n.js?v=484416b4","tasky":"data/tex-tasky.js?v=3c0196f9","trsy":"data/tex-trsy.js?v=1106842d","vin-bambus":"data/tex-vin-bambus.js?v=52aef6b6","vin-borov":"data/tex-vin-borov.js?v=85a9b4d3","vin-broskev":"data/tex-vin-broskev.js?v=6e1bfd7f","vin-buk":"data/tex-vin-buk.js?v=fce4a7e6","vin-cane":"data/tex-vin-cane.js?v=807f0f06","vin-citrus":"data/tex-vin-citrus.js?v=0e9e8371","vin-datle":"data/tex-vin-datle.js?v=e335b34a","vin-drevnik_Bark":"data/tex-vin-drevnik_Bark.js?v=25b4f1a1","vin-drevnik_Log_End":"data/tex-vin-drevnik_Log_End.js?v=619114b0","vin-drevnik_Wood_Fence":"data/tex-vin-drevnik_Wood_Fence.js?v=994de42a","vin-dub":"data/tex-vin-dub.js?v=5a9364c0","vin-dum_Adobe":"data/tex-vin-dum_Adobe.js?v=202cc6e8","vin-dum_Cladding":"data/tex-vin-dum_Cladding.js?v=a1b3cb96","vin-dum_Cladding_Grey":"data/tex-vin-dum_Cladding_Grey.js?v=b4cebf9c","vin-dum_Log_End":"data/tex-vin-dum_Log_End.js?v=27341eee","vin-dum_Logs":"data/tex-vin-dum_Logs.js?v=1160df3f","vin-dum_Metal_Roof":"data/tex-vin-dum_Metal_Roof.js?v=1915140f","vin-dum_Metal_Roof_Dark":"data/tex-vin-dum_Metal_Roof_Dark.js?v=c2887ea1","vin-dum_Mud_Brick":"data/tex-vin-dum_Mud_Brick.js?v=7c4a268b","vin-dum_Oak":"data/tex-vin-dum_Oak.js?v=96c56e20","vin-dum_Oasis_Grass":"data/tex-vin-dum_Oasis_Grass.js?v=8db87d83","vin-dum_Sand":"data/tex-vin-dum_Sand.js?v=b4acec71","vin-dum_Stone_Wall":"data/tex-vin-dum_Stone_Wall.js?v=f6e9f74f","vin-fik":"data/tex-vin-fik.js?v=5948a8d9","vin-hrusen":"data/tex-vin-hrusen.js?v=052ea7dc","vin-jasan":"data/tex-vin-jasan.js?v=b40eb9ce","vin-jedle":"data/tex-vin-jedle.js?v=30258980","vin-kamen":"data/tex-vin-kamen.js?v=75d9b8f1","vin-klasik":"data/tex-vin-klasik.js?v=c2b522c9","vin-kokos":"data/tex-vin-kokos.js?v=ae038566","vin-lipa":"data/tex-vin-lipa.js?v=6f0eca66","vin-listi":"data/tex-vin-listi.js?v=8a4fdd93","vin-ovoce":"data/tex-vin-ovoce.js?v=8eec5ecf","vin-platan":"data/tex-vin-platan.js?v=fa56e8ed","vin-smrk":"data/tex-vin-smrk.js?v=d10fafe5","vin-svestka":"data/tex-vin-svestka.js?v=ded3a3c6","vin-topol":"data/tex-vin-topol.js?v=c2d39839","vin-tresen":"data/tex-vin-tresen.js?v=eec609b8","vin-vejir":"data/tex-vin-vejir.js?v=f453c32e","vin-vetev":"data/tex-vin-vetev.js?v=30d5281b","vin-vrba":"data/tex-vin-vrba.js?v=7a72e5a8","vin-zevar":"data/tex-vin-zevar.js?v=20d27361","vin-zimostraz":"data/tex-vin-zimostraz.js?v=510ef054"};
+let PHOTO_SRC = {"asphalt_d":"data/tex-asphalt_d.js?v=dbd6382b","asphalt_n":"data/tex-asphalt_n.js?v=89e86bb1","boulder_d":"data/tex-boulder_d.js?v=9627639a","boulder_n":"data/tex-boulder_n.js?v=349689ab","br_balvan_d":"data/tex-br_balvan_d.js?v=9a81e9ae","br_balvan_n":"data/tex-br_balvan_n.js?v=f416335f","br_dol_d":"data/tex-br_dol_d.js?v=584cfb55","br_dol_n":"data/tex-br_dol_n.js?v=fc31d94b","br_dolstena_d":"data/tex-br_dolstena_d.js?v=f58f31d5","br_dolstena_n":"data/tex-br_dolstena_n.js?v=e7d2720a","br_farma_d":"data/tex-br_farma_d.js?v=3e09b0a7","br_farma_n":"data/tex-br_farma_n.js?v=0862c82f","br_kamen_d":"data/tex-br_kamen_d.js?v=404efd73","br_kamen_n":"data/tex-br_kamen_n.js?v=a83e07a4","br_karty":"data/tex-br_karty.js?v=4a27d5d1","br_kmen_d":"data/tex-br_kmen_d.js?v=231bf91f","br_kmen_n":"data/tex-br_kmen_n.js?v=f0139b33","br_mechA_d":"data/tex-br_mechA_d.js?v=73f5c645","br_mechA_n":"data/tex-br_mechA_n.js?v=6d899d03","br_mechB_d":"data/tex-br_mechB_d.js?v=a6ae1531","br_mechB_n":"data/tex-br_mechB_n.js?v=a21353fd","br_mesic4_d":"data/tex-br_mesic4_d.js?v=93a922b3","br_mesic4_n":"data/tex-br_mesic4_n.js?v=8b699b05","br_mesic5_d":"data/tex-br_mesic5_d.js?v=e36ca8e5","br_mesic5_n":"data/tex-br_mesic5_n.js?v=8919b222","br_mesic6_d":"data/tex-br_mesic6_d.js?v=75d81a4c","br_mesic6_n":"data/tex-br_mesic6_n.js?v=ea453c7e","br_nama_d":"data/tex-br_nama_d.js?v=a22ca4fb","br_nama_n":"data/tex-br_nama_n.js?v=3e74915a","br_parez_d":"data/tex-br_parez_d.js?v=bac04415","br_parez_n":"data/tex-br_parez_n.js?v=903c7fb0","br_piskA_d":"data/tex-br_piskA_d.js?v=ac79236d","br_piskA_n":"data/tex-br_piskA_n.js?v=f9f5266a","br_piskB_d":"data/tex-br_piskB_d.js?v=9fad9c72","br_piskB_n":"data/tex-br_piskB_n.js?v=a3123d49","br_pudaB_d":"data/tex-br_pudaB_d.js?v=a6b2ea2a","br_pudaB_n":"data/tex-br_pudaB_n.js?v=942fe2fa","br_puda_d":"data/tex-br_puda_d.js?v=f29b5874","br_puda_n":"data/tex-br_puda_n.js?v=4628b1ce","br_snehkam_d":"data/tex-br_snehkam_d.js?v=6520ea3c","br_snehkam_n":"data/tex-br_snehkam_n.js?v=dc9485e5","br_snehkopec_d":"data/tex-br_snehkopec_d.js?v=648bd034","br_snehkopec_n":"data/tex-br_snehkopec_n.js?v=b49d50b2","br_stena_d":"data/tex-br_stena_d.js?v=ee7e9ba1","br_stena_n":"data/tex-br_stena_n.js?v=077658ca","br_tasky_d":"data/tex-br_tasky_d.js?v=ebbd900c","br_tasky_n":"data/tex-br_tasky_n.js?v=44d295ec","br_zed_d":"data/tex-br_zed_d.js?v=d9dce9cd","br_zed_n":"data/tex-br_zed_n.js?v=cca59575","cesta_blato_d":"data/tex-cesta_blato_d.js?v=87ab3f26","cesta_blato_n":"data/tex-cesta_blato_n.js?v=85c5caf1","cesta_pisek_d":"data/tex-cesta_pisek_d.js?v=d1fc1b3c","cesta_pisek_n":"data/tex-cesta_pisek_n.js?v=b912deca","cesta_polni_d":"data/tex-cesta_polni_d.js?v=05a0bed9","cesta_polni_n":"data/tex-cesta_polni_n.js?v=8a25a1dc","cesta_snih_d":"data/tex-cesta_snih_d.js?v=d08f6b70","cesta_snih_n":"data/tex-cesta_snih_n.js?v=df42418f","concrete_d":"data/tex-concrete_d.js?v=b1406eab","concrete_n":"data/tex-concrete_n.js?v=0f394135","dirt_d":"data/tex-dirt_d.js?v=8aa579b4","dirt_n":"data/tex-dirt_n.js?v=1972d4e2","domy":"data/tex-domy.js?v=e3034e12","domy_sv":"data/tex-domy_sv.js?v=33627dd9","dune_d":"data/tex-dune_d.js?v=07f7a86e","dune_n":"data/tex-dune_n.js?v=4051c8a8","grass_d":"data/tex-grass_d.js?v=40b407c8","grass_n":"data/tex-grass_n.js?v=b7f4cf07","gravel_d":"data/tex-gravel_d.js?v=64ecae02","gravel_n":"data/tex-gravel_n.js?v=3eb5788f","ground_d":"data/tex-ground_d.js?v=1741c99f","ground_n":"data/tex-ground_n.js?v=7125d9f7","hory":"data/tex-hory.js?v=b0ac50d4","ice_d":"data/tex-ice_d.js?v=24aeeca6","ice_n":"data/tex-ice_n.js?v=9ac81729","ice_r":"data/tex-ice_r.js?v=037ee657","kopce":"data/tex-kopce.js?v=009f4bc4","lide":"data/tex-lide.js?v=9151ddd2","louka_d":"data/tex-louka_d.js?v=4bc500d7","louka_n":"data/tex-louka_n.js?v=ab87aae9","meadow_d":"data/tex-meadow_d.js?v=5289b634","meadow_n":"data/tex-meadow_n.js?v=f6d94e4a","mossrock_d":"data/tex-mossrock_d.js?v=78591826","mossrock_n":"data/tex-mossrock_n.js?v=4ffabcce","mraky":"data/tex-mraky.js?v=a290e18c","palma":"data/tex-palma.js?v=291ef7db","pv_bazalt_d":"data/tex-pv_bazalt_d.js?v=c2d9e75d","pv_bazalt_n":"data/tex-pv_bazalt_n.js?v=74a14680","pv_blato_d":"data/tex-pv_blato_d.js?v=0b477c48","pv_blato_n":"data/tex-pv_blato_n.js?v=27660fec","pv_divoka_d":"data/tex-pv_divoka_d.js?v=e9c6addf","pv_divoka_n":"data/tex-pv_divoka_n.js?v=bcb52b94","pv_jetel_d":"data/tex-pv_jetel_d.js?v=66922220","pv_jetel_n":"data/tex-pv_jetel_n.js?v=870a65e3","pv_lava_d":"data/tex-pv_lava_d.js?v=49d642e1","pv_lava_e":"data/tex-pv_lava_e.js?v=dd7d7092","pv_lava_n":"data/tex-pv_lava_n.js?v=d6f30475","pv_lavkam_d":"data/tex-pv_lavkam_d.js?v=c0db8736","pv_lavkam_n":"data/tex-pv_lavkam_n.js?v=d8759877","pv_lavpis_d":"data/tex-pv_lavpis_d.js?v=1ce14dce","pv_lavpis_n":"data/tex-pv_lavpis_n.js?v=2760bf48","pv_led_d":"data/tex-pv_led_d.js?v=0e13a1b8","pv_led_n":"data/tex-pv_led_n.js?v=7c3690ad","pv_led_r":"data/tex-pv_led_r.js?v=d7e757cb","pv_lesni_d":"data/tex-pv_lesni_d.js?v=76e23899","pv_lesni_n":"data/tex-pv_lesni_n.js?v=da591260","pv_mech_d":"data/tex-pv_mech_d.js?v=ee16ee2c","pv_mech_n":"data/tex-pv_mech_n.js?v=fae48e11","pv_pisek_d":"data/tex-pv_pisek_d.js?v=fe36af22","pv_pisek_n":"data/tex-pv_pisek_n.js?v=96c3764e","pv_plotna_d":"data/tex-pv_plotna_d.js?v=1855c01e","pv_prasan_d":"data/tex-pv_prasan_d.js?v=09b14011","pv_prasan_n":"data/tex-pv_prasan_n.js?v=ea7e17d7","pv_snih_d":"data/tex-pv_snih_d.js?v=dd9cf1b6","pv_snih_n":"data/tex-pv_snih_n.js?v=a0e4e2ed","pv_sterk_d":"data/tex-pv_sterk_d.js?v=6d9f2889","pv_sterk_n":"data/tex-pv_sterk_n.js?v=43a949ec","pv_struska_d":"data/tex-pv_struska_d.js?v=b7d358b2","pv_struska_n":"data/tex-pv_struska_n.js?v=fd7f8d85","pv_sucho_d":"data/tex-pv_sucho_d.js?v=8386de31","pv_sucho_n":"data/tex-pv_sucho_n.js?v=866dcd33","pv_trava_d":"data/tex-pv_trava_d.js?v=0af6b33d","pv_trava_n":"data/tex-pv_trava_n.js?v=4f576515","rock_d":"data/tex-rock_d.js?v=fdc5dc51","rock_n":"data/tex-rock_n.js?v=e9c9f503","sand_d":"data/tex-sand_d.js?v=1cf61a5a","sand_n":"data/tex-sand_n.js?v=7f722dc7","silnice_d":"data/tex-silnice_d.js?v=7de2d723","silnice_n":"data/tex-silnice_n.js?v=1fc21a50","snih_n":"data/tex-snih_n.js?v=484416b4","tasky":"data/tex-tasky.js?v=3c0196f9","trsy":"data/tex-trsy.js?v=1106842d","vin-bambus":"data/tex-vin-bambus.js?v=52aef6b6","vin-borov":"data/tex-vin-borov.js?v=85a9b4d3","vin-broskev":"data/tex-vin-broskev.js?v=6e1bfd7f","vin-buk":"data/tex-vin-buk.js?v=fce4a7e6","vin-cane":"data/tex-vin-cane.js?v=807f0f06","vin-citrus":"data/tex-vin-citrus.js?v=0e9e8371","vin-datle":"data/tex-vin-datle.js?v=e335b34a","vin-drevnik_Bark":"data/tex-vin-drevnik_Bark.js?v=25b4f1a1","vin-drevnik_Log_End":"data/tex-vin-drevnik_Log_End.js?v=619114b0","vin-drevnik_Wood_Fence":"data/tex-vin-drevnik_Wood_Fence.js?v=994de42a","vin-dub":"data/tex-vin-dub.js?v=5a9364c0","vin-dum_Adobe":"data/tex-vin-dum_Adobe.js?v=202cc6e8","vin-dum_Cladding":"data/tex-vin-dum_Cladding.js?v=a1b3cb96","vin-dum_Cladding_Grey":"data/tex-vin-dum_Cladding_Grey.js?v=b4cebf9c","vin-dum_Log_End":"data/tex-vin-dum_Log_End.js?v=27341eee","vin-dum_Logs":"data/tex-vin-dum_Logs.js?v=1160df3f","vin-dum_Metal_Roof":"data/tex-vin-dum_Metal_Roof.js?v=1915140f","vin-dum_Metal_Roof_Dark":"data/tex-vin-dum_Metal_Roof_Dark.js?v=c2887ea1","vin-dum_Mud_Brick":"data/tex-vin-dum_Mud_Brick.js?v=7c4a268b","vin-dum_Oak":"data/tex-vin-dum_Oak.js?v=96c56e20","vin-dum_Oasis_Grass":"data/tex-vin-dum_Oasis_Grass.js?v=8db87d83","vin-dum_Sand":"data/tex-vin-dum_Sand.js?v=b4acec71","vin-dum_Stone_Wall":"data/tex-vin-dum_Stone_Wall.js?v=f6e9f74f","vin-fik":"data/tex-vin-fik.js?v=5948a8d9","vin-hrusen":"data/tex-vin-hrusen.js?v=052ea7dc","vin-jasan":"data/tex-vin-jasan.js?v=b40eb9ce","vin-jedle":"data/tex-vin-jedle.js?v=30258980","vin-kamen":"data/tex-vin-kamen.js?v=75d9b8f1","vin-klasik":"data/tex-vin-klasik.js?v=c2b522c9","vin-kokos":"data/tex-vin-kokos.js?v=ae038566","vin-lipa":"data/tex-vin-lipa.js?v=6f0eca66","vin-listi":"data/tex-vin-listi.js?v=8a4fdd93","vin-ovoce":"data/tex-vin-ovoce.js?v=8eec5ecf","vin-platan":"data/tex-vin-platan.js?v=fa56e8ed","vin-smrk":"data/tex-vin-smrk.js?v=d10fafe5","vin-svestka":"data/tex-vin-svestka.js?v=ded3a3c6","vin-topol":"data/tex-vin-topol.js?v=c2d39839","vin-tresen":"data/tex-vin-tresen.js?v=eec609b8","vin-vejir":"data/tex-vin-vejir.js?v=f453c32e","vin-vetev":"data/tex-vin-vetev.js?v=30d5281b","vin-vrba":"data/tex-vin-vrba.js?v=7a72e5a8","vin-zevar":"data/tex-vin-zevar.js?v=20d27361","vin-zimostraz":"data/tex-vin-zimostraz.js?v=510ef054"};
 // Každá trať si stáhne jen svoje textury a modely (DATA_TRATI: seznam změřený nástrojem tools/data-trati.mjs, „_start“ = potřeba hned po spuštění).
-const DATA_TRATI = {"brickell":["s:cane","s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar","t:vin-zimostraz"],"derby":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drag":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drift":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"dzungle":["s:bambus","s:cane","s:datle","s:kameny","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-bambus","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir"],"fotbal":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:grass_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"jezera":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","s:vocha","s:vrba","s:zevar","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vrba","t:vin-zevar"],"kena":["s:dub","s:kameny","s:kere_p","s:louka","s:ptaci","s:trs","s:vocha","s:zevar","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-dub","t:vin-listi","t:vin-zevar"],"krkonose":["s:borov_z","s:drevnik","s:jedle_g","s:jedle_m","s:jedle_z","s:kameny","s:kmen_snih","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:cesta_snih_d","t:cesta_snih_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-borov","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jedle","t:vin-listi","t:vin-ovoce","t:vin-smrk"],"laponsko":["s:drevnik","s:kmen_snih","s:kra","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:ice_d","t:ice_n","t:ice_r","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-listi","t:vin-smrk"],"mega":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"mesic":["s:kameny","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:sand_d","t:sand_n"],"miami":["s:cane","s:datle","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zimostraz"],"monaco":["s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar"],"monza":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:platan","s:ptaci","s:topol","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-topol","t:vin-vetev","t:vin-zimostraz"],"osada":["s:bobule","s:broskev","s:buk","s:buk_p","s:cerv","s:citron","s:drevnik","s:dub_p","s:fik","s:hrusen","s:jalovec","s:jasan","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:pomeranc","s:ptaci","s:srub","s:svestka","s:topol","s:tresen","s:trs","s:vrba","s:zimostraz","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-broskev","t:vin-buk","t:vin-citrus","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-fik","t:vin-hrusen","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-ovoce","t:vin-svestka","t:vin-topol","t:vin-tresen","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"ostrov":["s:bambus","s:bobule","s:buk","s:buk_p","s:cane","s:cerv","s:datle","s:dub","s:dub_p","s:jalovec","s:jasan","s:jilm","s:kameny","s:kmen_snih","s:kokos","s:krystal","s:lipa","s:louka","s:platan","s:ptaci","s:saguaro","s:smrk","s:smrk_z","s:trs","s:vejir","s:vocha","s:zavej","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:cesta_pisek_d","t:cesta_pisek_n","t:cesta_polni_d","t:cesta_polni_n","t:cesta_snih_d","t:cesta_snih_n","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_n","t:grass_d","t:grass_n","t:gravel_d","t:gravel_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:palma","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:snih_n","t:tasky","t:trsy","t:vin-bambus","t:vin-buk","t:vin-cane","t:vin-datle","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-kokos","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-smrk","t:vin-vejir","t:vin-vetev","t:vin-zevar","t:vin-zimostraz"],"poust":["s:adobe","s:datle","s:kameny","s:kere_p","s:kokos","s:kostra","s:koule","s:louka","s:mud","s:oaza","s:ptaci","s:saguaro","s:srub","s:studna","s:suchy","s:trs","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_d","t:dune_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-datle","t:vin-dum_Adobe","t:vin-dum_Mud_Brick","t:vin-dum_Oasis_Grass","t:vin-dum_Sand","t:vin-kokos","t:vin-listi"],"redbullring":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"riviera":["s:datle","s:dub","s:kameny","s:louka","s:platan","s:ptaci","s:srub","s:trs","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:tasky","t:trsy","t:vin-datle","t:vin-dub","t:vin-klasik","t:vin-listi","t:vin-platan","t:vin-vejir","t:vin-zevar"],"rx":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"rx2":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"rx3":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"silverstone":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:ptaci","s:smrk","s:topol","s:trs","s:vrba","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-topol","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"sopka":["s:kameny","s:kere_p","s:louka","s:suchy","s:trs","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-listi"],"spa":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"sumava":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"suzuka":["s:bobule","s:buk_p","s:cerv","s:jalovec","s:jilm","s:louka","s:ptaci","s:sakura","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"vrch":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:smrk_z","s:srub","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"vulkan":["s:kameny","s:suchy","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:vin-listi"]}, POUZITO = new Set(), CHYBI = new Set();
+const DATA_TRATI = {"brickell":["s:cane","s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar","t:vin-zimostraz"],"derby":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drag":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drift":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"dzungle":["s:bambus","s:cane","s:datle","s:kameny","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-bambus","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir"],"fotbal":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:grass_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"jezera":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","s:vocha","s:vrba","s:zevar","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vrba","t:vin-zevar"],"kena":["s:dub","s:kameny","s:kere_p","s:louka","s:ptaci","s:trs","s:vocha","s:zevar","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-dub","t:vin-listi","t:vin-zevar"],"krkonose":["s:borov_z","s:drevnik","s:jedle_g","s:jedle_m","s:jedle_z","s:kameny","s:kmen_snih","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:cesta_snih_d","t:cesta_snih_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-borov","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jedle","t:vin-listi","t:vin-ovoce","t:vin-smrk"],"laponsko":["s:drevnik","s:kmen_snih","s:kra","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:ice_d","t:ice_n","t:ice_r","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-listi","t:vin-smrk"],"mega":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"mesic":["s:kameny","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:sand_d","t:sand_n"],"miami":["s:cane","s:datle","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zimostraz"],"monaco":["s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar"],"monza":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:platan","s:ptaci","s:topol","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-topol","t:vin-vetev","t:vin-zimostraz"],"osada":["s:bobule","s:broskev","s:buk","s:buk_p","s:cerv","s:citron","s:drevnik","s:dub_p","s:fik","s:hrusen","s:jalovec","s:jasan","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:pomeranc","s:ptaci","s:srub","s:svestka","s:topol","s:tresen","s:trs","s:vrba","s:zimostraz","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-broskev","t:vin-buk","t:vin-citrus","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-fik","t:vin-hrusen","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-ovoce","t:vin-svestka","t:vin-topol","t:vin-tresen","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"ostrov":["s:bambus","s:bobule","s:buk","s:buk_p","s:cane","s:cerv","s:datle","s:dub","s:dub_p","s:jalovec","s:jasan","s:jilm","s:kameny","s:kmen_snih","s:kokos","s:krystal","s:lipa","s:louka","s:platan","s:ptaci","s:saguaro","s:smrk","s:smrk_z","s:trs","s:vejir","s:vocha","s:zavej","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:cesta_pisek_d","t:cesta_pisek_n","t:cesta_polni_d","t:cesta_polni_n","t:cesta_snih_d","t:cesta_snih_n","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_n","t:grass_d","t:grass_n","t:gravel_d","t:gravel_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:palma","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:snih_n","t:tasky","t:trsy","t:vin-bambus","t:vin-buk","t:vin-cane","t:vin-datle","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-kokos","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-smrk","t:vin-vejir","t:vin-vetev","t:vin-zevar","t:vin-zimostraz"],"poust":["s:adobe","s:datle","s:kameny","s:kere_p","s:kokos","s:kostra","s:koule","s:louka","s:mud","s:oaza","s:ptaci","s:saguaro","s:srub","s:studna","s:suchy","s:trs","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_d","t:dune_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-datle","t:vin-dum_Adobe","t:vin-dum_Mud_Brick","t:vin-dum_Oasis_Grass","t:vin-dum_Sand","t:vin-kokos","t:vin-listi"],"redbullring":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"riviera":["s:datle","s:dub","s:kameny","s:louka","s:platan","s:ptaci","s:srub","s:trs","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:tasky","t:trsy","t:vin-datle","t:vin-dub","t:vin-klasik","t:vin-listi","t:vin-platan","t:vin-vejir","t:vin-zevar"],"rx":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"rx2":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"rx3":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"silverstone":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:ptaci","s:smrk","s:topol","s:trs","s:vrba","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-topol","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"sopka":["s:kameny","s:kere_p","s:louka","s:suchy","s:trs","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-listi"],"spa":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"sumava":["s:buk","s:drevnik","s:dub","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"suzuka":["s:bobule","s:buk_p","s:cerv","s:jalovec","s:jilm","s:louka","s:ptaci","s:sakura","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"vrch":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:smrk_z","s:srub","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"vulkan":["s:kameny","s:suchy","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:vin-listi"]}, POUZITO = new Set(), CHYBI = new Set();
 async function dataSvet() {
   const [a, d, e] = await Promise.all([CREW_SRC, PROPS_SRC, TRAFFIC_SRC, window.__vseData ? dataKlice([...Object.keys(PHOTO_SRC).map((k) => 't:' + k), ...Object.keys(STROMY_SRC).map((k) => 's:' + k)]) : dataKlice(DATA_TRATI._start || [])].map((q) => (typeof q === 'string' ? dataNacti(q) : q)));
   CREW_SRC = a; PROPS_SRC = d; TRAFFIC_SRC = e;
@@ -5852,6 +5786,8 @@ const LES_DRUHY = {
   zevar: [['zevar', 1, 1.1, 1.9]],
   vocha: [['vocha', 1, 0.9, 1.5]],
 };
+// Šumava: stejné druhy, ale všechny zelené (podzimní buk a dub se tam uživateli nelíbí)
+const LES_ZELENE = Object.fromEntries(Object.entries(LES_DRUHY).map(([k, l]) => [k, l.map((d) => [({ buk_p: 'buk', dub_p: 'dub' })[d[0]] || d[0], ...d.slice(1)])]));
 // poloměr kmene pro nárazy (m při měřítku 1) – stejný jako dřív, jízda se nemění
 const LES_KMEN = { pine: 0.55, spruce: 0.5, snowpine: 0.55, snowspruce: 0.5, birch: 0.4, cypress: 0.45, acacia: 0.4, sakura: 0.4, umbrella: 0.45, olive: 0.4, cactus: 0.4, palm: 0.35, bush: 0, tropbush: 0, suchbush: 0, snowbush: 0, jungle: 0.42, fern: 0, jedlez: 0.5, jedlem: 0.2, jedleg: 0.9, borovz: 0.45, topol: 0.4, vrba: 0.5, mrtvy: 0.35, kostra: 0, hrusen: 0.3, tresen: 0.3, svestka: 0.28, broskev: 0.25, pomeranc: 0.25, citron: 0.25, fik: 0.28, zevar: 0, vocha: 0, krystal: 0.9, kmensnih: 0.5, zavej: 0, kra: 2.6 };
 // dohled: podrobné stromy, (volné), nejdál vůbec, stíny pod stromy (m). Stromy nemají průhledné listí, podrobné proto smějí být dál.
@@ -5879,11 +5815,11 @@ function puvodniStrom(id) {
     if (!S) { PUV.delete(id); return null; }
     const B = new Uint8Array(await new Response(new Blob([mestoBajty(S.z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     const d16 = ([o, l], c, f) => { const n = l / 2 / c, a = new Float32Array(n * c); let k = o; for (let j = 0; j < c; j++) { let q = 0; for (let i = 0; i < n; i++) { const v = B[k + i] | (B[k + n + i] << 8); q = (q + ((v >> 1) ^ -(v & 1))) << 16 >> 16; a[i * c + j] = q * f; } k += 2 * n; } return a; };
-    const casti = await Promise.all(S.casti.map(async (q) => {
+    const casti = await Promise.all(S.casti.map(async (q, qi) => {
       const n = q.t, ix = q.v > 65535 ? new Uint32Array(n) : new Uint16Array(n); let top = 0; for (let i = 0, o = q.i[0]; i < n; i++) { const v = top - (B[o + i] | (B[o + n + i] << 8) | (B[o + 2 * n + i] << 16)); if (v === top) top++; ix[i] = v; }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(d16(q.p, 3, 1 / 16000), 3)); g.setAttribute('normal', new T.BufferAttribute(d16(q.n, 3, 1 / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(d16(q.u, 2, q.mu / 32000), 2)); g.setIndex(new T.BufferAttribute(ix, 1));
       let im = null; if (q.x) im = await new Promise((ok) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => ok(null); e.src = q.x; });
-      return { g, im, c: q.c, a: q.a, d: q.d };
+      return { g, im, c: brList(id, qi, q.c), a: q.a, d: q.d };
     }));
     return { tr: S.tr, casti };
   }).catch((e) => { console.warn('strom se nenačetl', id, e); PUV.delete(id); return null; }));
@@ -5953,7 +5889,7 @@ function urovneStrom(id) {
     });
     // tvar pro mapu stínů: listy jako obrysy bez průhledné textury (s ní stály stíny víc než celý obraz)
     const st = new T.BufferGeometry(), sp = new Float32Array(S.st.v * 3), si = new Uint16Array(S.st.t); kan(S.st.p, S.st.v, 3, (i, j, s) => { sp[i * 3 + j] = s / 16000; }); troj(S.st.i, S.st.t, si, 0, 0); st.setAttribute('position', new T.BufferAttribute(sp, 3)); st.setIndex(new T.BufferAttribute(si, 1));
-    return { lev, st, im, mu, d: S.d, a: S.a, c: S.c };
+    return { lev, st, im, mu, d: S.d, a: S.a, c: S.c.map((c, k) => brList(id, k, c)) };
   }).catch((e) => { console.warn('úrovně stromu se nenačetly', id, e); URV.delete(id); return null; }));
   return URV.get(id);
 }
@@ -6875,7 +6811,7 @@ function lehkeAuto(id) {
 }
 
 // ================================================================ kouzla: deset drobných efektů v krajině
-// Paprsky mezi stromy, přízemní mlha, padající listí, sníh na autě, světlušky a motýli, duha, balony, odlesk světel na mokré
+// Paprsky mezi stromy, padající listí, sníh na autě, světlušky a motýli, duha, balony, odlesk světel na mokré
 // cestě, ohýbání trávy a kouř z komínů. Všechno počítá grafika v shaderech, každý efekt je jedno kreslení (balony tři).
 // Podíl množství podle kvality; na nejnižší kvalitě se nestaví nic.
 const KOUZLA_K = { ultra: 1, high: 0.85, mid: 0.65, low: 0.4, verylow: 0.2, potato: 0 };
@@ -6938,7 +6874,7 @@ function kzOsady(group, td, st, vyska, silnice, lesList, pryc, prekazka, place) 
 
 function kzPostav() {
   for (const c of KZ.casti) { if (c.parent) c.parent.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); }
-  KZ.casti = []; KZ.W = W; KZ.q = saved.quality; KZ.paprsky = KZ.mlha = KZ.listi = KZ.hejno = KZ.motyli = KZ.oblouk = KZ.odlesk = KZ.balony = KZ.kour = null; KZ.duha = 0; KZ.auto = null;
+  KZ.casti = []; KZ.W = W; KZ.q = saved.quality; KZ.paprsky = KZ.listi = KZ.hejno = KZ.motyli = KZ.oblouk = KZ.odlesk = KZ.balony = KZ.kour = null; KZ.duha = 0; KZ.auto = null;
   const td = W.td, st = td.st, K = KOUZLA_K[saved.quality] ?? 0.4, P = KZ.P = kzPopis(st), r = mulberry32((st.seed | 0) * 17 + 3), HWl = st.hw || 4.2; if (!K || P.jine) return;
   const dej = (m) => { W.group.add(m); KZ.casti.push(m); return m; }, H = W.terrainAt, sl = new T.Color(st.sun.color), DAL = (x, z) => W.roadDistAt(x, z), bod = (od, dal) => { for (let p = 0; p < 14; p++) { const i = (r() * td.n) | 0, s = r() < 0.5 ? -1 : 1, o = HWl + od + r() * dal, x = td.X[i] + td.NX[i] * s * o, z = td.Z[i] + td.NZ[i] * s * o; if (DAL(x, z) > HWl + od * 0.7) return [x, H(x, z), z]; } return null; };
   // 1) sluneční paprsky mezi stromy: šikmé pruhy ve směru slunce, nejsilnější ráno a večer a při pohledu proti světlu
@@ -6951,15 +6887,7 @@ function kzPostav() {
       `uniform vec3 uCol; uniform float uSila; varying vec2 vQ; varying float vA, vS; ${KZ_SUM}
       void main(){ float a = 1.0 - vQ.x * vQ.x; a *= a * smoothstep(0.0, 0.16, vQ.y) * (1.0 - smoothstep(0.45, 1.0, vQ.y)); a *= 0.62 + 0.6 * kN(vec2(vQ.x * 3.2 + vS, vS)); gl_FragColor = vec4(uCol * a * vA * uSila, 1.0); }`,
       { uL: { value: P.L }, uCol: { value: sl.clone().lerp(new T.Color('#ffe2a8'), 0.35) }, uSila: { value: 0 } }, { blending: T.AdditiveBlending }), 4)); KZ.paprsky.userData.sila = 0.2 + 0.32 * P.nizko; }
-  // 2) přízemní mlha: ploché chuchvalce v prohlubních a na loukách, zvolna plynou
-  if (!P.sucho && !P.mesto && !st.circuit && !st.free && st.id !== 'riviera') { const N0 = Math.round(420 * K), B = []; for (let i = 0; i < N0 * 2 && B.length < N0; i++) { const b = bod(7, 46); if (!b) continue; const o = (H(b[0] + 32, b[2]) + H(b[0] - 32, b[2]) + H(b[0], b[2] + 32) + H(b[0], b[2] - 32)) / 4; if (b[1] < o + 0.6 && (st.water == null || b[1] > st.water - 1)) B.push(b); }
-    if (B.length && st.id !== 'kena') KZ.mlha = dej(kzCtverce(B.length, (i) => [...B[i], 9 + r() * 9], () => [2 + r() * 2.2, r() * 60, 0.6 + r() * 0.4, 0], kzMat(`uniform float uT; attribute vec4 iA, iB; varying vec2 vQ; varying float vA, vS;
-      void main(){ vec3 c = iA.xyz; c.x += sin(uT * 0.05 + iB.y) * 5.0; c.z += cos(uT * 0.04 + iB.y * 1.7) * 5.0; float d = distance(cameraPosition.xz, c.xz); vec2 s = normalize(vec2(cameraPosition.z - c.z, c.x - cameraPosition.x));
-        c.xz += s * position.x * iA.w; c.y += position.y * iB.x - 0.35; vQ = vec2(position.x, position.y); vS = iB.y; vA = iB.z * smoothstep(9.0, 26.0, d) * (1.0 - smoothstep(110.0, 190.0, d));
-        gl_Position = vA < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(c, 1.0); }`,
-      `uniform vec3 uCol; uniform float uSila, uT; varying vec2 vQ; varying float vA, vS; ${KZ_SUM}
-      void main(){ float a = 1.0 - vQ.x * vQ.x; a *= a * smoothstep(0.0, 0.3, vQ.y) * (1.0 - smoothstep(0.35, 1.0, vQ.y)); vec2 q = vec2(vQ.x * 2.4 + vS + uT * 0.03, vQ.y * 1.6 + vS); a *= 0.35 + 0.95 * (kN(q) * 0.65 + kN(q * 2.3) * 0.35); gl_FragColor = vec4(uCol, a * vA * uSila); }`,
-      { uCol: { value: new T.Color(st.sky.hor).lerp(new T.Color('#ffffff'), P.noc ? 0.08 : 0.4) }, uSila: { value: 0 } }), 3)); if (KZ.mlha) KZ.mlha.userData.sila = P.noc ? 0.3 : 0.26 + 0.26 * P.nizko; }
+  // (přízemní mlha odstraněna na přání uživatele, nevracet)
   // 3) padající listí: drží se v krabici kolem kamery, za autem ho proud vzduchu zvedne a roztočí
   if (P.les || (st.circuit && !P.mesto && !P.snih && !P.sucho)) { const N = Math.round((st.circuit ? 70 : 230) * K), BAR = [['#c98a2b', '#a8551f', '#d8b545', '#7c8a34'], ['#5f7d2c', '#87913a', '#b59a3c', '#4c6b26']][st.id === 'dzungle' ? 1 : 0].map((c) => new T.Color(c));
     KZ.listi = dej(kzCtverce(N, () => [r(), r() < 0.45 ? r() * 0.16 : r(), r(), 0.045 + r() * 0.05], () => { const c = BAR[(r() * 4) | 0], j = 0.75 + r() * 0.5; return [c.r * j, c.g * j, c.b * j, r() * 50]; }, kzMat(`uniform float uT, uZem; uniform vec3 uKam, uJede; uniform vec4 uAuto; attribute vec4 iA, iB; varying vec3 vC; varying vec2 vQ; varying float vA;
@@ -7036,7 +6964,7 @@ function kouzlaTick(dt) {
   { const zm = W.terrainAt(cam.x, cam.z); u.uZem.value += (Math.min(zm, cam.y) - u.uZem.value) * (Math.abs(zm - u.uZem.value) > 12 ? 1 : Math.min(1, dt * 3)); }
   const sila = (m, c) => { if (!m) return; const q = m.material.uniforms.uSila; q.value += (c - q.value) * (G.phase === 'countdown' || !m.userData.uz ? 1 : D); m.userData.uz = true; m.visible = q.value > 0.004; };
   const noc = kzNoc();
-  sila(KZ.paprsky, KZ.paprsky ? KZ.paprsky.userData.sila * jasno : 0); sila(KZ.mlha, KZ.mlha ? KZ.mlha.userData.sila * (1 + mokro * 0.4) * (1 - dest * 0.5) : 0);
+  sila(KZ.paprsky, KZ.paprsky ? KZ.paprsky.userData.sila * jasno : 0);
   if (KZ.listi) KZ.listi.visible = !(st.tunnel && Sound.inTunnel);
   if (KZ.hejno) { sila(KZ.hejno, (st.free ? 1.2 * noc : KZ.hejno.userData.sila) * (1 - dest)); if (KZ.hejno.visible) kzHejno(KZ.hejno, 5); } if (KZ.motyli) { KZ.motyli.visible = dest < 0.15 && noc < 0.3; if (KZ.motyli.visible) kzHejno(KZ.motyli, 3); }
   if (KZ.ptaci) kzPtaciTick(dt); if (KZ.koule) kzKouleTick(Math.min(dt, 0.1));
@@ -7485,19 +7413,19 @@ function lideDav(group, spectators, o) {
 // ================================================================ textury navíc (tlačítko Textury v lobby, výchozí stav vypnuto)
 // Povrchy z GLB od vinish.dev (tools/povrchy-tex.py → assets/tex/pv_*.webp) a jeho shadery Ground Mist, Molten Lava, Ocean Waves a Wind Grass
 // (CC BY 4.0), přepsané do materiálů hry: místo 5 oktáv šumu na pixel čtou hotovou texturu, ať to utáhne i tablet.
-// Trať: zem = země, skvrny = místy druhý povrch, cesta = povrch nezpevněné cesty, mlha = přízemní mlha (jen Vysoká a Ultra). [textura, metrů na dlaždici, odstín, jas]
+// Trať: zem = země, skvrny = místy druhý povrch, cesta = povrch nezpevněné cesty. [textura, metrů na dlaždici, odstín, jas]
 const PV_LOUKA = { zem: ['trava', 2.6, '#ffffff', 1.15] };
 const PV_TRATI = {
-  sumava: { zem: ['trava', 2.6, '#ffffff', 1.05], skvrny: ['mech', 3.4], cesta: ['lesni', 3, '#ffffff', 1.25], mlha: 0.5 },
-  jezera: { zem: ['trava', 2.6, '#fff4d8', 1.1], skvrny: ['mech', 3.4], cesta: ['sterk', 2.4, '#ffeacc', 1.5], mlha: 0.45 },
+  sumava: { zem: ['trava', 2.6, '#ffffff', 1.05], skvrny: ['mech', 3.4], cesta: ['lesni', 3, '#ffffff', 1.25] },
+  jezera: { zem: ['trava', 2.6, '#fff4d8', 1.1], skvrny: ['mech', 3.4], cesta: ['sterk', 2.4, '#ffeacc', 1.5] },
   riviera: PV_LOUKA, vrch: { ...PV_LOUKA, skvrny: ['mech', 3.4] },
   osada: { zem: ['trava', 2.6, '#fff8dc', 1.2], cesta: ['lesni', 3, '#fff0d8', 1.35] },
   poust: { zem: ['pisek', 5, '#ffffff', 1.1], cesta: ['sucho', 3.4, '#ffe2b8', 1.35] },
   kena: { zem: ['sucho', 3.6, '#ffd0a4', 1.2], skvrny: ['trava', 2.6], cesta: ['blato', 4, '#ffb48a', 4.2] },
-  dzungle: { zem: ['mech', 3.4, '#ffffff', 0.95], skvrny: ['trava', 2.6], cesta: ['blato', 4.2, '#ffffff', 1.5], mlha: 0.8 },
+  dzungle: { zem: ['mech', 3.4, '#ffffff', 0.95], skvrny: ['trava', 2.6], cesta: ['blato', 4.2, '#ffffff', 1.5] },
   krkonose: { zem: ['snih', 2.8, '#ffffff', 0.95], cesta: ['snih', 2.8, '#e8eef6', 0.86] },
   laponsko: { zem: ['snih', 2.8, '#ffffff', 0.95], led: true },
-  sopka: { zem: ['bazalt', 3.6, '#ffffff', 1.1], cesta: ['sterk', 2.4, '#d8d0cc', 0.95], mlha: 0.4 },
+  sopka: { zem: ['bazalt', 3.6, '#ffffff', 1.1], cesta: ['sterk', 2.4, '#d8d0cc', 0.95] },
   vulkan: { zem: ['bazalt', 3.6, '#ffffff', 1.1], cesta: ['sterk', 2.4, '#d8d0cc', 0.95] },
   mesic: { cesta: ['sterk', 2.4, '#ffffff', 1.3] },
 };
@@ -7506,7 +7434,7 @@ for (const id of ['miami', 'monza', 'silverstone', 'redbullring', 'spa', 'suzuka
 const pvZap = () => !!saved.povrchy;
 // Brutal: louky a les dostanou zem z fotek (i bez zapnutých Textur); ostatní povrchy patří jen k Texturám
 const BR_ZEM = { sumava: ['jetel', 2.4, '#ffffff', 1.05], jezera: ['jetel', 2.4, '#fff4d8', 1.1], dzungle: ['jetel', 2.6, '#ffffff', 0.95], jina: ['divoka', 2.8, '#ffffff', 1.12], krkonose: ['prasan', 2.6, '#ffffff', 0.97], laponsko: ['prasan', 2.6, '#ffffff', 0.97] };
-const BR_SOP = { zem: ['lavkam', 3.4, '#ffffff', 1.05], skvrny: ['lavpis', 3], cesta: ['ostrkam', 2.6, '#ffffff', 1.5] }, BR_POVRCH = { poust: { zem: ['pisek', 5, '#ffffff', 1.1], skvrny: ['plotna', 7] }, sopka: BR_SOP, vulkan: { ...BR_SOP, skvrny: ['struska', 3.4] } };
+const BR_SOP = { zem: ['lavkam', 3.4, '#ffffff', 1.05], skvrny: ['lavpis', 3] }, BR_POVRCH = { poust: { zem: ['pisek', 5, '#ffffff', 1.1], skvrny: ['plotna', 7] }, sopka: BR_SOP, vulkan: { ...BR_SOP, skvrny: ['struska', 3.4] } };
 function pvPovrch(st) {
   const P = !st.free && !st.mesto && PV_TRATI[st.id]; if (!P) return null; const B = brTrati(st) && BR_POVRCH[st.id]; if (B) return pvZap() ? { ...P, ...B } : B;
   const zem = brTrati(st) && P.zem && /^(trava|mech|snih)$/.test(P.zem[0]) ? BR_ZEM[st.id] || BR_ZEM.jina : null;
@@ -7566,29 +7494,6 @@ function pvLavaMore(m) {   // jezera lávy na Ohnivé sopce
 function pvLavaReka(m) {   // lávové řeky na sopečném ostrově
   const u = pvLavaUni(); if (!u) return m; Object.assign(m.uniforms, u);
   m.fragmentShader = `uniform sampler2D tL; uniform float uWindT; varying vec2 vU, vZ;\n#include <fog_pars_fragment>\n${PV_LAVA_GLSL}void main() {\n  float jede = step(0.5, vZ.x); vec3 c = pvLava(vU * 3.4 + vec2(0.0, -uWindT * jede * 0.045), uWindT * jede, vZ.x * (0.4 + 0.8 * smoothstep(0.1, 0.9, vZ.y)));\n  gl_FragColor = vec4(c, smoothstep(0.0, 0.42, vZ.y + (texture2D(tL, vU * 2.3).g - 0.55) * 0.5));\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n  #include <fog_fragment>\n}`; return m;
-}
-// přízemní mlha (Ground Mist): pár vrstev kolem kamery, které kopírují terén; nad cestou řídne, ať je vidět
-function pvMlha(group, st, vyska, dal) {
-  const P = pvTrati(st); if (!P || !P.mlha || !['ultra', 'high'].includes(saved.quality)) return;
-  const VR = 6, N = 14, R = 46, KR = 2 * R / N, V = (N + 1) * (N + 1), g = new T.BufferGeometry(), p = new Float32Array(V * VR * 3), a = new Float32Array(V * VR * 2), ix = [];
-  for (let l = 0; l < VR; l++) for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const k = l * V + z * (N + 1) + x; ix.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); }
-  g.setAttribute('position', new T.BufferAttribute(p, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('aM', new T.BufferAttribute(a, 2).setUsage(T.DynamicDrawUsage)); g.setIndex(ix);
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uSum: { value: waterNormalTexture() }, uWindT: windTime, uBarva: { value: new T.Color() }, uHust: { value: P.mlha } },
-    vertexShader: 'attribute vec2 aM; varying vec2 vM; varying vec3 vP; void main() { vM = aM; vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D uSum; uniform float uWindT, uHust; uniform vec3 uBarva; varying vec2 vM; varying vec3 vP;
-    void main() { float h = vM.x, d = distance(vP, cameraPosition), kraj = smoothstep(${R.toFixed(1)}, ${(R * 0.55).toFixed(1)}, distance(vP.xz, cameraPosition.xz)) * smoothstep(3.0, 11.0, d); if (kraj * vM.y < 0.01) discard;
-      vec2 q = vP.xz / 34.0 + vec2(-uWindT * 0.006, h * 0.05); float n = texture2D(uSum, q).x * 0.6 + texture2D(uSum, q.yx * 2.7 + uWindT * 0.004).y * 0.4;
-      float o = smoothstep(0.36 + 0.24 * h, 0.72, n + 0.06) * (1.0 - h) * 0.34 + 0.05 * (1.0 - h); gl_FragColor = vec4(uBarva * (0.85 + 0.35 * n), o * uHust * kraj * vM.y);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }` });
-  const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; group.add(mesh); let sx = 1e9, sz = 1e9;
-  const pam = new Map(), bod = (gx, gz) => { const k = gx + ',' + gz; let c = pam.get(k); if (!c) { const x = gx * KR, z = gz * KR; pam.set(k, (c = [vyska(x, z), 0.3 + 0.7 * smooth(HW, HW + 9, dal(x, z))])); if (pam.size > 4000) pam.delete(pam.keys().next().value); } return c; };
-  group.userData.mlha = { obnov(cam) {
-    if (scene.fog) m.uniforms.uBarva.value.copy(scene.fog.color); const cx = Math.round(cam.position.x / KR), cz = Math.round(cam.position.z / KR); if (cx === sx && cz === sz) return; sx = cx; sz = cz;
-    for (let z = 0; z <= N; z++) for (let x = 0; x <= N; x++) { const gx = cx + x - N / 2, gz = cz + z - N / 2, [y, c] = bod(gx, gz); for (let l = 0; l < VR; l++) { const k = l * V + z * (N + 1) + x, h = l / (VR - 1); p[k * 3] = gx * KR; p[k * 3 + 1] = y + 0.12 + h * 2.1; p[k * 3 + 2] = gz * KR; a[k * 2] = h; a[k * 2 + 1] = c; } }
-    g.attributes.position.needsUpdate = g.attributes.aM.needsUpdate = true;
-  } };
 }
 // tráva ve větru (Wind Grass): poryvy běží po louce a ohnutá stébla se zalesknou
 function pvTrava(sh) {
@@ -7702,16 +7607,19 @@ const BR_STROMY = {
   acacia: [['b_akacie', 1, 5.6, 8.6]], suchbush: [['b_othonna', 0.6, 1.2, 2.3], ['kere_p', 0.4, 0.9, 1.9]], mrtvy: [['b_jalovec', 0.35, 3.6, 6], ['b_toulec', 0.2, 2.6, 5], ['b_toulec1', 0.2, 2.6, 4.6], ['b_sous', 0.4, 4, 6.4], ['suchy', 0.15, 2.4, 4.4]],
   mrtvySopka: [['b_sous', 0.7, 3.6, 6.8], ['suchy', 0.3, 2.4, 4.4]],
 };
+// listí všech stromů na stejnou zeleň (násobek barvy textury: průměr listí každého modelu se srovná k jednomu odstínu)
+const BR_LIST = { b_smrk: [0.71, 1.08, 0.61], b_borovice: [0.69, 1.02, 0.68], b_topol: [0.83, 0.91, 1.4], b_buk: [1.33, 1.22, 1.9], b_dub: [1.45, 1.22, 0.89], b_javor: [0.8, 0.83, 1.1], b_osika: [0.47, 0.67, 0.35], b_jasan: [1.55, 0.98, 0.89], b_briza: [0.91, 1.1, 0.94] };
+const brList = (id, k, c) => (k && BR_LIST[id] ? (c || [1, 1, 1]).map((v, i) => v * BR_LIST[id][i]) : c);
 const BR_KORUNA = { b_dub: 0.75, b_jasan: 0.39, b_cypris: 0.105, b_smrk: 0.25, b_briza: 0.33, b_javor: 0.41, b_akacie: 0.94, b_osika: 0.27, b_jalovec: 0.35, b_toulec: 0.35, b_othonna: 0.37, b_sous: 0.28, b_borovice: 0.42, b_pinie: 0.6, b_toulec1: 0.26, b_topol: 0.385, b_buk: 0.62, b_sakura: 0.62 }, BR_ZAST = {};
 const brZap = () => !!saved.brutal, brTrati = (st) => (brZap() && !st.free && !st.mesto && !!BR_DOHLED[saved.quality] && BR_TRATI[st.id]) || null, texRezim = () => (pvZap() ? 't' : '') + (brZap() ? 'b' : '');
 // výměna druhu; dokud se nový model nestáhne (nebo při jednoduchých stromech), stojí tam původní
 function brDruhy(kind, st) {
-  if (!st || !brTrati(st) || !lesDetail()) return LES_DRUHY[kind];
+  if (!st || !brTrati(st) || !lesDetail()) return st && st.id === 'sumava' ? LES_ZELENE[kind] : LES_DRUHY[kind];
   const D = BR_STROMY[kind === 'mrtvy' && (st.id === 'sopka' || st.vulkan) ? 'mrtvySopka' : kind]; if (!D) return LES_DRUHY[kind]; for (const d of D) if (BR_KORUNA[d[0]] && !BR_ZAST[d[0]]) BR_ZAST[d[0]] = {}; for (const d of D) if (BR_ZAST[d[0]]) BR_ZAST[d[0]][st.id] = BR_ZAST[d[0]][st.id] || LES_DRUHY[kind][0][0]; return D;
 }
 const brZaklad = (id, D) => (BR_ZAST[id] ? Object.values(BR_ZAST[id]).find((k) => D[k]) || 'smrk' : id);
 const brPotrebuje = (st) => !!BRUTAL_SRC && !!brTrati(st), brNacti = () => (typeof BRUTAL_SRC === 'string' ? dataNacti(BRUTAL_SRC).then((d) => { if (d) BRUTAL_SRC = d; }) : null);
-function brKlice(st) { const P = brTrati(st); if (!P) return []; const o = P.b ? ['t:br_karty'] : []; if (P.k) for (const [k] of P.k.l) o.push(`t:br_${k}_d`, `t:br_${k}_n`); if (BR_STATKY.includes(st.id)) for (const k of ['farma', 'zed', 'tasky']) o.push(`t:br_${k}_d`, `t:br_${k}_n`); if (st.cesta && st.cesta.t === 'snih') o.push('t:br_csnih_d', 't:br_csnih_n'); return o; }
+function brKlice(st) { const P = brTrati(st); if (!P) return []; const o = P.b ? ['t:br_karty'] : []; if (P.k) for (const [k] of P.k.l) o.push(`t:br_${k}_d`, `t:br_${k}_n`); if (BR_STATKY.includes(st.id)) for (const k of ['farma', 'zed', 'tasky']) o.push(`t:br_${k}_d`, `t:br_${k}_n`); return o; }
 function brSada(id) {
   if (!BRUTAL_SRC || typeof BRUTAL_SRC === 'string' || !BRUTAL_SRC[id]) return null; BRUTAL.sady = BRUTAL.sady || {};
   return BRUTAL.sady[id] || (BRUTAL.sady[id] = BRUTAL_SRC[id].map((l) => l.map((d) => { const F = (s, C, n, f) => new T.BufferAttribute(Float32Array.from(new C(bajty(s)), (v) => v / f), n), g = new T.BufferGeometry(); g.setAttribute('position', F(d.p, Int16Array, 3, 1e4)); g.setAttribute('normal', F(d.n, Int8Array, 3, 127)); g.setAttribute('uv', F(d.u, Int16Array, 2, 16000)); g.setIndex(new T.BufferAttribute(new Uint16Array(bajty(d.i)), 1)); return g; })));
@@ -8126,6 +8034,7 @@ function* stavbaSveta(td) {
   const hlinaC = col(st.shoulder.inner);
   const pvH = pvZ ? pvZemHook(st, pvZ) : null, tHook = terrainHook(col(st.ground.rock), st.circuit && !st.city ? [Math.cos(td.HD[td.startIdx]), -Math.sin(td.HD[td.startIdx]), 0.085] : null, tTex, louka, !pvZ && ph.terrain === 'dune', !!st.free, hlinaC, pvH), sparkle = st.sparkle || st.road === 'snow' || !!st.free;
   const terrainMat = addCloudShadow(new T.MeshLambertMaterial({ vertexColors: true, map: tDetail, normalMap: tNormal, normalScale: new T.Vector2(tTex ? 1.15 : 0.7, tTex ? 1.15 : 0.7) }), 'terrain' + (tNormal ? '-n' : '') + (tTex ? '-t' : '') + (louka ? '-l' : '') + (pvH ? pvH.klic : ph.terrain === 'dune' ? '-d' : '') + (st.free ? '-b' : '') + (sparkle ? '-sp' : ''), sparkle ? (sh) => { tHook(sh); snowSparkleHook(sh); } : tHook);
+  if (st.volcano && typeof KULISY_SRC === 'object') krSkala(terrainMat, 70);
   group.userData.terrainMat = terrainMat;
   // barva země v bodě mřížky: [r, g, b, hlína u cesty, čistý kraj]; stejnou barvu berou i krajnice, takže na terén navazují beze švu
   const ZB = new Float32Array(5);
@@ -8569,7 +8478,6 @@ function* stavbaSveta(td) {
 
   yield;
   // ---- tráva: v buňkách kolem auta (krajina.js)
-  pvMlha(group, st, terrainAt, roadDistAt);
   let trava = null;
   if (st.grass && Q().grass > 0) {
     const travaO = {
@@ -10337,7 +10245,7 @@ function* stavbaSveta(td) {
     mg.setAttribute('color', new T.Float32BufferAttribute(clr, 3));
     mg.setIndex(idx);
     const mm = new T.Mesh(mg, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide }));
-    mm.renderOrder = -5;
+    mm.renderOrder = -5; mm.userData.plocheHory = true;
     group.add(mm);
     // bližší pás zalesněných kopců: tmavší, s rozeklaným hřebenem stromů
     if (st.density >= 0.5 && !st.circuit) {
@@ -10359,7 +10267,7 @@ function* stavbaSveta(td) {
       hg.setAttribute('color', new T.Float32BufferAttribute(hc, 3));
       hg.setIndex(hi);
       const hm = new T.Mesh(hg, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide }));
-      hm.renderOrder = -5;
+      hm.renderOrder = -5; hm.userData.plocheHory = true;
       group.add(hm);
     }
     }
@@ -10387,7 +10295,7 @@ function* stavbaSveta(td) {
 
   const rline = st.circuit ? buildRacingLine(td) : null;
   if (rline) { group.add(rline.mesh); if (st.road === 'tarmac') group.add(buildRubberLine(td)); }
-  const vol = st.volcano ? volBuild(group, td, terrainAt, [gx0, gz0, gx1, gz1]) : null;
+  const vol = st.volcano ? volBuild(group, td, terrainAt, [gx0, gz0, gx1, gz1]) : null; if (vol) vol.meze = [gx0, gz0, gx1, gz1];
   const lap = st.lapDecor || st.aurora ? lapBuild(group, td, terrainAt, sky, roadDistAt) : null;
   // tornádo (Keňa, poušť): postaví se skryté už teď, aby se jeho shadery přeložily při načítání, ne za jízdy
   const torn3 = st.tornado ? tornBuild(st) : null;
@@ -14113,7 +14021,7 @@ function applyStage(td) {
   const st = td.st;
   hemi.color.set(st.hemi.sky); hemi.groundColor.set(st.hemi.ground); hemi.intensity = st.hemi.int;
   sun.color.set(st.sun.color); sun.intensity = st.sun.int;
-  scene.fog = new T.Fog(st.sky.hor, st.fog[0], st.fog[1]);
+  scene.fog = new T.Fog(st.fogBarva || st.sky.hor, st.fog[0], st.fog[1]);
   renderer.toneMappingExposure = st.exposure;
   shineScene.value = st.sun.dir[1] < 0.4 || st.night || st.floodlit ? 0 : 1;
   // ranní mlha na rally (volba v menu): hustá světle šedá mlha, tlumené slunce
@@ -16610,6 +16518,32 @@ function krPostav(g, V, smer) {
   const fo = new T.Points(f, fm); fo.position.set(V.cx, hl, V.cz); fo.renderOrder = 0; fo.frustumCulled = false; g.add(fo); V.gejzir = fo;
   V.glow.position.y = hl + 60; V.plume.position.y = hl + 60; V.plume.scale.set(2.3, 8, 2.3); return s;
 }
+// Kresba skály ve velkém (rýhy, sutě, výchozy) na horách i kopcích u sopky, aby nebyly hladké siluety; od = vzdálenost, od které se přidává
+function krSkala(m, od) {
+  const pred = m.onBeforeCompile, klic = m.customProgramCacheKey.call(m), U = { uSk: { value: kulTex('Lava_Rock') }, uSkOd: { value: od } };
+  m.onBeforeCompile = (sh, r) => { if (pred) pred.call(m, sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 vSkP; varying float vSkN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSkP = (modelMatrix * vec4(position, 1.0)).xyz; vSkN = normal.y;');
+    sh.fragmentShader = `uniform sampler2D uSk; uniform float uSkOd; varying vec3 vSkP; varying float vSkN; float skV(vec3 p, float dal) { vec3 t = vec3(0.333); vec2 k = p.xz + p.y * vec2(0.55, -0.8);
+      float a = dot(texture2D(uSk, k / 610.0).rgb, t), b = dot(texture2D(uSk, k.yx / 233.0 + 0.3).rgb, t), c = dot(texture2D(uSk, k / 71.0 + 0.7).rgb, t); return (a * 0.45 + b * 0.35 + mix(c, 0.027, dal) * 0.2) / 0.027; } float skH;\n` + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n float skS = smoothstep(uSkOd, uSkOd * 4.0 + 1.0, distance(vSkP, cameraPosition)); float skD = smoothstep(500.0, 1500.0, distance(vSkP, cameraPosition)); skH = skV(vSkP, skD); diffuseColor.rgb *= mix(1.0, clamp(pow(skH, 2.6), 0.3, 2.6) * (0.8 + 0.45 * smoothstep(0.95, 0.6, vSkN)), skS);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), dh = 26.0 * skS * (1.0 - 0.45 * skD); normal = normalize(abs(det) * normal - sign(det) * (dFdx(skH) * dh * r1 + dFdy(skH) * dh * r2)); }'); };
+  m.customProgramCacheKey = () => klic + '-skala'; return m;
+}
+// Hory kolem sopky: opravdový terén ze stejné skály, navazuje na okraj trati a stoupá k obzoru (místo plochých siluet). Směrem k sopce jsou nízké, ať ji nezakryjí.
+function krHory(g, V, w) {
+  const [x0, z0, x1, z1] = V.meze, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, NA = 400, NT = 44, N2 = makeNoise(77), p = [], uv = [], ix = [], c = [], as = Math.atan2(V.cz - cz, V.cx - cx);
+  for (let t = 0; t <= NT; t++) for (let a = 0; a <= NA; a++) {
+    const u = a / NA * Math.PI * 2, co = Math.cos(u), si = Math.sin(u), e = 1 / Math.max(Math.abs(co) / hx, Math.abs(si) / hz), k = t / NT, d = e - 30 + 1650 * Math.pow(k, 1.25), x = cx + co * d, z = cz + si * d;
+    let ds = Math.abs(u - as) % (Math.PI * 2); ds = Math.min(ds, Math.PI * 2 - ds); const volno = 0.1 + 0.9 * smooth(0.45, 1.0, ds);
+    let h = 0, am = 1, f = 1 / 780; for (let o = 0; o < 5; o++) { const v = 1 - Math.abs(N2.n2(x * f + 31 * o, z * f - 17 * o)) * 2; h += am * (o ? v : Math.max(0, v)); am *= 0.42; f *= 2.13; }
+    const kr = w.terrainAt(clamp(x, x0 + 4, x1 - 4), clamp(z, z0 + 4, z1 - 4)) - 1.5, y = lerp(kr, -20 + Math.max(0, h + 0.45) * 330 * volno * (0.55 + 0.45 * smooth(0.2, 0.8, k)), smooth(0.02, 0.34, k));
+    p.push(x, y, z); uv.push(x / 420, z / 420); const op = 0.35 * k, s = 0.75 + 0.35 * smooth(40, 420, y); c.push(s + op * 0.6, s + op * 0.35, s + op * 0.3);
+    if (t && a) { const q = t * (NA + 1) + a, r = q - NA - 1; ix.push(r - 1, r, q - 1, r, q, q - 1); }
+  }
+  const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); q.setIndex(ix); q.computeVertexNormals();
+  const n = q.attributes.normal; for (let t = 0; t <= NT; t++) { const a = t * (NA + 1), b = a + NA; for (const f of ['X', 'Y', 'Z']) { const v = n['get' + f](a) + n['get' + f](b); n['set' + f](a, v); n['set' + f](b, v); } } q.normalizeNormals();
+  const m = new T.Mesh(q, krSkala(new T.MeshLambertMaterial({ vertexColors: true, fog: false, color: '#5a463e', emissive: '#6b2a18', emissiveIntensity: 0.12 }), 0)); m.renderOrder = -4; m.frustumCulled = false; g.add(m);
+  const pryc = []; w.group.traverse((o) => { if (o.userData.plocheHory) pryc.push(o); }); for (const o of pryc) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } return m;
+}
 function kulPostav(w) {
   const td = w.td, st = td.st; if (!(st.volcano || st.moon) || typeof KULISY_SRC !== 'object' || !KULISY_SRC) return; const g = new T.Group(), D = [], r = mulberry32(st.seed * 5 + 1), hw = st.hw || 4.2, q = KOUZLA_K[saved.quality], K = q > 0.8 ? 1 : q > 0.3 ? 0.7 : 0.4, pr = (x, z, a) => w.addObstacle(x, z, a, true); w.group.add(g); w.kulisy = { g, D, at: null };
   const m4 = (x, y, z, f, s, sy = s) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(yAxis, f), new T.Vector3(s, sy, s)), zabr = [];
@@ -16625,7 +16559,7 @@ function kulPostav(w) {
     const roz = (n, od, dal, a, b, ob, dolu, max = 1e3) => { const L = []; for (let t = 0; t < n * 5 && L.length < n; t++) { const i = td.startIdx + ((r() * (td.finishIdx - td.startIdx)) | 0), s = r() < 0.5 ? -1 : 1, d = hw + od + r() * r() * dal, x = td.X[i] + td.NX[i] * s * d, z = td.Z[i] + td.NZ[i] * s * d, y = w.terrainAt(x, z), v = a + r() * (b - a); if (w.roadDistAt(x, z) < hw + od - 1 || y < st.water + 0.8 || (st.vulkan && vkReka(x, z) > 0) || zabr.some((e) => Math.hypot(e[0] - x, e[1] - z) < e[4] + 1) || Math.abs(w.terrainAt(x + 1.5, z) - w.terrainAt(x - 1.5, z)) > max) continue; L.push(m4(x, y - dolu * v, z, r() * 6.28, v)); if (ob) pr(x, z, ob * v); } return L; };
     const NS = st.vulkan ? 3 : 1; dej('balvany', roz(Math.round(46 * K * NS), 5, 40, 0.8, 2.1, 0.9, 0.12), 170); dej('obsidian', roz(Math.round(46 * K * NS), 4.5, 36, 1, 2.6, 0.6, 0.14), 160); dej('blesk', roz(Math.round(60 * K * NS), 6, 70, 0.8, 1.35, 0.4, 0.05), 200); dej('dub', roz(Math.round(70 * K * NS), 6, 70, 0.8, 1.4, 0.4, 0.06), 200);
     // velká sopka na obzoru místo kužele: skutečný kráter (Grábrók, Island) s lávovým jezerem, proudy a gejzírem lávy
-    const V = w.vol; if (V && V.cone && !st.vulkan && KULISY_SRC.krater) { V.cone.removeFromParent(); V.flows.removeFromParent(); w.kulisy.sopka = krPostav(g, V, Math.atan2((td.X[td.startIdx] + td.X[td.finishIdx]) / 2 - V.cx, (td.Z[td.startIdx] + td.Z[td.finishIdx]) / 2 - V.cz)); }
+    const V = w.vol; if (V && V.cone && !st.vulkan && KULISY_SRC.krater) { V.cone.removeFromParent(); V.flows.removeFromParent(); w.kulisy.sopka = krPostav(g, V, Math.atan2((td.X[td.startIdx] + td.X[td.finishIdx]) / 2 - V.cx, (td.Z[td.startIdx] + td.Z[td.finishIdx]) / 2 - V.cz)); w.kulisy.hory = krHory(g, V, w); }
   } else {
     // základny: kupole (jedna až dvě), zdroj energie a řada solárních panelů
     const kup = [], zdr = [], sol = [], S = 1.25; for (const [x, z, y, f] of mista(5, 17, 24, 13, 230, 4)) {
@@ -25095,13 +25029,10 @@ function rxGo(pc, id) {
   else rxStart(pc, id);
 }
 const rxTrack = () => { const ids = STAGES.filter((x) => x.rx).map((x) => x.id); return ids.includes(saved.rxTrack) ? saved.rxTrack : ids[0]; };
-// ---------------------------------------------------------------- rallycross: garáž (menu na ležato) a pohár
-// Po vstupu do rallycrossu se ukáže garáž přes celou obrazovku: auto na otočném podiu (3D, kreslí se místo světa),
-// vlevo jeho parametry, vpravo nabídka Pohár / Rychlý závod / Auto. Menu je jen na ležato: na telefonu drženém na výšku
-// se celé (nabídka i 3D obraz) otočí o 90°, takže stačí telefon otočit. Pohár: tratě jdou po sobě, na začátku je odemčená
-// jen první, další se odemkne za 1. nebo 2. místo ve finále té předchozí; každá obtížnost soupeřů má svůj pohár.
+// ---------------------------------------------------------------- rallycross: garáž a pohár
+// Stejný salon, panel i ovládání jako garáž (#garage): dole pás aut, vpravo Pohár / Rychlý závod / Dílna. Pohár: tratě jdou po sobě, na začátku je
+// odemčená jen první, další se odemkne za 1. nebo 2. místo ve finále té předchozí; každá obtížnost soupeřů má svůj pohár.
 const RX_DRIVE = { hatch: '4×4', saloon: '4×4', buggy: 'zadní kola', hypercar: 'zadní kola', v12: 'zadní kola', expedice: '4×4', dune: 'zadní kola', trackday: 'zadní kola', widebody: 'zadní kola' };
-const RX_SHORT = { hatch: 'Hatchback', saloon: 'Saloon', buggy: 'Buggy', hypercar: 'Hypercar', v12: 'V12 Coupe', expedice: 'Expedition', dune: 'Dune V10', trackday: 'Track Day', widebody: 'Widebody' };
 const RX_CARS = () => Object.keys(CAR_TYPES).filter((k) => !CAR_TYPES[k].formula && !CAR_TYPES[k].custom && !carLocked(k));
 // auto do rallycrossu: vybrané v garáži (dřív „own“ = auto z hlavní garáže, formule se nahradí Hatchbackem)
 function rxCarId() {
@@ -25136,15 +25067,7 @@ function rxCupResult(pos) {
   if (C.next) saved.rxCupSel = C.next;
   persist();
 }
-const RXG = { on: false, scene: null, cam: null, turn: null, car: null, carId: null, tok: 0, t: 0, page: 'hub', view: 0, off: 0.02, zk: 1, spin: 0.35, drag: null, rot: false, R90: null };
-// posun obrazu (podíl šířky) a vzdálenost kamery podle stránky, aby auto stálo vedle panelů a nabídky
-const RXG_VIEW = { hub: [0.02, 1], cars: [-0.14, 0.97], race: [0.31, 1.32], cup: [0.31, 1.32] };
-function rxgLayout() {
-  const el = $('rxModal'), w = window.innerWidth, h = window.innerHeight;
-  RXG.rot = h > w * 1.05;
-  el.style.setProperty('--rw', w + 'px'); el.style.setProperty('--rh', h + 'px'); el.classList.toggle('rot', RXG.rot);
-}
-window.addEventListener('resize', () => { if (RXG.on) rxgLayout(); });
+const RXG = { on: false, scene: null, cam: null, turn: null, car: null, carId: null, tok: 0, t: 0, page: 'cup', drag: null };
 // ---------------------------------------------------------------- autosalon (3D garáž)
 // Prosklený salon za soumraku: leštěná podlaha se skutečným zrcadlením (převrácená kopie salonu a auta pod poloprůhlednou podlahou),
 // šestiúhelníková světla na stropě (jejich odlesky jsou vidět na laku), ořechový obklad s nápisem, police s poháry a koly,
@@ -25236,7 +25159,7 @@ function rxgScene(badge = 'RX') {
   RXG.turnZ = null; if (zrcadli) { RXG.turnZ = new T.Group(); RXG.turnZ.scale.y = -1; sc.add(RXG.turnZ); }
   const cam = new T.PerspectiveCamera(30, 2, 0.1, 420);
   salEnv(sc);
-  RXG.scene = sc; RXG.cam = cam; RXG.R90 = new T.Matrix4().set(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  RXG.scene = sc; RXG.cam = cam;
 }
 // ---- 3D město za okny: ulice s křižovatkou, chodníky, lampy, stromy, jedoucí auta a domy až po mrakodrapy v centru
 // Domy jsou jedna spojená síť na texturu (UV podle skutečných metrů, takže okna mají všude stejnou velikost), stmívání dělá mlha.
@@ -25404,7 +25327,7 @@ async function rxgPriprav(id, plati) {
   if (!plati() || RXG.scene !== sc || RXG_AUTA.has(id)) { rxgFreeCar(c.root, rxgKoreny()); return RXG_AUTA.get(id) || null; }
   const n = { klic, c, len, wid, hgt: bb.max.y - SAL_Y }; RXG_AUTA.set(id, n); return n;
 }
-function rxgCeka(on) { const e = $('garCeka'); clearTimeout(rxgCeka.t); if (!on) { e.hidden = true; return; } rxgCeka.t = setTimeout(() => { e.hidden = false; }, 250); }
+function rxgCeka(on) { const nast = (v) => { for (const k of ['garCeka', 'rxCeka']) $(k).hidden = v; }; clearTimeout(rxgCeka.t); if (!on) { nast(true); return; } rxgCeka.t = setTimeout(() => nast(false), 250); }
 // auto na podium (plné i lehké)
 function rxgUkaz(id, a) {
   const stare = RXG.car; if (stare && stare !== a.c) RXG.turn.remove(stare.root);
@@ -25443,82 +25366,64 @@ async function autaNapred(prvni = []) {
     const c = autaNapred.ctl = new AbortController(); autaNapred.url = u; try { await (await fetch(u, { priority: 'low', signal: c.signal })).arrayBuffer(); V.delete(k); } catch (e) { if (!c.signal.aborted) { autaNapred.jel = false; return; } } autaNapred.url = null;
   }
 }
-function rxgTick(dt) {
-  if (RXG.mode === 'garage') { garTick(dt); return; }
-  const cam = RXG.cam; RXG.t += dt;
-  // podium se pomalu točí; tažením prstem / myší ho jde otočit (po puštění se rozjede zpátky do pomalé otáčky)
-  if (!RXG.drag) { RXG.spin += (0.35 - RXG.spin) * Math.min(1, dt * 1.5); RXG.turn.rotation.y += RXG.spin * dt; }
-  const [o1, z1] = RXG_VIEW[RXG.page] || RXG_VIEW.hub, kk = Math.min(1, dt * 6);
-  RXG.off += (o1 - RXG.off) * kk; RXG.zk += (z1 - RXG.zk) * kk;
-  const L = RXG.len || 4.2, d = (5.8 + L * 1.2) * RXG.zk, h = 1.3 + (RXG.hgt || 1.4) * 0.55;
-  cam.position.set(Math.sin(0.1) * d, h, Math.cos(0.1) * d); salKamera(cam, 0.62 + (RXG.hgt || 1.4) * 0.12); cam.lookAt(0, 0.62 + (RXG.hgt || 1.4) * 0.12, 0);
-  const W0 = RXG.rot ? window.innerHeight : window.innerWidth, H0 = RXG.rot ? window.innerWidth : window.innerHeight;
-  cam.aspect = W0 / Math.max(1, H0);
-  cam.setViewOffset(W0, H0, RXG.off * W0, 0, W0, H0);   // volá i updateProjectionMatrix
-  if (RXG.rot) { cam.projectionMatrix.premultiply(RXG.R90); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
-}
+function rxgTick(dt) { garTick(dt); }   // rallycross i garáž mají stejný salon a kameru
 function rxgRender() {
-  const pg = RXG.page, cars = RX_CARS(), viewId = pg === 'cars' ? cars[RXG.view] : rxCarId();
-  for (const [p, id] of [['hub', 'rxgHub'], ['cars', 'rxgCars'], ['race', 'rxgRace'], ['cup', 'rxgCup']]) $(id).hidden = pg !== p;
-  $('rxgSub').textContent = { hub: 'garáž', cars: 'výběr auta', race: 'rychlý závod', cup: 'pohár' }[pg];
-  $('rxgMoney').textContent = moneyStr(saved.money | 0);
-  // parametry auta
-  const ct = CAR_TYPES[viewId], up = Object.values(shopLevels(viewId)).reduce((s, v) => s + v, 0);
-  const statHtml = `<h3></h3><p class="ds"></p>` + rxCarStats(viewId).map(([n, v]) => `<div class="rxg-bar"><span>${n}</span><i><u style="width:${(v * 100).toFixed(0)}%"></u></i></div>`).join('') +
-    `<div class="rxg-tags"><span>pohon ${RX_DRIVE[viewId] || '4×4'}</span>${up ? `<span>dílna +${up}</span>` : ''}${viewId === 'hatch' ? '<span>jako soupeři</span>' : ''}</div>`;
-  for (const el of [$('rxgStats'), $('rxgStats2')]) { el.innerHTML = statHtml; el.querySelector('h3').textContent = ct.name; el.querySelector('.ds').textContent = ct.desc; }
-  // hlavní nabídka
-  const diff = rxDiff(), N = RX_CUP().length;
-  $('rxgCupSub').textContent = `soupeři ${RX_DIFF[diff].name.toLowerCase()} · odemčeno ${rxCupOpenN(diff)}/${N} · ★ ${rxCupTotal(diff)}/${N * 3}`;
-  const st = STAGES.find((x) => x.id === rxTrack());
-  $('rxgRaceSub').textContent = `${st.name.replace('Rallycross ', '')} · ${rxLapsSet()} kola · ${saved.rxQuali === false ? 'bez kvalifikace' : 's kvalifikací'}`.replace('6 kola', '6 kol');
-  $('rxgCarSub').textContent = CAR_TYPES[rxCarId()].name;
-  // rychlý závod: trať, soupeři, kola, kvalifikace
+  const pg = RXG.page, id = rxCarId(), ct = CAR_TYPES[id], items = shopItemsFor(id), up = Object.values(shopLevels(id)).reduce((s, v) => s + v, 0);
+  for (const [p, el, go] of [['cup', 'rxgCup', 'rxCupGo'], ['race', 'rxgRace', 'rxGo']]) $(el).hidden = $(go).hidden = pg !== p;
+  for (const b of $('rxgTabs').children) b.setAttribute('aria-pressed', String(b.dataset.t === pg));
+  $('rxgMoney').textContent = moneyStr(saved.money | 0).replace(/ \$$/, '');
+  $('rxgName').textContent = ct.name; $('rxgUp').textContent = `${up}/${items.length * 3} ★`; $('rxgDesc').textContent = `${ct.desc} · pohon ${RX_DRIVE[id] || '4×4'}`;
+  $('rxgStats').innerHTML = rxCarStats(id).map(([n, v]) => `<span>${n}</span><i><u style="width:${(v * 100).toFixed(0)}%"></u></i>`).join('');
+  // pás aut dole jako v garáži: ťuknutí auto rovnou vybere
+  const cs = $('rxCarList'); cs.innerHTML = '';
+  for (const k of RX_CARS()) {
+    const b = document.createElement('button'); b.className = 'gar-car'; b.dataset.car = k; b.setAttribute('aria-pressed', String(k === id)); b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = CAR_TYPES[k].name;
+    b.querySelector('small').innerHTML = (k === id ? '<span class="on">● jedeš s ním</span> · ' : '') + `${RX_DRIVE[k] || '4×4'} · ${Object.values(shopLevels(k)).reduce((s, v) => s + v, 0)} ★`;
+    b.onclick = () => { UIS.click(); if (rxCarId() !== k) dilnaMotor(k); saved.rxCar = k; persist(); GAR.orb.tYaw = 0.8; LAK.gar = k; rxgSetCar(k); rxgRender(); }; cs.appendChild(b);
+  }
+  { const b = cs.querySelector('[aria-pressed="true"]'); if (b) cs.scrollLeft = Math.max(0, b.offsetLeft - (cs.clientWidth - b.offsetWidth) / 2); }
+  const diff = rxDiff(), N = RX_CUP().length, st = STAGES.find((x) => x.id === rxTrack()), kol = `${rxLapsSet()} kola`.replace('6 kola', '6 kol');
   const pick = (el, items, cur, set) => {
     el.innerHTML = '';
     for (const [key, nm, ds, extra] of items) {
       const b = document.createElement('button'); b.className = 'tpick'; b.setAttribute('aria-pressed', String(cur === key));
-      b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = nm; b.querySelector('small').textContent = ds;
+      b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = nm; b.querySelector('small').textContent = b.title = ds;
       if (extra) extra(b);
-      b.onclick = () => { set(key); persist(); rxgRender(); };
+      b.onclick = () => { UIS.click(); set(key); persist(); rxgRender(); };
       el.appendChild(b);
     }
   };
-  pick($('rxList'), STAGES.filter((x) => x.rx).map((s) => {
-    const best = (saved.rxBest || {})[s.id], td = tracks[STAGES.indexOf(s)];
-    return [s.id, s.name.replace('Rallycross ', ''), `${(td.length / 1000).toFixed(2)} km${best ? ' · nejlépe ' + best + '.' : ''}`, (b) => { b.dataset.rx = s.id; b.classList.add('rxg-trk'); b.insertAdjacentHTML('afterbegin', thumbSvg(td)); }];
-  }), rxTrack(), (k) => { saved.rxTrack = k; });
-  pick($('rxDiffList'), Object.entries(RX_DIFF).map(([k, d]) => [k, d.name, d.desc]), diff, (k) => { saved.rxDiff = k; });
-  pick($('rxLapsList'), RX_LAPS_OPT.map((n) => [n, `${n} kola`.replace('6 kola', '6 kol'), n === 3 ? 'krátký' : n === 4 ? 'jako MS' : 'dlouhý']), rxLapsSet(), (k) => { saved.rxLaps = k; });
-  pick($('rxQualiList'), [[true, 'Ano', '1 měřené kolo'], [false, 'Ne', 'start vzadu']], saved.rxQuali !== false, (k) => { saved.rxQuali = k; });
-  $('rxGoSub').textContent = `${st.name.replace('Rallycross ', '')} · ${rxLapsSet()} kola · soupeři ${RX_DIFF[diff].name.toLowerCase()}`.replace('6 kola', '6 kol');
-  // auta (výběr šipkami nebo ťuknutím na jméno)
-  pick($('rxCarList'), cars.map((id) => [id, RX_SHORT[id] || CAR_TYPES[id].name, CAR_TYPES[id].desc]), viewId, (k) => { RXG.view = cars.indexOf(k); rxgSetCar(k); });
-  $('rxgPick').textContent = viewId === rxCarId() ? 'Vybráno ✓' : 'Vybrat auto';
+  // rychlý závod: trať, soupeři, kola, kvalifikace
+  if (pg === 'race') {
+    pick($('rxList'), STAGES.filter((x) => x.rx).map((s) => {
+      const best = (saved.rxBest || {})[s.id], td = tracks[STAGES.indexOf(s)];
+      return [s.id, s.name.replace('Rallycross ', ''), `${(td.length / 1000).toFixed(2)} km${best ? ' · nejlépe ' + best + '.' : ''}`, (b) => { b.dataset.rx = s.id; b.insertAdjacentHTML('afterbegin', thumbSvg(td)); }];
+    }), rxTrack(), (k) => { saved.rxTrack = k; });
+    pick($('rxDiffList'), Object.entries(RX_DIFF).map(([k, d]) => [k, d.name, d.desc]), diff, (k) => { saved.rxDiff = k; });
+    pick($('rxLapsList'), RX_LAPS_OPT.map((n) => [n, `${n} kola`.replace('6 kola', '6 kol'), n === 3 ? 'krátký' : n === 4 ? 'jako MS' : 'dlouhý']), rxLapsSet(), (k) => { saved.rxLaps = k; });
+    pick($('rxQualiList'), [[true, 'Ano', '1 měřené kolo'], [false, 'Ne', 'start vzadu']], saved.rxQuali !== false, (k) => { saved.rxQuali = k; });
+    $('rxGoSub').textContent = `${st.name.replace('Rallycross ', '')} · ${kol}`; return;
+  }
   // pohár: obtížnost (každá má svůj pohár) a tratě po sobě, zamčené ztmavené
   pick($('rxCupDiff'), Object.entries(RX_DIFF).map(([k, d]) => [k, d.name, `★ ${rxCupTotal(k)}/${N * 3}`]), diff, (k) => { saved.rxDiff = k; });
   const grid = $('rxCupGrid'), sel = rxCupSel(diff); grid.innerHTML = '';
   RX_CUP().forEach((id, k) => {
     const s = STAGES.find((x) => x.id === id), td = tracks[STAGES.indexOf(s)], open = rxCupOpen(diff, k), pos = rxCupRes(diff)[id], stars = rxCupStars(pos);
     const b = document.createElement('button'); b.className = 'rxg-tile' + (open ? '' : ' locked'); b.dataset.cup = id; b.setAttribute('aria-pressed', String(open && id === sel));
-    b.innerHTML = `<span class="no">${String(k + 1).padStart(2, '0')}</span>${thumbSvg(td)}<b></b><span class="st">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></span><small>${pos ? 'nejlépe ' + pos + '. místo' : open ? 'ještě nejeto' : 'zamčeno'}</small>${open ? '' : '<span class="lock" aria-hidden="true">🔒</span>'}`;
+    b.innerHTML = `${thumbSvg(td)}<span class="no">${String(k + 1).padStart(2, '0')}</span><b></b><span class="st">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></span><small>${pos ? 'nejlépe ' + pos + '. místo' : open ? 'ještě nejeto' : 'zamčeno'}</small>${open ? '' : '<span class="lock" aria-hidden="true">🔒</span>'}`;
     b.querySelector('b').textContent = s.name.replace('Rallycross ', '');
     b.onclick = () => {
       if (!open) { const prev = STAGES.find((x) => x.id === RX_CUP()[k - 1]); $('rxCupHint').textContent = `Zamčeno: odemkne se za 1. nebo 2. místo na trati ${prev.name.replace('Rallycross ', '')}.`; $('rxCupHint').classList.add('warn'); return; }
-      saved.rxCupSel = id; persist(); rxgRender();
+      UIS.click(); saved.rxCupSel = id; persist(); rxgRender();
     };
     grid.appendChild(b);
   });
   const ss = STAGES.find((x) => x.id === sel);
   $('rxCupHint').classList.remove('warn');
   $('rxCupHint').textContent = rxCupOpenN(diff) < N ? 'Na začátku je odemčená jen první trať. Další se odemkne, když v té předchozí skončíš 1. nebo 2.' : rxCupTotal(diff) === N * 3 ? 'Pohár máš celý za tři hvězdy. Zkus těžší soupeře!' : 'Všechny tratě odemčené – vylepši umístění na hvězdy.';
-  $('rxCupGoSub').textContent = `${String(RX_CUP().indexOf(sel) + 1).padStart(2, '0')} · ${ss.name.replace('Rallycross ', '')} · ${rxLapsSet()} kola`.replace('6 kola', '6 kol');
+  $('rxCupGoSub').textContent = `${String(RX_CUP().indexOf(sel) + 1).padStart(2, '0')} · ${ss.name.replace('Rallycross ', '')} · ${kol}`;
 }
-function rxgPage(p) {
-  if (p === 'cars') RXG.view = Math.max(0, RX_CARS().indexOf(rxCarId()));
-  if (RXG.page === 'cars' && p !== 'cars') rxgSetCar(rxCarId());   // bez výběru se vrátí vybrané auto
-  RXG.page = p; rxgRender();
-}
+function rxgPage(p) { RXG.page = p === 'cup' ? 'cup' : 'race'; rxgRender(); }
 function rxgZbourej() { if (RXG.scene && !RXG.on) { salKonec(); disposeGroup(RXG.scene); RXG.scene = null; } }
 function rxgClose(toMenu = true) {
   if (!RXG.on && $('rxModal').hidden && $('garage').hidden) { if (!toMenu) rxgZbourej(); return; }
@@ -25529,20 +25434,14 @@ function rxgClose(toMenu = true) {
   clearTimeout(rxgSetCar.t); RXG.car = null; RXG.carId = RXG.naPodiu = null; LAK.gar = null; dilnaKonec();
   if (toMenu && G.mode === 'menu') { overlay.menu.hidden = false; renderMenu(); }
 }
-// otevření garáže (z hlavního menu, po závodě i po ukončení jízdy)
-function openRx(page = 'hub') {
+// otevření rallycrossu (z hlavního menu, po závodě i po ukončení jízdy): stejný salon jako garáž
+function openRx(page = 'cup') {
   if (G.navrat) return;
-  G.rxCup = null;
-  if (RXG.mode === 'garage') rxgClose(false);
-  RXG.mode = 'rx'; RXG.page = page; RXG.view = Math.max(0, RX_CARS().indexOf(rxCarId())); RXG.spin = 0.35;
+  G.rxCup = null; GAR.zpet = null; const id = rxCarId(), zGaraze = RXG.on && RXG.mode === 'garage';
+  LAK.gar = GAR.id = id; RXG.mode = 'rx'; $('garage').hidden = true;
   overlay.menu.hidden = true; overlay.hud.hidden = true; overlay.touch.hidden = true;
-  $('rxModal').hidden = false; rxgLayout();
-  if (RXG.scene && RXG.znak !== 'RX') rxgZbourej(); if (!RXG.scene) { rxgScene(); RXG.znak = 'RX'; }
-  RXG.on = true;
-  rxgSetCar(rxCarId());
-  rxgRender();
-  // na telefonu v režimu celé obrazovky se zkusí zamknout na šířku (jinak menu otočí CSS)
-  try { if (IS_TOUCH && document.fullscreenElement && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* nic */ }
+  salonPostav(); RXG.on = true; RXG.drag = null; RXG.turn.rotation.y = 0; if (!zGaraze || !GAR.orb) GAR.orb = { yaw: 0.8, pitch: 0.2, z: 1, idle: performance.now(), tYaw: null };
+  $('rxModal').hidden = false; RXG.carId = null; rxgSetCar(id); rxgPage(page); dilnaHudba(true);
 }
 function rxgStart(id, cup) {
   rxgClose(false);
@@ -25552,32 +25451,8 @@ function rxgStart(id, cup) {
 $('bRx').onclick = () => openRx();
 $('rxGo').onclick = () => rxgStart(rxTrack(), false);
 $('rxCupGo').onclick = () => rxgStart(rxCupSel(rxDiff()), true);
-$('rxClose').onclick = () => { if (RXG.page !== 'hub') rxgPage('hub'); else rxgClose(); };
-$('rxgCupB').onclick = () => rxgPage('cup');
-$('rxgRaceB').onclick = () => rxgPage('race');
-$('rxgCarB').onclick = () => rxgPage('cars');
-$('rxgShopB').onclick = () => { saved.shopSel = rxCarId(); persist(); openShop(); };
-{
-  const step = (d) => { const cars = RX_CARS(); RXG.view = (RXG.view + d + cars.length) % cars.length; rxgSetCar(cars[RXG.view]); rxgRender(); };
-  $('rxgPrev').onclick = () => step(-1); $('rxgNext').onclick = () => step(1);
-  $('rxgPick').onclick = () => { saved.rxCar = RX_CARS()[RXG.view]; persist(); rxgPage('hub'); };
-  // otáčení auta tažením po volném místě garáže
-  const inEl = $('rxgIn');
-  inEl.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .rxg-stats, .rxg-panel')) return; RXG.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; });
-  inEl.addEventListener('pointermove', (e) => {
-    const D = RXG.drag; if (!D || D.id !== e.pointerId || !RXG.turn) return;
-    const dx = RXG.rot ? e.clientY - D.y : e.clientX - D.x, now = performance.now(), dtt = Math.max(1, now - D.t) / 1000;
-    RXG.turn.rotation.y += dx * 0.012; RXG.spin = clamp((dx * 0.012) / dtt, -6, 6); D.x = e.clientX; D.y = e.clientY; D.t = now;
-  });
-  const up = (e) => { if (RXG.drag && RXG.drag.id === e.pointerId) RXG.drag = null; };
-  inEl.addEventListener('pointerup', up); inEl.addEventListener('pointercancel', up);
-  document.addEventListener('keydown', (e) => {
-    if (!RXG.on || $('rxModal').hidden) return;
-    if (e.code === 'Escape') { e.preventDefault(); $('rxClose').click(); }
-    else if (RXG.page === 'cars' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); step(e.code === 'ArrowLeft' ? -1 : 1); }
-    else if (RXG.page === 'cars' && e.code === 'Enter') { e.preventDefault(); $('rxgPick').click(); }
-  });
-}
+$('rxClose').onclick = () => { UIS.click('back'); rxgClose(); };
+for (const b of $('rxgTabs').children) b.onclick = () => { if (b.dataset.t === 'shop') { openGarage(rxCarId(), 'rx'); return; } UIS.click(); rxgPage(b.dataset.t); };
 // ---------------------------------------------------------------- úspěchy a trofeje
 // Úspěchy se plní během hraní (dojetí etapy, medaile, počasí, skoky, smyky, kilometry, Velká cena, kariéra…).
 // Každý má odměnu: peníze, novou barvu laku (dílna), nový polep (dílna) nebo design helmy jezdce (síň trofejí).
@@ -27036,7 +26911,7 @@ $('bShopAll').onclick = () => {
 $('bShopX').onclick = () => $('bShopClose').click();
 $('bShopClose').onclick = () => {
   $('shopModal').hidden = true; shopPrev.queue.length = 0;   // nedokreslené náhledy se zahodí (za jízdy by brzdily hru)
-  if (RXG.on && RXG.mode === 'rx') { RXG.carId = null; rxgSetCar(RXG.page === 'cars' ? RX_CARS()[RXG.view] : rxCarId()); rxgRender(); }   // garáž rallycrossu: nové úpravy a barva
+  if (RXG.on && RXG.mode === 'rx') { RXG.carId = null; rxgSetCar(rxCarId()); rxgRender(); }   // garáž rallycrossu: nové úpravy a barva
 };
 $('bShop').onclick = () => openShop();
 $('bSetup').onclick = () => openSetup();
@@ -29035,14 +28910,15 @@ function salonPredem() {
   if (RXG.on || RXG.scene || qLowish() || (navigator.deviceMemory || 4) < 4 || window.__rallySvet) return;
   try { salonPostav(); const sc = RXG.scene, id = CAR_TYPES[saved.car] ? saved.car : 'hatch'; rxgPriprav(id, () => RXG.scene === sc && !RXG.on).catch(() => {}).then(() => lehkeVse(id)); } catch (e) { console.error('salon', e); }
 }
-function openGarage(id) {
-  if (!BOOT.ok) { poBootu(() => { overlay.loading.hidden = true; openGarage(id); }); return; }
+// zpet = 'rx': dílna otevřená z rallycrossu, šipka zpět a výběr auta se vrací tam
+function openGarage(id, zpet = null) {
+  if (!BOOT.ok) { poBootu(() => { overlay.loading.hidden = true; openGarage(id, zpet); }); return; }
   UIS.click('main');
-  if (RXG.on) rxgClose(false);
+  const zRx = zpet === 'rx' && RXG.on && RXG.mode === 'rx'; GAR.zpet = zpet; if (zRx) $('rxModal').hidden = true; else if (RXG.on) rxgClose(false);
   GAR.id = CAR_TYPES[id] ? id : CAR_TYPES[saved.car] ? saved.car : 'hatch';
   LAK.gar = GAR.id; overlay.menu.hidden = true; overlay.hud.hidden = true; overlay.touch.hidden = true;
   salonPostav();
-  RXG.mode = 'garage'; RXG.on = true; RXG.rot = false; RXG.drag = null; RXG.turn.rotation.y = 0;
+  RXG.mode = 'garage'; RXG.on = true; RXG.drag = null; RXG.turn.rotation.y = 0;
   GAR.orb = { yaw: 0.8, pitch: 0.2, z: 1, idle: performance.now(), tYaw: null };
   $('garage').hidden = false;
   RXG.carId = null; rxgSetCar(GAR.id);
@@ -29096,12 +28972,12 @@ function dilnaKrok() {
   }
 }
 function dilnaMotor(id) {   // motor vybraného auta: jednou zaturuje a ztichne; při rychlém přepínání se ozve až to poslední
-  clearTimeout(DILNA.m); DILNA.m = setTimeout(() => { if ($('garage').hidden) return; UIS.rev(!!CAR_TYPES[id].formula, id); const c = audioCtx(); if (DILNA.g && c) { const p = DILNA.g.gain, t = c.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(0.16, t, 0.08); p.setTargetAtTime(0.5, t + 1.7, 0.5); } }, 160);
+  clearTimeout(DILNA.m); DILNA.m = setTimeout(() => { if ($('garage').hidden && $('rxModal').hidden) return; UIS.rev(!!CAR_TYPES[id].formula, id); const c = audioCtx(); if (DILNA.g && c) { const p = DILNA.g.gain, t = c.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(0.16, t, 0.08); p.setTargetAtTime(0.5, t + 1.7, 0.5); } }, 160);
 }
 function dilnaTlacitko() { const b = $('garMusic'); if (b) { const on = saved.garMusic !== false && saved.sound; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Vypnout hudbu' : 'Zapnout hudbu'; b.onclick = () => { if (!saved.sound) { toast('Zvuk je vypnutý v nastavení', 1.6); return; } saved.garMusic = saved.garMusic === false; persist(); dilnaHudba(true); }; } }
 function dilnaKonec() { if (!hudbaHraje()) dilnaHudba(false); clearTimeout(DILNA.m); if (GAR.dluh) { GAR.dluh = false; if (car3d && !G.gp) setLiveryKlid(saved.livery); } }
 // v menu i v garáži hraje jen hudba: zvuky auta (motor, štěrk, výfuk) z ukázkové jízdy za menu jsou umlčené
-const hudbaHraje = () => G.mode === 'menu' || !$('garage').hidden;
+const hudbaHraje = () => G.mode === 'menu' || !$('garage').hidden || !$('rxModal').hidden;
 function menuZvuk() {
   const m = G.mode === 'menu', c = Sound.ctx; if (c && Sound.brana && Sound.ticho !== m) { Sound.ticho = m; Sound.brana.gain.setTargetAtTime(m ? 0 : 1, c.currentTime, m ? 0.12 : 0.03); if (m) Sound.silence(); }
   const lze = saved.sound && saved.garMusic !== false && navigator.userActivation && navigator.userActivation.hasBeenActive; lobbyHudba(!!(lze && vLobby() && !document.hidden));
@@ -29178,7 +29054,7 @@ function garRender() {
     };
     list.appendChild(row);
   }
-  $('garPick').textContent = saved.car === id ? 'Jedeš s tímhle autem ✓' : 'Jet s tímhle autem';
+  $('garPick').textContent = GAR.zpet === 'rx' ? 'Jet s ním rallycross' : saved.car === id ? 'Jedeš s tímhle autem ✓' : 'Jet s tímhle autem';
 }
 // garáž, záložka Malování: každá změna se hned uloží jako Vlastní lak a auto se přebarví (s malým zpožděním, ať se
 // při tahání barevným kolem model nepřestavuje stokrát za sekundu)
@@ -29316,12 +29192,11 @@ function garBuy(itemId) {
   if (GAR_FOCUS[itemId] != null) GAR.orb.tYaw = GAR_FOCUS[itemId];   // kamera se natočí k novému dílu
   garRebuild(); garRender();
 }
-$('garBack').onclick = () => { UIS.click('back'); rxgClose(true); };
-$('garPick').onclick = () => { const ct = CAR_TYPES[GAR.id]; if (carLocked(GAR.id)) { toast(carLockText(GAR.id), 2.4); return; } if (saved.car !== GAR.id) { useCar(GAR.id); toast(`Jedeš s autem ${ct.name}`, 1.6); } garRender(); };
+$('garBack').onclick = () => { UIS.click('back'); if (GAR.zpet === 'rx') openRx(RXG.page); else rxgClose(true); };
+$('garPick').onclick = () => { const ct = CAR_TYPES[GAR.id]; if (carLocked(GAR.id)) { toast(carLockText(GAR.id), 2.4); return; } if (GAR.zpet === 'rx') { if (ct.formula) { toast('Formule rallycross nejezdí', 2); return; } saved.rxCar = GAR.id; persist(); openRx(RXG.page); return; } if (saved.car !== GAR.id) { useCar(GAR.id); toast(`Jedeš s autem ${ct.name}`, 1.6); } garRender(); };
 for (const b of $('garTabs').children) b.onclick = () => { UIS.click(); GAR.tab = b.dataset.t; garRender(); };
 {
-  const el = $('garage'), ptr = new Map();
-  let pinch = 0;
+  let pinch = 0; const ptr = new Map(); for (const el of [$('garage'), $('rxModal')]) {
   el.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button, .gar-panel, .gar-cars, .gar-top')) return;
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); RXG.drag = { id: e.pointerId };
@@ -29336,10 +29211,10 @@ for (const b of $('garTabs').children) b.onclick = () => { UIS.click(); GAR.tab 
   });
   const up = (e) => { const P = ptr.get(e.pointerId); if (P && GAR.place && e.type === 'pointerup' && ptr.size === 1 && Math.hypot(e.clientX - P.x0, e.clientY - P.y0) < 12) garPlaceAt(e.clientX, e.clientY); ptr.delete(e.pointerId); if (!ptr.size) RXG.drag = null; pinch = 0; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('wheel', (e) => { if (!GAR.orb || e.target.closest('.gar-panel, .gar-cars')) return; e.preventDefault(); GAR.orb.z = clamp(GAR.orb.z * (1 + e.deltaY * 0.0012), 0.55, 1.5); GAR.orb.idle = performance.now(); }, { passive: false });
+  el.addEventListener('wheel', (e) => { if (!GAR.orb || e.target.closest('.gar-panel, .gar-cars')) return; e.preventDefault(); GAR.orb.z = clamp(GAR.orb.z * (1 + e.deltaY * 0.0012), 0.55, 1.5); GAR.orb.idle = performance.now(); }, { passive: false }); }
   document.addEventListener('keydown', (e) => {
-    if ($('garage').hidden || !GAR.orb) return;
-    if (e.code === 'Escape') { e.preventDefault(); $('garBack').click(); }
+    const rx = !$('rxModal').hidden; if (($('garage').hidden && !rx) || !GAR.orb) return;
+    if (e.code === 'Escape') { e.preventDefault(); $(rx ? 'rxClose' : 'garBack').click(); }
     else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); GAR.orb.yaw += e.code === 'ArrowLeft' ? 0.25 : -0.25; GAR.orb.idle = performance.now(); }
     else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); GAR.orb.pitch = clamp(GAR.orb.pitch + (e.code === 'ArrowUp' ? 0.12 : -0.12), 0.03, 1.2); }
   });
@@ -33137,9 +33012,8 @@ function isleAsphTex() {
   t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = MAX_ANISO; return (isleAsphT = t);
 }
 // cesta rally etapy ze stejných skenů jako na ostrově (st.cesta: t = sken, sat, tint, jas); chybí-li sken, vrátí null
-const cestaKlic = (t) => (t === 'snih' && brZap() && PHOTO.br_csnih_d && PHOTO.br_csnih_n ? 'br_csnih_' : 'cesta_' + t + '_');   // Brutal: vyježděná cesta ve sněhu
 function rallyCestaTex(t, sat) {
-  const im = PHOTO[cestaKlic(t) + 'd']; if (!im) return null;
+  const im = PHOTO['cesta_' + t + '_d']; if (!im) return null;
   const c = canvasTex(im.width, im.height, (g, w, h) => {   // roztřepené kraje se podloží roztaženým středem, cesta je plná až ke krajnici
     g.drawImage(im, w * 0.14, 0, w * 0.72, h, 0, 0, w, h); g.drawImage(im, 0, 0, w, h); if (sat == null) return;
     const d = g.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; for (let k = 0; k < 3; k++) a[i + k] = l + (a[i + k] - l) * sat; } g.putImageData(d, 0, 0);
@@ -33149,7 +33023,7 @@ function rallyCestaTex(t, sat) {
 function rallyCestaMat(st) {
   const C = st.cesta; if (!C) return null; const asf = C.t === 'silnice', map = asf ? isleAsphTex() : rallyCestaTex(C.t, C.sat); if (!map) return null;
   const ry = asf ? 1 : st.circuit ? 1 : ROAD_TEX_LEN / (2 * HW * 2.2); if (!asf) map.repeat.set(1, ry);
-  const o = { map, normalMap: photoTex(asf ? 'silnice_n' : cestaKlic(C.t) + 'n', false, 1, asf ? 2 : ry), color: new T.Color(C.tint || '#ffffff').multiplyScalar(C.jas || 1) };
+  const o = { map, normalMap: photoTex(asf ? 'silnice_n' : 'cesta_' + C.t + '_n', false, 1, asf ? 2 : ry), color: new T.Color(C.tint || '#ffffff').multiplyScalar(C.jas || 1) };
   return asf || Q().ttex ? new T.MeshStandardMaterial({ ...o, normalScale: new T.Vector2(1.2, 1.2), roughness: asf ? 0.85 : C.t === 'snih' ? 0.8 : 0.95, metalness: 0, envMapIntensity: asf ? 1 : 0.4 }) : new T.MeshLambertMaterial(o);
 }
 // kotouč povrchu na konci cesty (křižovatka polních cest, sníh, písek): dvakrát přes sebe pootočený střed cesty, kraj do ztracena
@@ -34152,7 +34026,6 @@ function updateTreeLod() {
   if (W.trava) { if (!treeLodAt) W.trava.znovu(); W.trava.obnov(camera); }
   if (W.group.userData.brutal) W.group.userData.brutal.obnov(camera);
   if (W.group.userData.rostliny) W.group.userData.rostliny.obnov(camera);
-  if (W.group.userData.mlha) W.group.userData.mlha.obnov(camera);
   if (treeLodAt && Math.hypot(cx - treeLodAt[0], cz - treeLodAt[1]) < 6 && treeLodAt[2] === RQ) return;
   treeLodAt = [cx, cz, RQ];
   for (const t of W.treeLod) {
