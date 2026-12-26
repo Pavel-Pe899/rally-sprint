@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my47tm21';
+window.__BUILD = 'my48urcy';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -2228,6 +2228,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <p class="label">Grafika</p>
     <div class="toggles">
         <button class="tog" id="tQuality">Grafika: <b id="tQualityVal"></b></button>
+        <button class="tog" id="tStromy">Stromy: <b id="tStromyVal"></b></button>
         <button class="tog" id="tAutoQ"><i></i>Automatické snižování grafiky</button>
         <button class="tog" id="tUiSnd"><i></i>Zvuk tlačítek</button>
         <button class="tog" id="tGpuHelp">Jak hrát na výkonné grafické kartě…</button>
@@ -5825,7 +5826,11 @@ const LES_VPRED = { ultra: [520, 560, 160], high: [440, 400, 110], mid: [360, 26
 // Původní stromy od vinish.dev beze změny (tools/stromy-original.mjs → assets/stromy-puvodni). Kreslí se nejbližší z nich, dokud se vejdou
 // do rozpočtu trojúhelníků: [rozpočet, nejdál m]. Za nimi jsou zjednodušené sítě stejných stromů.
 let STROMY_P = {"bambus":"data/strom-bambus.js?v=610500db","bobule":"data/strom-bobule.js?v=e1f55db8","borov_z":"data/strom-borov_z.js?v=a5bfa597","broskev":"data/strom-broskev.js?v=59ba6a1c","buk":"data/strom-buk.js?v=eb3c7e74","buk_p":"data/strom-buk_p.js?v=1ed7a395","cane":"data/strom-cane.js?v=ef440787","cerv":"data/strom-cerv.js?v=dea3a51c","citron":"data/strom-citron.js?v=bf580c7d","datle":"data/strom-datle.js?v=bf2605de","dub":"data/strom-dub.js?v=3d066da0","dub_p":"data/strom-dub_p.js?v=703f01d2","fik":"data/strom-fik.js?v=bf89f9f8","hrusen":"data/strom-hrusen.js?v=8c1a1f1b","jalovec":"data/strom-jalovec.js?v=53f4222e","jasan":"data/strom-jasan.js?v=6f138cbf","jedle_g":"data/strom-jedle_g.js?v=297c3cd5","jedle_m":"data/strom-jedle_m.js?v=798bdf60","jedle_z":"data/strom-jedle_z.js?v=50276d15","jilm":"data/strom-jilm.js?v=d75042d1","kere_p":"data/strom-kere_p.js?v=d5dea157","kokos":"data/strom-kokos.js?v=b519817c","lipa":"data/strom-lipa.js?v=7b23e084","platan":"data/strom-platan.js?v=8e85f9e3","pomeranc":"data/strom-pomeranc.js?v=4e344900","smrk":"data/strom-smrk.js?v=57427135","smrk_z":"data/strom-smrk_z.js?v=4c596326","suchy":"data/strom-suchy.js?v=0a198112","svestka":"data/strom-svestka.js?v=9144ce47","topol":"data/strom-topol.js?v=05d2ed21","tresen":"data/strom-tresen.js?v=3e078877","vejir":"data/strom-vejir.js?v=f01568f2","vrba":"data/strom-vrba.js?v=91c0d3f2","zimostraz":"data/strom-zimostraz.js?v=93ea0b5d"};
-const LES_PUVODNI = { ultra: [1700000, 150], high: [850000, 115], mid: [450000, 85], low: [200000, 60], verylow: [90000, 40], potato: [36000, 26] };
+// Nastavení „Stromy“: detailně = původní modely už od startu, nejdřív u silnice před autem, a podrobné sítě s kůrou daleko do krajiny;
+// jednoduše = původní ani podrobné sítě se vůbec nestahují ani nekreslí. [rozpočet, nejdál m, násobek dálky s kůrou, násobek dálky hrubší sítě]
+const LES_DETAIL = { ultra: [2400000, 220, 3, 1.5], high: [1300000, 180, 3.2, 1.5], mid: [700000, 140, 3.6, 1.5], low: [300000, 90, 2, 1.4], verylow: [130000, 60, 1.8, 1.3], potato: [50000, 36, 1.6, 1.2] };
+const lesDetail = () => saved.stromy !== 'jednoduse';
+const LES_SILA = { v: 1, fps: 0, konec: false };   // když hra nestíhá, detailních stromů ubude (perfCheck), 1 = plný počet
 const PUV = new Map(), PUV_ID = (id) => (id === 'zimostraz_z' || id === 'sakura' ? null : id);
 function puvodniStrom(id) {
   id = PUV_ID(id); if (!id || typeof STROMY_P !== 'object' || !STROMY_P[id]) return Promise.resolve(null);
@@ -6019,24 +6024,34 @@ function buildLes(group, list, terrainAt, noc) {
     ao.count = 0; ao.frustumCulled = false; ao.renderOrder = 1; ao.instanceMatrix.setUsage(T.DynamicDrawUsage); group.add(ao);
   }
   // původní stromy se připojí, jakmile jsou stažené; stín za ně hází hrubší síť
-  const PR = LES_PUVODNI[saved.quality] || LES_PUVODNI.mid, puv = { r2: PR[1] * PR[1], l: [], O: new Uint8Array(n) };
-  const gp = new T.Group(); group.add(gp);
-  let zruseno = false; (davky[0].far || davky[0].mid || davky[0].near[0]).geometry.addEventListener('dispose', () => { zruseno = true; });   // trať skončila dřív, než se stromy stáhly
+  const PR = LES_DETAIL[saved.quality] || LES_DETAIL.mid, puv = { r2: PR[1] * PR[1], l: [], O: new Uint8Array(n) };
+  let zruseno = false, detail = null, last = null, gp = null; (davky[0].far || davky[0].mid || davky[0].near[0]).geometry.addEventListener('dispose', () => { zruseno = true; });   // trať skončila dřív, než se stromy stáhly
   for (const k of PUV.keys()) if (!ids.includes(k)) PUV.delete(k);   // stromy jiných tratí nedržet v paměti
-  const puvodni = Promise.all(ids.map(async (id, k) => {
-    await new Promise((r) => setTimeout(r, 350)); if (zruseno) return;   // při rychlém přepínání tratí se stromy ani nezačnou stahovat
-    const S = await puvodniStrom(id); if (!S || zruseno) return; const d = davky[k], cap = Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [] };
-    for (const q of S.casti) { const im = davka(q.g, puvodniMat(q), cap, o.ims[0], gp); im.instanceColor = null; im.castShadow = false; im.receiveShadow = stinit && qHighish(); o.ims.push(im); }
-    return [d, o];
-  })).then(async (L) => {   // shadery a textury předem na pozadí, stromy se vymění, až je vše hotové
-    L = L.filter(Boolean); if (!L.length || zruseno) return; await pripravAuto(gp, camera, scene); for (const [d, o] of L) d.puv = o; last = null;
-  });
-  const f = new T.Vector3(), pryc = [], V = new Uint8Array(n), vpred = [], KER = ids.map((id) => !!typy[id].ker); let last = null;
+  function pripojPuvodni() {
+    const g0 = gp = new T.Group(), pryc0 = () => zruseno || gp !== g0; group.add(g0); les.hotovo = false;
+    return Promise.all(ids.map(async (id, k) => {
+      await new Promise((r) => setTimeout(r, 350)); if (pryc0()) return;   // při rychlém přepínání tratí se stromy ani nezačnou stahovat
+      const S = await puvodniStrom(id); if (!S || pryc0()) return; const d = davky[k], cap = Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [] };
+      for (const q of S.casti) { const im = davka(q.g, puvodniMat(q), cap, o.ims[0], g0); im.instanceColor = null; im.castShadow = false; im.receiveShadow = stinit && qHighish(); o.ims.push(im); }
+      return [d, o];
+    })).then(async (L) => {   // shadery a textury předem na pozadí, stromy se vymění, až je vše hotové
+      L = L.filter(Boolean); if (!L.length || pryc0()) return; await pripravAuto(g0, camera, scene); if (pryc0()) return; for (const [d, o] of L) d.puv = o; last = null;
+    }).finally(() => { if (gp === g0) les.hotovo = true; });
+  }
+  // přepnutí v nastavení platí hned, i pro mapu v paměti
+  function rezim() {
+    detail = lesDetail(); last = null;
+    if (detail) { les.puvodni = pripojPuvodni(); return; }
+    les.hotovo = true; les.puvodni = Promise.resolve(); for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0; for (const d of davky) d.puv = null;
+    if (gp) { const g0 = gp; gp = null; group.remove(g0); g0.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); o.dispose(); } }); for (const id of ids) PUV.delete(id); }
+  }
+  const f = new T.Vector3(), pryc = [], V = new Uint8Array(n), vpred = [], KER = ids.map((id) => !!typy[id].ker);
   const nahrat = (im, k) => { im.count = k; im.visible = k > 0; if (k) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, k * 16); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) { im.instanceColor.clearUpdateRanges(); im.instanceColor.addUpdateRange(0, k * 3); im.instanceColor.needsUpdate = true; } } };
   const les = {
-    pocet: n, davky, ao, kreslit: 0, puvodni, stiny,
+    pocet: n, davky, ao, kreslit: 0, puvodni: null, hotovo: false, stiny,
     // Výběr stromů kolem kamery. Přepočítá se po pěti metrech nebo po otočení o pár stupňů, jindy hned skončí.
     obnov(cam, dozadu, mlha, trat) {
+      if (detail !== lesDetail()) rezim();
       cam.getWorldDirection(f); const fl = Math.hypot(f.x, f.z), cx = cam.position.x, cz = cam.position.z, fx = fl > 0.05 ? f.x / fl : 0, fz = fl > 0.05 ? f.z / fl : 0, fov = cam.fov;
       if (last && (cx - last[0]) ** 2 + (cz - last[1]) ** 2 < 25 && fx * last[2] + fz * last[3] > 0.9945 && Math.abs(fov - last[4]) < 4 && last[5] === dozadu && Math.abs(mlha - last[6]) < 20 && (!stinit || (sun.target.position.x - last[7]) ** 2 + (sun.target.position.z - last[8]) ** 2 < 36)) return false;
       if (typeof trat === 'function') trat = trat();
@@ -6047,13 +6062,6 @@ function buildLes(group, list, terrainAt, noc) {
       // strom v záběru (o + rez metrů kolem kužele); zrcátko vidí i dozadu
       const zab = (j, dx, dz, d2, rez) => { if (vse || d2 < 100 || (dozadu && d2 < 28900)) return true; const a = dx * fx + dz * fz; return Math.sqrt(Math.max(0, d2 - a * a)) * co - a * si < RS[j] + rez; };
       for (const d of davky) { d.n = d.m = d.f = d.ns = 0; if (d.puv) d.puv.n = 0; }
-      for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0;
-      for (const b of cells) {
-        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > PR[1] + 34) continue;
-        if (bd > 72) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd))) continue; }
-        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || DAL[j]) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2) continue; if (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j])) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : 1), j]); }
-      }
-      puv.l.sort((a, b) => a[0] - b[0]); { let zb = PR[0], k = 0; for (; k < puv.l.length; k++) { const j = puv.l[k][1], o = davky[TY[j]].puv; if (o.tr > zb) break; if (o.n >= o.cap) continue; zb -= o.tr; puv.O[j] = 1; const a = o.ims[0].instanceMatrix.array, u = o.n++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; } puv.l.length = k; }
       // trat = body silnice před autem (po 12 m): stromy kolem nich jsou podrobné dřív, než k nim auto dojede
       for (const j of vpred) V[j] = 0; vpred.length = 0;
       if (trat) {
@@ -6067,7 +6075,15 @@ function buildLes(group, list, terrainAt, noc) {
           }
         }
       }
-      const usp = trat && trat.length ? 0.55 : 1;   // mimo okolí silnice stačí podrobné stromy na 3/4 vzdálenosti (0,55 ≈ 0,74²)
+      for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0;
+      if (detail) for (const b of cells) {
+        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > PR[1] + 34) continue;
+        if (bd > 72) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd))) continue; }
+        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || DAL[j]) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2) continue; if (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j])) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : V[j] ? 0.4 : 1), j]); }
+      }
+      puv.l.sort((a, b) => a[0] - b[0]); { let zb = PR[0] * LES_SILA.v, k = 0; for (; k < puv.l.length; k++) { const j = puv.l[k][1], o = davky[TY[j]].puv; if (o.tr > zb) break; if (o.n >= o.cap) continue; zb -= o.tr; puv.O[j] = 1; const a = o.ims[0].instanceMatrix.array, u = o.n++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; } puv.l.length = k; }
+      const bk = detail ? (PR[2] * LES_SILA.v) ** 2 : 0, rk = detail ? PR[3] ** 2 : 1;   // jednoduché stromy: s kůrou žádný
+      const usp = (trat && trat.length ? 0.55 : 1) * rk;   // mimo okolí silnice stačí podrobné stromy na 3/4 vzdálenosti (0,55 ≈ 0,74²)
       for (const b of cells) {
         const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > kc) continue; const st = stinit && bd < stinR;
         if (bd > 72 && !st) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd)) && !(dozadu && bd < 170)) continue; if (OBZOR.skryto(b.x, b.top, b.z, 36)) continue; }
@@ -6076,7 +6092,7 @@ function buildLes(group, list, terrainAt, noc) {
           if (st && !DAL[j] && d.ns < d.cap && d.stin.length && d2 < d.R2 && zab(j, dx, dz, d2, 5 + (YH[j] - cam.position.y + 6) * dst) && STIN_BOX.ma(X[j], (M[j * 16 + 13] + YH[j]) / 2, Z[j], RS[j] + Math.abs(YH[j] - M[j * 16 + 13]) / 2)) { const a = d.stin[0].instanceMatrix.array, u = d.ns++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; }
           if (!puv.O[j] && (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j]))) continue;
           if (puv.O[j]) { celkem++; if (ao && d2 < ao2 && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[j * 16 + c]; } continue; }
-          const sit = !DAL[j] && (V[j] || d2 < d.R2 * usp), blizko = sit && (d2 < d.B2 * (V[j] === 2 ? 2.6 : V[j] ? 1.7 : 1) || !d.mid) && d.n < d.cap, str = !blizko && sit && d.mid && d.m < d.cap, im = blizko ? d.near[0] : str ? d.mid : d.far; if (!im) continue;
+          const sit = !DAL[j] && (V[j] || d2 < d.R2 * usp), blizko = sit && (d2 < d.B2 * bk * (V[j] === 2 ? 2.6 : V[j] ? 1.7 : 1) || !d.mid) && d.n < d.cap, str = !blizko && sit && d.mid && d.m < d.cap, im = blizko ? d.near[0] : str ? d.mid : d.far; if (!im) continue;
           if (im === d.far && d.f >= d.fcap) continue;
           const k = blizko ? d.n++ : str ? d.m++ : d.f++, im16 = im.instanceMatrix.array, ic = im.instanceColor.array, o = k * 16, s = j * 16;
           for (let c = 0; c < 16; c++) im16[o + c] = M[s + c];
@@ -6107,7 +6123,7 @@ function buildLes(group, list, terrainAt, noc) {
     },
     vrat() { for (const [j, d, x] of pryc) { DAL[j] = d; X[j] = x; } pryc.length = 0; last = null; },
   };
-  return les;
+  rezim(); return les;
 }
 
 // ================================================================ domy z fotek
@@ -16022,6 +16038,7 @@ function* pripravMapu(S) {
     const cached = WCACHE.get(idx); WCACHE.delete(idx);
     if (cached && cached.src === tracks[idx]) W = cached;
     else { if (cached) disposeGroup(cached.group); W = null; S.W = yield* stavbaSveta(tracks[idx]); yield; W = S.W; if (W.td.st.mesto) { yield; mestoPostav(W); } kulPostav(W); vkPostav(W); W.fauna = buildFauna(W); W.src = tracks[idx]; }
+    Object.assign(LES_SILA, { v: 1, fps: 0, konec: false });
     W.cacheIdx = idx; W.fromCache = !!(cached && W === cached); treeLodAt = null; lt.push(performance.now());
     scene.add(W.group);
     G.sel = idx;
@@ -16071,6 +16088,11 @@ function* warmUpPo(S) {
   for (let i = 0; i < l.length && !S.naraz; i += 24) { const c = l.slice(i, i + 24); for (const o of c) o.layers.enable(V); camera.layers.set(V); try { warmUp(scene); } finally { camera.layers.mask = maska; for (const o of c) o.layers.disable(V); } yield; }
   for (const o of sv) o.layers.disable(V); if (S.naraz) warmUp(scene);
 }
+// Detailní stromy mají být hotové už na startu, ať se před očima nevyměňují. Při pomalém internetu se čeká nejvýš 4 s, zbytek se doplní za jízdy. Z hotové mapy v lobby se startuje hned (stromy se dotáhnou během odpočtu).
+function stromyPocka(then) {
+  const w = W; if (!w || !w.les || w.les.hotovo) { then(); return; }
+  overlay.loading.hidden = false; $('loadingText').textContent = 'Načítám detailní stromy'; Promise.race([w.les.puvodni, new Promise((ok) => setTimeout(ok, 4000))]).then(then, then);
+}
 function loadStage(idx, then) {
   if (!BOOT.ok) { poBootu(() => loadStage(idx, then)); return; }
   const tok = ++loadTok; G.loadIdx = idx;
@@ -16084,9 +16106,7 @@ function loadStage(idx, then) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (tok !== loadTok) return;   // mezitím přišel novější požadavek
     if (!stavbaPlati(idx)) stavbaNova(idx); STAVBA.naraz = true; while (!stavbaKrok()) { /* najednou */ }
-    overlay.loading.hidden = true;
-    if (tok === loadTok) G.loadIdx = null;
-    then && then();
+    stromyPocka(() => { if (tok !== loadTok) return; overlay.loading.hidden = true; G.loadIdx = null; then && then(); });
   }));
 }
 
@@ -28567,7 +28587,7 @@ function renderMenu() {
   tg('tFog', !!saved.rallyFog); tg('tTornado', saved.tornado !== false); tg('tAval', saved.avalanche !== false); tg('tUfo', saved.ufo !== false); tg('tQuake', saved.quake !== false); tg('tABS', !!saved.asABS); tg('tDmg', saved.damage !== false); tg('tESP', !!saved.asESP); tg('tLineC', !!saved.rlineCorners); tg('tRumble', saved.rumble !== false);
   tg('tVoice', saved.voice); tg('tSound', saved.sound); tg('tAuto', saved.autoGas); tg('tBrake', saved.autoBrake); tg('tGhost', saved.ghost); tg('tLine', saved.rline !== false); tg('tTilt', saved.tilt);
   renderVoiceInfo();
-  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false);
+  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = lesDetail() ? 'Detailní' : 'Jednoduché';
   $('tHandlingVal').textContent = HP().name;
   $('tTiltSensVal').textContent = (TILT_SENS[saved.tiltSens] || TILT_SENS.mid).n; $('tTiltDzVal').textContent = (TILT_DZ[saved.tiltDz] || TILT_DZ.mid).n; $('tMirrorVal').textContent = saved.mirror === false ? 'vypnuté' : 'zapnuté'; $('tPerfVal').textContent = PERF.on ? 'zapnutý (F8)' : 'vypnutý (F8)';
   $('tScaleVal').textContent = saved.paceScale === 'mild1' ? '1 rychlá · 6 ostrá (McRae)' : '1 ostrá · 6 rychlá';
@@ -28578,6 +28598,7 @@ $('tSound').onclick = () => { saved.sound = !saved.sound; Sound.setOn(saved.soun
 $('tAuto').onclick = () => { saved.autoGas = !saved.autoGas; persist(); renderMenu(); };
 $('tBrake').onclick = () => { saved.autoBrake = !saved.autoBrake; persist(); renderMenu(); };
 $('tGhost').onclick = () => { saved.ghost = !saved.ghost; persist(); renderMenu(); };
+$('tStromy').onclick = () => { saved.stromy = lesDetail() ? 'jednoduse' : 'detail'; LES_SILA.v = 1; LES_SILA.konec = false; persist(); treeLodAt = null; renderMenu(); toast(lesDetail() ? 'Stromy: detailní, jak byly vymodelované' : 'Stromy: jednoduché, detailní se vůbec nenačítají (nejrychlejší)', 2.4); };
 $('tUiSnd').onclick = () => { saved.uiSound = saved.uiSound === false; persist(); renderMenu(); UIS.pressT = 0; UIS.click('tap'); };
 $('tAutoQ').onclick = () => { saved.autoQ = saved.autoQ === false; persist(); renderMenu(); toast(saved.autoQ ? 'Automatické snižování grafiky: ON – sníží se, když hra nestíhá' : 'Automatické snižování grafiky: OFF – grafika i rozlišení zůstanou, jak je nastavíš', 2); };
 if (saved.battery) { saved.battery = false; persist(); }   // úspora baterie (30 FPS) zrušena: hra vždy běží co nejvíc snímků za sekundu
@@ -33705,7 +33726,13 @@ function perfCheck(dt, now) {
     // Rozlišení se přizpůsobí hned podle toho, kolik snímků chybí (krok −5 až −18 %), aby jízda zůstala plynulá; detaily se nemění a pod 62 % nejde.
     // Když krok nepomohl (brzdí procesor nebo displej jede na 30 Hz), vrátí se zpátky a víc se nezkouší.
     const full = Math.min(window.devicePixelRatio || 1, Q().pr);
-    if (saved.autoQ !== false && G.mode === 'race' && G.phase === 'run' && !prPending) {
+    // nejdřív ubude detailních stromů v dálce (na pohled skoro nic), teprve potom rozlišení; když to nepomohlo, stromy se vrátí
+    const LS = LES_SILA; let stromy = false;
+    if (saved.autoQ !== false && G.mode === 'race' && G.phase === 'run' && W.les && lesDetail() && !LS.konec && !prTry) {
+      if (LS.fps && LS.v <= 0.36) { LS.konec = true; if (fps < LS.fps * 1.05) { LS.v = 1; W.les.znovu(); } }
+      else if (fps < 52) { if (!LS.fps) LS.fps = fps; LS.v = Math.max(0.35, LS.v * 0.7); W.les.znovu(); stromy = true; }
+    }
+    if (saved.autoQ !== false && G.mode === 'race' && G.phase === 'run' && !prPending && !stromy) {
       if (prTry && now - prDropAt > 1700) { if (fps < prTry.fps * 1.03) { prPending = prTry.pr; prDrops = 99; prDropAt = now; } prTry = null; }
       else if (!prTry && prDrops < 6 && fps < 52 && now - prDropAt > 1700 && pixelRatio > full * 0.625) {
         prTry = { fps, pr: pixelRatio }; prPending = Math.max(full * 0.62, pixelRatio * clamp(Math.sqrt(fps / 60), 0.82, 0.95)); prDrops++; prDropAt = now;
@@ -33760,7 +33787,7 @@ if (hot) { try { hot.snapshot(() => ({ stageIdx: G.sel })); } catch (e) { /* nic
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data || {} : {});
 
 // pro ladění
-window.__rally = { OBZOR, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
+window.__rally = { OBZOR, LES_SILA, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
 })();
 
 </script>
