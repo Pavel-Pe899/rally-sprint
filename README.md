@@ -121,7 +121,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
     hra s nimi není nijak spojená.
 - **Ruce v kabině:** „generic-hand“ z [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), licence MIT, © 2019 Amazon; ohnuté kolem volantu, vlastní rukavice.
 - **Postava jezdce:** X Bot z [Adobe Mixamo](https://www.mixamo.com), převzatý z ukázek [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) (Mixamo dovoluje postavy použít ve hrách a projektech bez poplatků); zjednodušená síť, vlastní barvy a helma.
-- **Tvary okruhů Miami, Monza, Silverstone, Red Bull Ring a Spa:** [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) od Tomislava Bacingera, licence MIT.
+- **Tvary okruhů Miami, Monza, Silverstone, Red Bull Ring, Spa, Suzuka, Zandvoort a Interlagos:** [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) od Tomislava Bacingera, licence MIT.
 - **Fotografické textury:** skeny Asphalt033, Ground111, Grass005 a Concrete034 z [ambientCG](https://ambientcg.com) (CC0, volné dílo),
   převzaté z repozitáře [amazingsammed/mini_textures](https://github.com/amazingsammed/mini_textures)
   a zmenšené na 512 px (`web/assets/tex/`).
