@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my4u1ndj';
+window.__BUILD = 'my4v1du3';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -2200,6 +2200,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div class="toggles">
         <button class="tog" id="tQuality">Grafika: <b id="tQualityVal"></b></button>
         <button class="tog" id="tStromy">Stromy: <b id="tStromyVal"></b></button>
+        <button class="tog" id="tTrava" hidden><i></i>Tráva na maximum i v dálce</button>
         <button class="tog" id="tAutoQ"><i></i>Automatické snižování grafiky</button>
         <button class="tog" id="tUiSnd"><i></i>Zvuk tlačítek</button>
         <button class="tog" id="tGpuHelp">Jak hrát na výkonné grafické kartě…</button>
@@ -7113,6 +7114,10 @@ function kzPtaciTick(dt) {
 // auto blíží, a drží se jen buňky v dohledu. Na kraji dohledu se trsy plynule zmenší do země, takže nic neposkočí.
 const TRAVA_DOHLED = { ultra: [96, 0.8], high: [80, 0.66], mid: [62, 0.5], low: [38, 0.34], verylow: [24, 0.22] };   // [dohled m, trsů na m²]
 const TRAVA_BUNKA = 12;
+// Rally Brutal, přepínač „Tráva na maximum i v dálce": kolem auta vždy nejlepší tráva a za ní řidší do dálky jako stromy.
+// Dálka se staví po hotových kusech 36 m, které se pak už jen kreslí (nic se nepřepisuje za jízdy). Bez volby je zapnutá od Vysoké grafiky.
+const travaMax = () => BRUTAL_HRA && (saved.travaMax == null ? qHighish() : !!saved.travaMax);
+const TRAVA_DALKA = { R: 330, bunka: 36, hust: 0.42 };
 // střední barva fotky louky v lineárním prostoru: dělí se jí, aby odstín určovala etapa a kresbu fotka
 const LOUKA_STRED = [0.0603, 0.0865, 0.0169];
 function travaGeo() {
@@ -7128,7 +7133,7 @@ function travaGeo() {
 }
 // o: { HW, kraj, dens, zem (barva země), volno(x,z,r), vyska(x,z), dal(x,z) = vzdálenost od cesty, voda, okruh, kvety, suche, snih }
 function buildTrava(group, seed, o) {
-  const D = TRAVA_DOHLED[saved.quality]; if (!D || !PHOTO.trsy) return null;
+  const vse = travaMax(), D = TRAVA_DOHLED[vse ? 'ultra' : saved.quality]; if (!D || !PHOTO.trsy) return null;
   const R = D[0], hust = D[1] * Math.min(1.25, 0.45 + o.dens) * (o.suche ? 0.3 : o.snih ? 0.4 : 1), MAX = Math.min(12000, Math.ceil(R * R * 2.1 * hust) + 400);
   const g = travaGeo(), bunka = new T.InstancedBufferAttribute(new Float32Array(MAX), 1); bunka.setUsage(T.DynamicDrawUsage); g.setAttribute('aBunka', bunka);
   const tex = lesTex('trsy'); tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
@@ -7157,7 +7162,7 @@ function buildTrava(group, seed, o) {
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.instanceColor.setUsage(T.DynamicDrawUsage);
   im.frustumCulled = false; im.receiveShadow = true; im.count = 0; group.add(im);
   // docela blízko místo obrázků opravdová stébla (trs trávy od vinish.dev), hýbe jimi stejný vítr a auto
-  const R3 = { ultra: 26, high: 19, mid: 11 }[saved.quality] || 0, stebla = [];
+  const R3 = vse ? 26 : { ultra: 26, high: 19, mid: 11 }[saved.quality] || 0, stebla = [];
   if (R3 && !o.snih && stromyVse().trs) for (const [id, max] of [['trs', Math.min(1400, Math.ceil(R3 * R3 * 3.2 * hust) + 60)], ['louka', 160]]) {
     const tg = vinGeo(stromyVse()[id].m, 16000); if (id === 'trs') { const c = tg.attributes.color, pr = [0, 0, 0]; for (let i = 0; i < c.array.length; i++) pr[i % 3] += c.array[i] / c.count; for (let i = 0; i < c.array.length; i++) c.array[i] *= LOUKA_STRED[i % 3] * 1.6 / pr[i % 3]; }
     const tm = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); tm.userData.les = id === 'trs' ? 'trava' : id; tm.onBeforeCompile = (sh) => { mat.onBeforeCompile(sh); sh.vertexShader = sh.vertexShader.replace(/ {2}vMapUv = [^;]*; vPata = uv.y;/, '').replace('float vit =', 'vPata = position.y * 0.8; float vit =').replace('attribute float aBunka;', ''); }; tm.customProgramCacheKey = () => 'trs' + (o.vitr ? '-v' : '');
@@ -7167,8 +7172,8 @@ function buildTrava(group, seed, o) {
   const ton = [0, 1, 2].map((i) => lerp(m, [zem.r, zem.g, zem.b][i] / L[i], 0.40) * (o.suche ? 0.3 : 0.74));
   const druhy = o.okruh ? [1, 0, 0, 0] : o.snih ? [0, 0, 1, 0] : o.suche ? [0.12, 0.2, 0.68, 0] : [0.56, 0.2, 0.08, o.kvety ? 0.16 : 0.03];
   const bunky = new Map(); let posl = null, poprve = true;
-  const stav = (cx, cz) => {
-    const r = mulberry32((seed * 73856093) ^ (cx * 19349663) ^ (cz * 83492791)), out = [], N = Math.round(TRAVA_BUNKA * TRAVA_BUNKA * hust);
+  const stav = (cx, cz, TRAVA_BUNKA = 12, hs = hust) => {
+    const r = mulberry32((seed * 73856093) ^ (cx * 19349663) ^ (cz * 83492791)), out = [], N = Math.round(TRAVA_BUNKA * TRAVA_BUNKA * hs);
     for (let i = 0; i < N; i++) {
       const x = (cx + r()) * TRAVA_BUNKA, z = (cz + r()) * TRAVA_BUNKA, q = r(), q2 = r(), q3 = r(), rot = r() * 6.283, d = o.dal(x, z);
       if (d < o.kraj) continue;
@@ -7184,11 +7189,13 @@ function buildTrava(group, seed, o) {
     }
     return Float32Array.from(out);
   };
+  const dal = vse ? travaDalka(group, mat, R, (a, b) => stav(a, b, TRAVA_DALKA.bunka, hust * TRAVA_DALKA.hust)) : null;
   return {
-    mesh: im,
+    mesh: im, dal,
     znovu() { posl = null; },
     pocet: () => im.count,
     obnov(cam) {
+      if (dal) dal(cam);
       const cx = cam.position.x, cz = cam.position.z, e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;
       if (posl && !posl.dluh && Math.hypot(cx - posl.x, cz - posl.z) < 2.5 && ux * posl.ux + uz * posl.uz > 0.993) return;
       const c0 = Math.floor((cx - R) / TRAVA_BUNKA), c1 = Math.floor((cx + R) / TRAVA_BUNKA), d0 = Math.floor((cz - R) / TRAVA_BUNKA), d1 = Math.floor((cz + R) / TRAVA_BUNKA);
@@ -7222,6 +7229,30 @@ function buildTrava(group, seed, o) {
       for (const [at, sz] of [[im.instanceMatrix, 16], [im.instanceColor, 3], [bunka, 1]]) { at.clearUpdateRanges(); at.addUpdateRange(0, Math.max(1, n) * sz); at.needsUpdate = true; }
       posl = { x: cx, z: cz, ux, uz, dluh }; poprve = false;
     },
+  };
+}
+
+// tráva v dálce: kusy od kraje blízké trávy (kde se ta blízká zmenšuje do země) po TRAVA_DALKA.R, nejdřív nejbližší a před autem
+function travaDalka(group, mat, blizko, stav) {
+  const { R, bunka: B } = TRAVA_DALKA, kusy = new Map(), pol = B * 0.72, m = mat.clone(); m.userData.les = 'trava'; m.alphaTest = 0.3;
+  m.onBeforeCompile = (sh) => { mat.onBeforeCompile(sh); sh.uniforms.uDohled = { value: R }; sh.uniforms.uBlizko = { value: blizko };
+    sh.vertexShader = 'uniform float uBlizko;\n' + sh.vertexShader.replace('transformed.y *= 1.0 - smoothstep(uDohled * 0.62, uDohled * 0.98, dK);', 'transformed.y *= smoothstep(uBlizko * 0.6, uBlizko * 0.9, dK) * (1.0 - smoothstep(uDohled * 0.8, uDohled * 0.98, dK));'); };
+  m.customProgramCacheKey = () => 'dalka-' + mat.customProgramCacheKey();
+  const kus = (a, b) => {
+    const c = stav(a, b), n = c.length / 10; if (!n) return null; const g = travaGeo(), bu = new Float32Array(n), im = new T.InstancedMesh(g, m, n), M = im.instanceMatrix.array, C = new Float32Array(n * 3); let y0 = 1e9, y1 = -1e9;
+    for (let i = 0, k = 0; k < n; i += 10, k++) { const j = k * 16, s = c[i + 3] * 1.45, co = Math.cos(c[i + 5]) * s, si = Math.sin(c[i + 5]) * s; M.set([co, 0, -si, 0, 0, c[i + 4] * 1.12, 0, 0, si, 0, co, 0, c[i], c[i + 1], c[i + 2], 1], j); bu[k] = c[i + 6]; C[k * 3] = c[i + 7]; C[k * 3 + 1] = c[i + 8]; C[k * 3 + 2] = c[i + 9]; y0 = Math.min(y0, c[i + 1]); y1 = Math.max(y1, c[i + 1]); }
+    g.setAttribute('aBunka', new T.InstancedBufferAttribute(bu, 1)); im.instanceColor = new T.InstancedBufferAttribute(C, 3); im.boundingSphere = new T.Sphere(new T.Vector3((a + 0.5) * B, (y0 + y1) / 2 + 0.5, (b + 0.5) * B), Math.hypot(pol, (y1 - y0) / 2 + 1.5)); im.matrixAutoUpdate = false; group.add(im); return im;
+  };
+  let poradi = null, px = 1e9, pz = 1e9;
+  return (cam) => {
+    const cx = cam.position.x, cz = cam.position.z, prvni = !poradi;
+    if (Math.hypot(cx - px, cz - pz) > 12) {   // co je v dohledu a ještě nestojí; vzdálené kusy se uklidí
+      px = cx; pz = cz; poradi = []; const e = cam.matrixWorld.elements, n = Math.ceil(R / B), a0 = Math.floor(cx / B), b0 = Math.floor(cz / B);
+      for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b++) { const dx = (a + 0.5) * B - cx, dz = (b + 0.5) * B - cz, d = Math.hypot(dx, dz); if (d > R + 8 || kusy.has(a * 65536 + b)) continue; const pred = -(dx * e[8] + dz * e[10]) / (d || 1); poradi.push([d * (1.6 - pred), a, b]); }
+      poradi.sort((p, q) => q[0] - p[0]);
+      for (const [k, im] of kusy) { const a = Math.round(k / 65536), b = k - a * 65536, d = Math.hypot((a + 0.5) * B - cx, (b + 0.5) * B - cz); if (d > R + 80) { if (im) { group.remove(im); im.geometry.dispose(); im.dispose(); } kusy.delete(k); } else if (im) im.visible = d + pol > blizko * 0.6 && d - pol < R; }
+    }
+    const t = performance.now(), cas = prvni ? 250 : 1.2; while (poradi.length) { const [, a, b] = poradi.pop(); kusy.set(a * 65536 + b, kus(a, b)); if (performance.now() - t > cas) break; }
   };
 }
 
@@ -7451,8 +7482,14 @@ const pvZap = () => (HRA_ID === 'vse' ? !!saved.povrchy : BRUTAL_HRA);
 // Brutal: louky a les dostanou zem z fotek (i bez zapnutých Textur); ostatní povrchy patří jen k Texturám
 const BR_ZEM = { sumava: ['phles', 2.6, '#ffffff', 1.05], jezera: ['phles', 2.6, '#fff4d8', 1.1], vrch: ['phles', 2.6, '#ffffff', 1.05], dzungle: ['phles', 2.8, '#e4ffd8', 0.95], jina: ['phlouka', 2.8, '#ffffff', 1.12], krkonose: ['phsnih', 3, '#ffffff', 0.97], laponsko: ['phsnih', 3, '#ffffff', 0.97] };
 const BR_SOP = { zem: ['phlava', 3.2, '#ffffff', 1.05], skvrny: ['phpopel', 4] }, BR_POVRCH = { poust: { zem: ['phpisek', 5, '#ffffff', 1.1], skvrny: ['phskala', 6] }, kena: { zem: ['phlater', 3.4, '#ffffff', 1.1], skvrny: ['phsucha', 3] }, sopka: BR_SOP, vulkan: BR_SOP };
-// v Rally Brutal zůstávají cesty stejné jako v normální hře a země je celá z Poly Haven
-function pvPovrch(st) { const P = pvPovrchCely(st); if (!P || !BRUTAL_HRA) return P; const { cesta, hlina, ...o } = P; if (o.skvrny && !/^ph/.test(o.skvrny[0])) o.skvrny = ['phlouka', 2.8]; return o; }
+// Rally Brutal: země i cesty celé z Poly Haven (tools/cesty-tex.py, vybral uživatel). Cesta: [textura, metrů na dlaždici, odstín, jas, druh]
+// druh: 'sypka' = vyjeté koleje a skvrny, 'kostky' = jen lehce ohlazený střed, 'asfalt' = s čárami, 'snih' = stopy pneumatik uprostřed
+const BR_CESTY = {
+  sumava: ['phlesni', 2.8, '#ffffff', 1.1, 'sypka'], jezera: ['phsotolina', 2.8, '#ffffff', 1, 'sypka'], osada: ['phkostky', 2.4, '#ffffff', 1, 'kostky'], dzungle: ['phlisti', 2.8, '#ffffff', 1.05, 'sypka'],
+  riviera: ['phasfalt', 4.2, '#ffffff', 1, 'asfalt'], vrch: ['phasfalt', 4.2, '#ffffff', 1, 'asfalt'], kena: ['phhlina', 3, '#ffffff', 1.1, 'sypka'], poust: ['phcpisek', 3.2, '#ffffff', 1.08, 'sypka'], krkonose: ['phkoleje', 2.5, '#ffffff', 1, 'snih'], laponsko: ['phkoleje', 2.5, '#ffffff', 1, 'snih'],
+};
+const brOkruh = (st) => (BRUTAL_HRA && st.road === 'tarmac' && !st.free && !st.mesto && !BR_CESTY[st.id] && st.photo && st.photo.road === 'asphalt' ? 'pv_phokruh' : null);   // okruhy: jiná fotka asfaltu, čáry a stopy zůstávají
+function pvPovrch(st) { const P = pvPovrchCely(st); if (!BRUTAL_HRA) return P; const C = !st.free && !st.mesto && BR_CESTY[st.id]; if (!P) return C ? { cesta: C } : P; const { cesta, hlina, ...o } = P; if (C) o.cesta = C; if (o.skvrny && !/^ph/.test(o.skvrny[0])) o.skvrny = ['phlouka', 2.8]; return o; }
 function pvPovrchCely(st) {
   const P = !st.free && !st.mesto && PV_TRATI[st.id]; if (!P) return null; const B = brTrati(st) && BR_POVRCH[st.id]; if (B) return pvZap() ? { ...P, ...B } : B;
   const zem = brTrati(st) && P.zem && /^(trava|mech|snih)$/.test(P.zem[0]) ? BR_ZEM[st.id] || BR_ZEM.jina : null;
@@ -7460,7 +7497,7 @@ function pvPovrchCely(st) {
 }
 const pvTrati = (st) => (pvZap() ? pvPovrch(st) : null);
 function pvKlice(st) {
-  const P = pvPovrch(st); if (!P) return []; const o = [], d = (k, ...t) => t.forEach((q) => o.push(`t:pv_${k}_${q}`));
+  const P = pvPovrch(st) || {}, o = brOkruh(st) ? [`t:${brOkruh(st)}_d`, `t:${brOkruh(st)}_n`] : [], d = (k, ...t) => t.forEach((q) => o.push(`t:pv_${k}_${q}`));
   for (const k of ['zem', 'cesta', 'hlina']) if (P[k]) d(P[k][0], 'd', 'n'); if (P.skvrny) d(P.skvrny[0], 'd'); if (P.led) d('led', 'd', 'n', 'r'); if (pvZap() && (st.lava || st.vulkan)) d('lava', 'd', 'e'); return o;
 }
 const pvKus = (st, k) => { const P = pvPovrch(st); return P && P[k] && PHOTO[`pv_${P[k][0]}_d`] ? P[k] : null; };
@@ -7477,15 +7514,36 @@ function pvZemHook(st, z) {
 function pvCestaMat(st) {
   const z = pvKus(st, 'cesta'); if (!z) return null; const rx = 2 * HW / z[1], ry = Math.max(1, Math.round(ROAD_TEX_LEN / z[1]));
   const o = { map: photoTex(`pv_${z[0]}_d`, true, rx, ry), normalMap: photoTex(`pv_${z[0]}_n`, false, rx, ry), normalScale: new T.Vector2(1.3, 1.3), color: col(z[2]).multiplyScalar(z[3]) };
-  const m = Q().ttex ? new T.MeshStandardMaterial({ ...o, roughness: z[0] === 'blato' ? 0.72 : 0.94, metalness: 0, envMapIntensity: 0.4 }) : new T.MeshLambertMaterial(o); m.userData.pv = { uPvRx: { value: rx }, uPvKraj: { value: pvBarva(z).multiplyScalar(0.9) } }; return m;
+  const m = Q().ttex ? new T.MeshStandardMaterial({ ...o, roughness: z[0] === 'blato' ? 0.72 : 0.94, metalness: 0, envMapIntensity: 0.4 }) : new T.MeshLambertMaterial(o); m.userData.pv = { uPvRx: { value: rx }, uPvKraj: { value: pvBarva(z).multiplyScalar(0.9) } };
+  if (z[4]) { m.userData.pvDruh = z[4]; m.defines = { ...m.defines, ['PV_' + z[4].toUpperCase()]: 1 }; Object.assign(m.userData.pv, { uPvM: { value: new T.Vector2(2 * HW, ROAD_TEX_LEN / ry) } }); if (z[4] === 'asfalt' && m.isMeshStandardMaterial) { m.roughness = 0.85; m.envMapIntensity = 1; } if (z[4] === 'kostky' && m.isMeshStandardMaterial) m.roughness = 0.8; }
+  return m;
 }
 const PV_CESTA_GLSL = `
   { float ku = vMapUv.x / uPvRx, n1 = cNoise(vCW.xz / 3.1), n2 = cNoise(vCW.xz / 11.0 + 5.0);
+#ifdef PV_SNIH
+  // stopy pneumatik drží uprostřed cesty, po stranách je čistý sníh ze středu fotky
+  { float X = (ku - 0.5) * uPvM.x, a = abs(X), v = vMapUv.y; vec2 dx = dFdx(vec2(X, v * uPvM.y)) / 2.5, dy = dFdy(vec2(X, v * uPvM.y)) / 2.5; float s1 = X + (n2 - 0.5) * 0.7, cu = 0.31 + 0.4 * abs(fract(s1 / 2.0 + 0.13) * 2.0 - 1.0);
+    vec3 st = textureGrad(map, vec2(s1 / 2.5 + 0.5, v), dx, dy).rgb, ci = textureGrad(map, vec2(cu, v * 0.83 + 0.21), dx, dy).rgb; pvNuv = abs(s1) < 1.2 ? vec2(s1 / 2.5 + 0.5, v) : vec2(cu, v * 0.83 + 0.21); ci = mix(vec3(dot(ci, vec3(0.333))), ci, 0.5);
+    diffuseColor.rgb = diffuse * mix(st, ci, smoothstep(1.12, 1.3, abs(s1) + (n1 - 0.5) * 0.16)); }
+#elif defined(PV_KOSTKY)
+  { float X = (ku - 0.5) * uPvM.x, q = exp(-pow((abs(X) - 0.85) / 0.5, 2.0)); diffuseColor.rgb *= (0.9 + 0.2 * n2) * (1.0 + 0.08 * q) * (0.94 + 0.12 * n1); }
+#else
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * vMapUv * 0.87 + 0.37).rgb, smoothstep(0.42, 0.58, n2 * 0.7 + n1 * 0.3));
+#ifdef PV_ASFALT
+  { float X = (ku - 0.5) * uPvM.x, L = vMapUv.y * uPvM.y, a = abs(X), jemne = fwidth(X) + 0.01, k = 1.0 - smoothstep(0.075, 0.075 + jemne, abs(a - uPvM.x * 0.5 + 0.47)), c = (1.0 - smoothstep(0.075, 0.075 + jemne, a)) * smoothstep(0.0, 0.05, 0.42 - abs(fract(L / 7.0) - 0.5) - 0.2);
+    float lum = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb *= (0.9 + 0.2 * n2) * (1.0 - 0.10 * exp(-pow((a - 0.85) / 0.4, 2.0)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.77, 0.72) * (0.72 + 0.28 * smoothstep(0.02, 0.12, lum)), max(k, c) * (0.72 + 0.28 * n1)); }
+#else
   vec2 kk = (vec2(ku) - vec2(0.29, 0.71) + (n2 - 0.5) * 0.03) / 0.075; float kol = min(1.0, exp(-kk.x * kk.x) + exp(-kk.y * kk.y));
   diffuseColor.rgb *= (1.0 - kol * (0.22 + 0.16 * n1)) * (0.92 + 0.16 * n2) * (1.0 + 0.10 * exp(-pow((ku - 0.5) / 0.09, 2.0)));
+#endif
+#endif
   // kraj: roztřepeně přejde do hlíny krajnice, ať není rovný řez
-  float kr = smoothstep(0.10, 0.0, min(ku, 1.0 - ku) + (cNoise(vCW.xz * 1.1) * 0.6 + cNoise(vCW.xz * 3.7) * 0.4 - 0.5) * 0.09); diffuseColor.rgb = mix(diffuseColor.rgb, uPvKraj * (0.75 + 0.5 * dot(diffuseColor.rgb, vec3(0.333)) / max(dot(uPvKraj, vec3(0.333)), 0.01)) * 0.8, kr); }`;
+  float kr = smoothstep(0.10, 0.0, min(ku, 1.0 - ku) + (cNoise(vCW.xz * 1.1) * 0.6 + cNoise(vCW.xz * 3.7) * 0.4 - 0.5) * 0.09); diffuseColor.rgb = mix(diffuseColor.rgb, uPvKraj * (0.75 + 0.5 * dot(diffuseColor.rgb, vec3(0.333)) / max(dot(uPvKraj, vec3(0.333)), 0.01)) * 0.8, kr
+#ifdef PV_ASFALT
+ * 0.0
+#endif
+); }`;
 // moře a jezera: ostré vlny z mnoha směrů (Ocean Waves), sklon se bere rovnou z derivace, ne ze tří výpočtů
 function pvVodaFrag(f) {
   return f.replace('void main() {', `
@@ -7598,7 +7656,7 @@ function rostlPostav(group, st, o) {
 // Stromy se jen vymění v tabulce druhů a kreslí je dál správce lesa (les.js), byliny a kameny jedou přes stejné dávky jako rostliny (rostliny.js).
 let BRUTAL_SRC = null;
 const BRUTAL = { sady: null };
-const BR_DOHLED = { ultra: [60, 15, 1], high: [48, 12, 0.75], mid: [36, 8, 0.5], low: [24, 0, 0.25] }, BR_KAMENY_R = { ultra: 260, high: 220, mid: 160, low: 110 };
+const BR_DOHLED = { max: [76, 16, 1], ultra: [60, 15, 1], high: [48, 12, 0.75], mid: [36, 8, 0.5], low: [24, 0, 0.25] }, BR_KAMENY_R = { ultra: 260, high: 220, mid: 160, low: 110 };
 // bylina: [kusů na 100 m², velikost shluku m, práh shluku, od cesty m, velikost]
 const BR_LOUKA = { trsy: [10, 18, 0.38, 0.5, 3.4], kopriva: [4, 14, 0.52, 1.6, 3], travka: [36, 15, 0.03, 0.05, 1.1], plevel: [4, 13, 0.45, 1, 4], pampeliska: [12, 10, 0.44, 0.4, 1.35], hlozik: [1.6, 12, 0.6, 2, 2], kopretina: [12, 12, 0.46, 0.7, 1.2], chrpa: [8, 9, 0.54, 0.7, 1.2], orsej: [9, 8, 0.52, 0.3, 1.5] }, BR_LES = { ...BR_LOUKA, kapradi: [9, 13, 0.43, 1.8, 2.3], barvinek: [2, 10, 0.6, 1.8, 1.4], ker: [0.5, 16, 0.6, 3.4, 0.8] }, BR_OKRUH = { trsy: [3, 18, 0.55, 5, 3.2], kopriva: [2, 14, 0.58, 5, 2.6], travka: [18, 15, 0.3, 5, 1.1], plevel: [5, 13, 0.5, 5, 3.8], pampeliska: [7, 10, 0.49, 5, 1.35], kopretina: [7, 12, 0.51, 5, 1.2], chrpa: [5, 9, 0.59, 5, 1.2] };
 // kameny: n = kusů na 100 m trati, l = [sada, váha, nejmenší, největší rozměr m]
@@ -7677,7 +7735,7 @@ function brKartyMat(R) {
 }
 // kam: { td, HW, kraj, dal, vyska, voda, volno, prekazka, skaly: původní balvany [x, y, z, měřítko, otočení] k nahrazení }; vrátí true, když balvany převzal
 function brPostav(group, st, o) {
-  const P = brTrati(st), D = BR_DOHLED[saved.quality]; if (!P || !BRUTAL_SRC || typeof BRUTAL_SRC === 'string') return false; const dilky = []; let skaly = false;
+  const P = brTrati(st), D = travaMax() ? BR_DOHLED.max : BR_DOHLED[saved.quality]; if (!P || !BRUTAL_SRC || typeof BRUTAL_SRC === 'string') return false; const dilky = []; let skaly = false;
   if (P.b && PHOTO.br_karty) {
     const [R, RB, hust] = D, B = 12, mat = brKartyMat(R), druhy = Object.keys(P.b).filter((k) => brSada(k)), klice = [], M = {}; mat.userData.les = 'trava';
     for (const k of druhy) brSada(k).forEach((g, v, s) => { klice.push(k + v); M[k + v] = [Math.ceil((BR_KYTKY.test(k) ? 110 : 70) * hust), Math.ceil((k === 'plevel' ? 260 : BR_KYTKY.test(k) ? 620 : k === 'travka' ? 1000 : 460) * hust / (s.length > 1 ? 1.6 : 1))].map((n, u) => rostlDavka(group, g[u], mat, n)); });
@@ -8053,7 +8111,7 @@ function* stavbaSveta(td) {
   }
   const terrainTiles = [];
   const ph = st.photo || {};
-  const pvZ = pvKus(st, 'zem'), pvC = pvKus(st, 'cesta');   // zapnuté textury navíc (web/povrchy.js)
+  const pvZ = pvKus(st, 'zem'), pvC = ((z) => (z && /asfalt|kostky/.test(z[4]) ? null : z))(pvKus(st, 'cesta'));   // u asfaltu a kostek zůstává krajnice z hlíny; zapnuté textury navíc (web/povrchy.js)
   const louka = !pvZ && ph.terrain === 'meadow' && !!PHOTO.louka_d;   // tráva z fotografické louky
   const tDetail = pvZ ? pvTex(pvZ[0], 'd', pvZ[1]) : louka ? photoTex('louka_d', true, 3, 3) : (ph.terrain && photoDetail(ph.terrain + '_d', Q().ttex ? 512 : 256, Q().ttex ? 512 : 256)) || detailTexture(st.seed + 5);
   if (!pvZ && ph.terrain && PHOTO[ph.terrain + '_d']) tDetail.repeat.set(3, 3);
@@ -8183,12 +8241,13 @@ function* stavbaSveta(td) {
     // Fotka povrchu se opakuje po ~2,1 m napříč a ~2 m podél cesty (textura cesty pokrývá 14 m).
     // štěrk a hlína (3D fotky CC0): větší měřítko, ať jsou kameny vidět i z kamery za autem, silnější reliéf a odlesky na hranách
     const rough = ph.road === 'gravel' || ph.road === 'dirt', rr = rough ? [2.2, 4] : [4, 7];
-    const rMap = ph.road ? photoTexSat(ph.road + '_d', ph.sat == null ? 1 : ph.sat, ...rr) : null;
-    const rNor = ph.road ? photoTex(ph.road + '_n', false, ...rr) : null;
+    const okr = brOkruh(st), rk = okr && PHOTO[okr + '_d'] ? okr : ph.road, rMap = ph.road ? photoTexSat(rk + '_d', ph.sat == null ? 1 : ph.sat, ...rr) : null;
+    const rNor = ph.road ? photoTex(rk + '_n', false, ...rr) : null;
     let roadMat = st.free ? null : pvCestaMat(st) || rallyCestaMat(st);
     if (roadMat) {   // sněžení cestu zasype (uSnih), hluboké koleje zůstanou tmavší
       const uS = roadMat.userData.uSnih = { value: 0 };
-      const pvU = roadMat.userData.pv; addCloudShadow(roadMat, pvU ? 'road-pv' : 'road-sken', (sh) => { if (pvU) { Object.assign(sh.uniforms, pvU); sh.fragmentShader = 'uniform float uPvRx; uniform vec3 uPvKraj;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + PV_CESTA_GLSL); } sh.uniforms.uSnih = uS; sh.fragmentShader = 'uniform float uSnih;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.85, 0.91), uSnih * (0.5 + 0.5 * smoothstep(0.02, 0.16, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)))));'); });
+      const pvU = roadMat.userData.pv; addCloudShadow(roadMat, pvU ? 'road-pv' + (roadMat.userData.pvDruh || '') : 'road-sken', (sh) => { if (pvU) { Object.assign(sh.uniforms, pvU); sh.fragmentShader = 'uniform float uPvRx; uniform vec3 uPvKraj; uniform vec2 uPvM; vec2 pvNuv;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + PV_CESTA_GLSL); if (roadMat.userData.pvDruh === 'snih') sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv', 'pvNuv'));   // reliéf stop jen uprostřed
+      } sh.uniforms.uSnih = uS; sh.fragmentShader = 'uniform float uSnih;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.85, 0.91), uSnih * (0.5 + 0.5 * smoothstep(0.02, 0.16, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)))));'); });
     }
     else if (rMap) {
       const opts = { map: rMap, normalMap: rNor, normalScale: new T.Vector2(rough ? 1.6 : 1, rough ? 1.6 : 1), color: new T.Color(ph.tint || '#ffffff') };
@@ -8508,7 +8567,7 @@ function* stavbaSveta(td) {
   yield;
   // ---- tráva: v buňkách kolem auta (krajina.js)
   let trava = null;
-  if (st.grass && Q().grass > 0) {
+  if (st.grass && (Q().grass > 0 || travaMax())) {
     const travaO = {
       HW, kraj: HW + (st.circuit ? 5 : 0.9), dens: st.grass[2], zem: pvZ && pvZ[0] === 'trava' ? pvBarva(pvZ) : col(st.ground.a).lerp(col(st.ground.b), 0.5), dal: roadDistAt, vitr: !!pvZ, vyska: terrainAt, voda: st.water, okruh: !!st.circuit, kvety: !!st.flowers,
       snih: st.road === 'snow', suche: st.photo && st.photo.terrain !== 'meadow',
@@ -29334,7 +29393,7 @@ function renderMenu() {
   tg('tFog', !!saved.rallyFog); tg('tTornado', saved.tornado !== false); tg('tAval', saved.avalanche !== false); tg('tUfo', saved.ufo !== false); tg('tQuake', saved.quake !== false); tg('tABS', !!saved.asABS); tg('tDmg', saved.damage !== false); tg('tESP', !!saved.asESP); tg('tLineC', !!saved.rlineCorners); tg('tRumble', saved.rumble !== false);
   tg('tVoice', saved.voice); tg('tSound', saved.sound); tg('tAuto', saved.autoGas); tg('tBrake', saved.autoBrake); tg('tGhost', saved.ghost); tg('tLine', saved.rline !== false); tg('tTilt', saved.tilt);
   renderVoiceInfo();
-  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = LES_NAZVY[lesRezim()];
+  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = LES_NAZVY[lesRezim()]; $('tTrava').hidden = !BRUTAL_HRA; tg('tTrava', travaMax());
   $('tHandlingVal').textContent = HP().name;
   $('tTiltSensVal').textContent = (TILT_SENS[saved.tiltSens] || TILT_SENS.mid).n; $('tTiltDzVal').textContent = (TILT_DZ[saved.tiltDz] || TILT_DZ.mid).n; $('tMirrorVal').textContent = saved.mirror === false ? 'vypnuté' : 'zapnuté'; $('tPerfVal').textContent = PERF.on ? 'zapnutý (F8)' : 'vypnutý (F8)';
   $('tScaleVal').textContent = saved.paceScale === 'mild1' ? '1 rychlá · 6 ostrá (McRae)' : '1 ostrá · 6 rychlá';
@@ -29348,6 +29407,10 @@ $('tGhost').onclick = () => { saved.ghost = !saved.ghost; persist(); renderMenu(
 $('tStromy').onclick = () => {
   saved.stromy = LES_REZIMY[(LES_REZIMY.indexOf(lesRezim()) + 1) % 3]; Object.assign(LES_SILA, { v: 1, fps: 0, konec: false }); persist(); treeLodAt = null; renderMenu();
   toast({ detail: 'Stromy: detailní zblízka a u silnice, v dálce jednodušší', vsude: 'Stromy: všude detailní, i z dálky (jen pro silná zařízení)', jednoduse: 'Stromy: jednoduché, detailní se vůbec nenačítají (nejrychlejší)' }[saved.stromy], 2.6);
+};
+$('tTrava').onclick = () => {
+  saved.travaMax = !travaMax(); persist(); wCacheClear(); if (W) W.cacheIdx = null; renderMenu();   // tráva se staví s tratí: příští načtení ji postaví znovu
+  toast(saved.travaMax ? 'Tráva: vždy na maximum, i v dálce' : 'Tráva: jen kolem auta podle nastavené grafiky (rychlejší)', 2.6);
 };
 $('tUiSnd').onclick = () => { saved.uiSound = saved.uiSound === false; persist(); renderMenu(); UIS.pressT = 0; UIS.click('tap'); };
 $('tAutoQ').onclick = () => { saved.autoQ = saved.autoQ === false; persist(); renderMenu(); toast(saved.autoQ ? 'Automatické snižování grafiky: ON – sníží se, když hra nestíhá' : 'Automatické snižování grafiky: OFF – grafika i rozlišení zůstanou, jak je nastavíš', 2); };
