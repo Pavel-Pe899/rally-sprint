@@ -55,6 +55,12 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 - **Italské domy a střešní tašky na ostrově:** fotografické fasády jsou převzaté z Alba Rush, vlastní verze hry od autora;
   atlas skládá `tools/les/domy.py`, domy z něj staví `web/domy.js`.
 - **T-rex (Džungle):** Tyrannosaurus Rex od vinish.dev (viz výš), kostra a animace upravené pro hru. Zvuky T-rexe jsou vlastní syntéza.
+- **Okruhy formule a Monako podle skutečnosti:** půdorysy okruhů [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT, © Tomislav Bacinger); výšky z
+  [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data; podklady SRTM a GMTED2010 – USGS/NASA, EU-DEM – vytvořeno s využitím dat EU Copernicus, LIDAR © Environment Agency, © offene Daten Österreichs).
+  Město Monako (domy, ulice, parky, stromy, pobřeží): **© přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://overturemaps.org)**, licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
+  odvozená data jsou v `web/assets/monako.json`, skládá je `tools/monako.py`.
+- **Průčelí domů a vybavení boxů z [Poly Haven](https://polyhaven.com) (CC0 1.0):** Modular Urban Apartments Facade, Modular Factory Facade, Exterior Aircon Unit, White Stucco, White Plaster 02, White Sandstone Blocks 02, Clay Roof Tiles 02,
+  Ribbed Concrete Wall, Yellow Bricks (`tools/fasady.mjs`); Tool Cart, Metal Tool Chest, Korean Fire Extinguisher 01, Industrial Storage Cart, Plastic Jerrycan, Worn Metal Rack, Plastic Crate 02, Metal Toolbox (`tools/boxy-vybava.mjs`).
 - **Rally Brutal, stromy, listí, větvičky a kůra z [EZ-Tree](https://github.com/dgreenheck/ez-tree)** (Copyright (c) 2024 Daniel Greenheck, licence MIT, úplné znění v `web/assets/EZ-TREE-LICENSE.txt`):
   duby, jasan, osika, bříza, smrky, borovice, topol, vrba a keř; kůra Poly Haven a TextureCan. Skládá je `tools/eztree.mjs`, z téhož projektu je i třepotání větviček ve větru.
 - **Rally Brutal, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Jacaranda Tree, Island Tree 01 až 03, Celandine 01, Flower Gazania a Ursinia (kopretina a chrpa jsou jejich přebarvené květy), Fern 02, Nettle Plant,
@@ -64,6 +70,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   Cliff 02 (Dario Barresi, Rico Cilliers), Stones 01 (Greg Zaal, Jenelle van Heerden); Moon Rock 04–06 (Greg Zaal); Rock Moss Set 01 a 02 (Kless Gyzen);
   Dead Tree Trunk, Tree Stump 02, Calathea Orbifolia 01, Forest Ground 01, Snow 02, Sand 01, Rock 08 (Rob Tuytel); Leafy Grass, Withered Grass (Charlotte Baglioni); Gray Rocks (Dimitrios Savva).
   Zmenšují je `tools/polyhaven.mjs`, `tools/polyhaven-tex.py` a `tools/brutal.mjs`.
+- **Rally Brutal, cesty z [Poly Haven](https://polyhaven.com) (CC0 1.0):** Asphalt 02, Worn Asphalt, Cobblestone Floor 08, Rocky Trail, Stony Dirt Path, Leaf Scattered Gravel, Red Laterite Soil Stones, Sandy Gravel 02, Snow 05; upravuje je `tools/cesty-tex.py`.
 - **Rally Brutal, stromy, které Poly Haven nemá (CC0 1.0, přes [3D Valley](https://3dvalley.com)):** cypřiš a deštníková akácie – Riley Brown.
 - **Rally Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Stone Wall, Red Roof Tiles. Kůra sakury: HighPoly Tree (Next Spring, Fab).
 - **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House (stažený přes Fab), kmen sakury Beech Tree a kvetoucí větvička sakury. Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
