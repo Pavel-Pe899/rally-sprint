@@ -53,15 +53,16 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 - **Italské domy a střešní tašky na ostrově:** fotografické fasády jsou převzaté z Alba Rush, vlastní verze hry od autora;
   atlas skládá `tools/les/domy.py`, domy z něj staví `web/domy.js`.
 - **T-rex (Džungle):** Tyrannosaurus Rex od vinish.dev (viz výš), kostra a animace upravené pro hru. Zvuky T-rexe jsou vlastní syntéza.
-- **Režim Brutal (vše CC0 1.0, přes [3D Valley](https://3dvalley.com)):** stromy (dub, jasan, cypřiš, smrk, bříza, javor, akácie, osika, jalovec),
-  svízel, trsy trávy, celosie a kapradí – Riley Brown; z [Poly Haven](https://polyhaven.com): Rock Moss Set 01 a 02 (Kless Gyzen), Boulder 01 a Grass Medium 02 (Rico Cilliers),
-  Rock 09 a Dead Tree Trunk 02 (Jenelle van Heerden), Tree Stump 01 a Calathea Orbifolia 01 (Rob Tuytel), Quiver Tree 02 a Rock Face 01 (Dario Barresi),
-  Othonna Cerarioides (James Ray Cock), Moon Rock 04–06 a Namaqualand Rocks 01 (Greg Zaal). Zmenšují je `tools/brutal.mjs` a `tools/brutal-tex.py`.
-- **Režim Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Dead Tree, Spruce Bark,
-  Grass Clumps, Uncut Grass, Grass, Bigleaf Hydrangea, Forest Rocky Ground, Forest European Broadleaf Ground Rock M 03, Sandstone Rocky Ground, Fresh Snow, Modular Snow Road, Snow Hill, Snowy Rocks Pile,
-  Hawaiian Lava Stone, Icelandic Lava Sand, Icelandic Rocky Surface, Volcanic Dolerite Cliff a Rocks, Stone Wall, Red Roof Tiles; strom Aleppo Pine 01 (Epic Games). Topol: HighPoly Tree (Next Spring, Fab).
-  Toulcovník Quiver Tree 01 – James Ray Cock (Poly Haven, CC0 1.0).
-- **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House a Gravel Ground (stažené přes Fab), Beech Tree kvetoucí větvička sakury a textura Weathered Rock 02 (Mat 027). Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
+- **Režim Brutal, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Fir Tree 01, Fir Sapling Medium, Pine Tree 01, Jacaranda Tree, Island Tree 01 a 02, Fern 02, Nettle Plant,
+  Grass Medium 01, Weed Plant 02, Dandelion 01, Anthurium Botany 01 (Rob Tuytel, Rico Cilliers); Tree Small 02, Shrub 02–04, Grass Medium 02 (Rico Cilliers);
+  Searsia Burchellii, Wild Rooibos Bush (James Ray Cock, Jenelle van Heerden); Othonna Cerarioides, Quiver Tree 01 (James Ray Cock); Quiver Tree 02 (Dario Barresi);
+  Periwinkle Plant, Red Laterite Soil Stones (Amal Kumar); Namaqualand Boulder 02 (Greg Zaal, Rico Cilliers), 03 a 05 (Jenelle van Heerden, Dario Barresi), Cliff 01, Root Cluster 01 (Jenelle van Heerden, Rico Cilliers),
+  Cliff 02 (Dario Barresi, Rico Cilliers), Stones 01 (Greg Zaal, Jenelle van Heerden); Moon Rock 04–06 (Greg Zaal); Rock Moss Set 01 a 02 (Kless Gyzen);
+  Dead Tree Trunk, Tree Stump 02, Calathea Orbifolia 01, Forest Ground 01, Snow 02, Sand 01, Rock 08 (Rob Tuytel); Leafy Grass, Withered Grass (Charlotte Baglioni); Gray Rocks (Dimitrios Savva).
+  Zmenšují je `tools/polyhaven.mjs`, `tools/polyhaven-tex.py` a `tools/brutal.mjs`.
+- **Režim Brutal, stromy, které Poly Haven nemá (CC0 1.0, přes [3D Valley](https://3dvalley.com)):** cypřiš a deštníková akácie – Riley Brown.
+- **Režim Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Stone Wall, Red Roof Tiles. Kůra sakury: HighPoly Tree (Next Spring, Fab).
+- **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House (stažený přes Fab), kmen sakury Beech Tree a kvetoucí větvička sakury. Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
 - **3D textury povrchů (CC0 1.0, volná díla):** fotografické PBR textury s normálovými mapami z [Poly Haven](https://polyhaven.com)
   – „Rocky Trail“ (štěrková cesta), „Rock Face 03“ (Dario Barresi a Rico Cilliers, skály), „Aerial Rocks 02“, „Dirt Aerial 02“
   a „Aerial Beach 01“ (Rob Tuytel), „Sparse Grass“ (Amal Kumar), „Rock Boulder Cracked“ – a z [ambientCG](https://ambientcg.com)
