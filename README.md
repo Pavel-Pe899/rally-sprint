@@ -2,7 +2,9 @@
 
 3D rallye a F1 hra v prohlížeči. **Hraj na https://pavel-pe899.github.io/rally-sprint/**
 
-Druhá hra **Velký Ostrov** (volná jízda, drift, derby, autofotbal, drag, megarampa, honička): https://pavel-pe899.github.io/rally-sprint/ostrov.html
+**Rally Brutal** (stejná hra, jen s nejhezčími stromy, kameny a zemí): https://pavel-pe899.github.io/rally-sprint/brutal.html
+
+Další hra **Velký Ostrov** (volná jízda, drift, derby, autofotbal, drag, megarampa, honička): https://pavel-pe899.github.io/rally-sprint/ostrov.html
 
 Na iPhonu: otevři odkaz v Safari, otoč telefon na šířku a přes Sdílet → Přidat na plochu si hru dej jako ikonu.
 Hra pro dva: v menu „Proti sobě“ → jeden ťukne na „Založit hru“ a řekne kód, druhý ho napíše a ťukne na „Připojit“
@@ -53,15 +55,17 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 - **Italské domy a střešní tašky na ostrově:** fotografické fasády jsou převzaté z Alba Rush, vlastní verze hry od autora;
   atlas skládá `tools/les/domy.py`, domy z něj staví `web/domy.js`.
 - **T-rex (Džungle):** Tyrannosaurus Rex od vinish.dev (viz výš), kostra a animace upravené pro hru. Zvuky T-rexe jsou vlastní syntéza.
-- **Režim Brutal, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Fir Tree 01, Fir Sapling Medium, Pine Tree 01, Jacaranda Tree, Island Tree 01 a 02, Fern 02, Nettle Plant,
+- **Rally Brutal, stromy, listí, větvičky a kůra z [EZ-Tree](https://github.com/dgreenheck/ez-tree)** (Copyright (c) 2024 Daniel Greenheck, licence MIT, úplné znění v `web/assets/EZ-TREE-LICENSE.txt`):
+  duby, jasan, osika, bříza, smrky, borovice, topol, vrba a keř; kůra Poly Haven a TextureCan. Skládá je `tools/eztree.mjs`, z téhož projektu je i třepotání větviček ve větru.
+- **Rally Brutal, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Jacaranda Tree, Island Tree 01 až 03, Celandine 01, Flower Gazania a Ursinia (kopretina a chrpa jsou jejich přebarvené květy), Fern 02, Nettle Plant,
   Grass Medium 01, Weed Plant 02, Dandelion 01, Anthurium Botany 01 (Rob Tuytel, Rico Cilliers); Tree Small 02, Shrub 02–04, Grass Medium 02 (Rico Cilliers);
-  Searsia Burchellii, Wild Rooibos Bush (James Ray Cock, Jenelle van Heerden); Othonna Cerarioides, Quiver Tree 01 (James Ray Cock); Quiver Tree 02 (Dario Barresi);
+  Searsia Burchellii a Lucida, Wild Rooibos Bush (James Ray Cock, Jenelle van Heerden); Othonna Cerarioides, Quiver Tree 01 (James Ray Cock); Quiver Tree 02 (Dario Barresi);
   Periwinkle Plant, Red Laterite Soil Stones (Amal Kumar); Namaqualand Boulder 02 (Greg Zaal, Rico Cilliers), 03 a 05 (Jenelle van Heerden, Dario Barresi), Cliff 01, Root Cluster 01 (Jenelle van Heerden, Rico Cilliers),
   Cliff 02 (Dario Barresi, Rico Cilliers), Stones 01 (Greg Zaal, Jenelle van Heerden); Moon Rock 04–06 (Greg Zaal); Rock Moss Set 01 a 02 (Kless Gyzen);
   Dead Tree Trunk, Tree Stump 02, Calathea Orbifolia 01, Forest Ground 01, Snow 02, Sand 01, Rock 08 (Rob Tuytel); Leafy Grass, Withered Grass (Charlotte Baglioni); Gray Rocks (Dimitrios Savva).
   Zmenšují je `tools/polyhaven.mjs`, `tools/polyhaven-tex.py` a `tools/brutal.mjs`.
-- **Režim Brutal, stromy, které Poly Haven nemá (CC0 1.0, přes [3D Valley](https://3dvalley.com)):** cypřiš a deštníková akácie – Riley Brown.
-- **Režim Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Stone Wall, Red Roof Tiles. Kůra sakury: HighPoly Tree (Next Spring, Fab).
+- **Rally Brutal, stromy, které Poly Haven nemá (CC0 1.0, přes [3D Valley](https://3dvalley.com)):** cypřiš a deštníková akácie – Riley Brown.
+- **Rally Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Stone Wall, Red Roof Tiles. Kůra sakury: HighPoly Tree (Next Spring, Fab).
 - **Modely od uživatele bez uvedeného autora v souboru:** Grábrók Crater (Island, sopka na obzoru), Simple Farm House (stažený přes Fab), kmen sakury Beech Tree a kvetoucí větvička sakury. Autora a licenci je potřeba doplnit podle stránky, odkud byly stažené.
 - **3D textury povrchů (CC0 1.0, volná díla):** fotografické PBR textury s normálovými mapami z [Poly Haven](https://polyhaven.com)
   – „Rocky Trail“ (štěrková cesta), „Rock Face 03“ (Dario Barresi a Rico Cilliers, skály), „Aerial Rocks 02“, „Dirt Aerial 02“

@@ -21,7 +21,7 @@ function verze() {
 }
 async function stranka(req, u, e) {
   const c = await caches.open(HRA).catch(() => null); if (!c) return fetch(req);
-  const klic = KOREN + (u.pathname.endsWith('ostrov.html') ? 'ostrov.html' : 'index.html'), m = await c.match(klic).catch(() => null);
+  const klic = KOREN + ((u.pathname.match(/(ostrov|brutal)\.html$/) || ['index.html'])[0]), m = await c.match(klic).catch(() => null);
   const v = await verze();
   if (m && (!v || m.headers.get('x-verze') === v)) return m;
   try {
@@ -35,8 +35,8 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(KOREN)) return;
   const p = u.pathname.slice(KOREN.length);
   if (/^data\/[^/]+\.js$/.test(p) && u.searchParams.has('v')) { u.searchParams.delete('p'); e.respondWith(data(e.request, u, e)); }
-  else if (e.request.mode === 'navigate' && (p === '' || p === 'index.html' || p === 'ostrov.html')) e.respondWith(stranka(e.request, u, e));
-  else if (/^(icon-\d+\.png|(manifest|ostrov)\.webmanifest)$/.test(p)) e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(HRA).then((c) => c.put(u.pathname, k)).catch(() => {})); } return r; }).catch(async (x) => { const m = await caches.match(u.pathname); if (m) return m; throw x; }));
+  else if (e.request.mode === 'navigate' && (p === '' || p === 'index.html' || p === 'ostrov.html' || p === 'brutal.html')) e.respondWith(stranka(e.request, u, e));
+  else if (/^(icon-[\w-]+\.png|(manifest|ostrov|brutal)\.webmanifest)$/.test(p)) e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(HRA).then((c) => c.put(u.pathname, k)).catch(() => {})); } return r; }).catch(async (x) => { const m = await caches.match(u.pathname); if (m) return m; throw x; }));
 });
 // co se stáhlo dřív, než tenhle soubor začal běžet (první spuštění): vezme se z mezipaměti prohlížeče
 self.addEventListener('message', (e) => { const l = e.data && e.data.uloz; if (!Array.isArray(l)) return; e.waitUntil((async () => {
