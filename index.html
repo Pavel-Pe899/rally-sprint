@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my3mjv9i';
+window.__BUILD = 'my3nzoea';
 (function () {
   function check() {
     try {
@@ -4295,7 +4295,7 @@ function stromZlom(o, vx, vz) {
   const s = W.les.schovej(o.x, o.z); if (!s) return false;
   const key = Math.floor(o.x / 10) * 100000 + Math.floor(o.z / 10), a = W.obstacles.get(key), i = a ? a.indexOf(o) : -1; if (i >= 0) a.splice(i, 1);
   PAD.pryc.push([key, o]); PAD.n++;
-  const l = Math.hypot(vx, vz) || 1, ims = s.near.map((n) => { const im = new T.InstancedMesh(n.geometry, n.material, 1); im.setMatrixAt(0, s.m); if (n.instanceColor) im.setColorAt(0, s.c); im.frustumCulled = false; im.castShadow = n.castShadow || !n.instanceColor; im.receiveShadow = n.receiveShadow; W.group.add(im); return im; });
+  const l = Math.hypot(vx, vz) || 1, ims = s.near.map((n) => { const im = new T.InstancedMesh(n.geometry, n.material, 1); im.setMatrixAt(0, s.m); if (n.instanceColor) im.setColorAt(0, s.c); im.frustumCulled = false; im.castShadow = Q().shadow > 0; im.receiveShadow = n.receiveShadow; W.group.add(im); return im; });
   if (PAD.l.length >= PAD_MAX) { const st = PAD.l.shift(); for (const im of st.ims) { W.group.remove(im); im.dispose(); } }
   const f = { ims, m: s.m.clone(), p: new T.Vector3().setFromMatrixPosition(s.m), c: s.c, h: s.h, osa: new T.Vector3(vz / l, 0, -vx / l), dx: vx / l, dz: vz / l, a: 0.04, w: clamp(l * 0.07, 0.6, 2.2), t: 0, lezi: 0, konec: 1.45, kop: clamp(l * 0.11, 0.4, 2.6), pos: 0, zima: s.zima, barvy: s.jehl ? ['#2f5a2c', '#3d6d33', '#274a27'] : ['#6f9a35', '#8bae45', '#587d2c', '#b39a3c'] };
   PAD.l.push(f);
@@ -4985,7 +4985,7 @@ let pixelRatio = Math.min(window.devicePixelRatio || 1, Q().pr), prDrops = 0, pr
 renderer.setPixelRatio(pixelRatio);
 renderer.shadowMap.enabled = Q().shadow > 0;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
-{ const sm = renderer.shadowMap, kresli = sm.render.bind(sm); sm.render = (...a) => { LES_STIN.on = true; try { kresli(...a); } finally { LES_STIN.on = false; } }; }   // les do stínů dává jen blízké stromy (les.js)
+{ const sm = renderer.shadowMap, kresli = sm.render.bind(sm); sm.render = (...a) => { const st = W && W.les && W.les.stiny; LES_STIN.on = true; if (st) st.visible = true; try { kresli(...a); } finally { LES_STIN.on = false; if (st) st.visible = false; } }; }   // les do stínů dává jen blízké stromy (les.js)
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.outputColorSpace = T.SRGBColorSpace;
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
@@ -5119,21 +5119,25 @@ function dataNacti(src, pokus = 0) {
     .catch((e) => (pokus < 3 ? new Promise((q) => setTimeout(q, 700 * (pokus + 1))).then(() => dataNacti(src, pokus + 1)) : (DATA_CEKA.delete(src), console.warn('data se nestáhla', e.message), null)));
   if (!pokus) DATA_CEKA.set(src, p); return p;
 }
-let PHOTO_SRC = "data/textury.js?v=65116491";
-async function dataSvet() {   // vše, co potřebují mapy
-  const [a, b, d, e, f] = await Promise.all([CREW_SRC, STROMY_SRC, PROPS_SRC, TRAFFIC_SRC, PHOTO_SRC].map((q) => dataNacti(q)));
-  CREW_SRC = a; STROMY_SRC = b; PROPS_SRC = d; TRAFFIC_SRC = e; PHOTO_SRC = f; await loadPhotos();
+let PHOTO_SRC = {"asphalt_d":"data/tex-asphalt_d.js?v=dbd6382b","asphalt_n":"data/tex-asphalt_n.js?v=89e86bb1","boulder_d":"data/tex-boulder_d.js?v=9627639a","boulder_n":"data/tex-boulder_n.js?v=349689ab","cesta_blato_d":"data/tex-cesta_blato_d.js?v=87ab3f26","cesta_blato_n":"data/tex-cesta_blato_n.js?v=85c5caf1","cesta_pisek_d":"data/tex-cesta_pisek_d.js?v=d1fc1b3c","cesta_pisek_n":"data/tex-cesta_pisek_n.js?v=b912deca","cesta_polni_d":"data/tex-cesta_polni_d.js?v=05a0bed9","cesta_polni_n":"data/tex-cesta_polni_n.js?v=8a25a1dc","cesta_snih_d":"data/tex-cesta_snih_d.js?v=d08f6b70","cesta_snih_n":"data/tex-cesta_snih_n.js?v=df42418f","concrete_d":"data/tex-concrete_d.js?v=b1406eab","concrete_n":"data/tex-concrete_n.js?v=0f394135","dirt_d":"data/tex-dirt_d.js?v=8aa579b4","dirt_n":"data/tex-dirt_n.js?v=1972d4e2","domy":"data/tex-domy.js?v=e3034e12","domy_sv":"data/tex-domy_sv.js?v=33627dd9","dune_d":"data/tex-dune_d.js?v=07f7a86e","dune_n":"data/tex-dune_n.js?v=4051c8a8","grass_d":"data/tex-grass_d.js?v=40b407c8","grass_n":"data/tex-grass_n.js?v=b7f4cf07","gravel_d":"data/tex-gravel_d.js?v=64ecae02","gravel_n":"data/tex-gravel_n.js?v=3eb5788f","ground_d":"data/tex-ground_d.js?v=1741c99f","ground_n":"data/tex-ground_n.js?v=7125d9f7","hory":"data/tex-hory.js?v=b0ac50d4","ice_d":"data/tex-ice_d.js?v=24aeeca6","ice_n":"data/tex-ice_n.js?v=9ac81729","ice_r":"data/tex-ice_r.js?v=037ee657","kopce":"data/tex-kopce.js?v=009f4bc4","louka_d":"data/tex-louka_d.js?v=4bc500d7","louka_n":"data/tex-louka_n.js?v=ab87aae9","meadow_d":"data/tex-meadow_d.js?v=5289b634","meadow_n":"data/tex-meadow_n.js?v=f6d94e4a","mossrock_d":"data/tex-mossrock_d.js?v=78591826","mossrock_n":"data/tex-mossrock_n.js?v=4ffabcce","mraky":"data/tex-mraky.js?v=a290e18c","palma":"data/tex-palma.js?v=291ef7db","rock_d":"data/tex-rock_d.js?v=fdc5dc51","rock_n":"data/tex-rock_n.js?v=e9c9f503","sand_d":"data/tex-sand_d.js?v=1cf61a5a","sand_n":"data/tex-sand_n.js?v=7f722dc7","silnice_d":"data/tex-silnice_d.js?v=7de2d723","silnice_n":"data/tex-silnice_n.js?v=1fc21a50","snih_n":"data/tex-snih_n.js?v=484416b4","tasky":"data/tex-tasky.js?v=3c0196f9","trsy":"data/tex-trsy.js?v=1106842d","vin-bambus":"data/tex-vin-bambus.js?v=52aef6b6","vin-borov":"data/tex-vin-borov.js?v=85a9b4d3","vin-broskev":"data/tex-vin-broskev.js?v=6e1bfd7f","vin-buk":"data/tex-vin-buk.js?v=fce4a7e6","vin-cane":"data/tex-vin-cane.js?v=807f0f06","vin-citrus":"data/tex-vin-citrus.js?v=0e9e8371","vin-datle":"data/tex-vin-datle.js?v=e335b34a","vin-drevnik_Bark":"data/tex-vin-drevnik_Bark.js?v=25b4f1a1","vin-drevnik_Log_End":"data/tex-vin-drevnik_Log_End.js?v=619114b0","vin-drevnik_Wood_Fence":"data/tex-vin-drevnik_Wood_Fence.js?v=994de42a","vin-dub":"data/tex-vin-dub.js?v=5a9364c0","vin-dum_Adobe":"data/tex-vin-dum_Adobe.js?v=202cc6e8","vin-dum_Cladding":"data/tex-vin-dum_Cladding.js?v=a1b3cb96","vin-dum_Cladding_Grey":"data/tex-vin-dum_Cladding_Grey.js?v=b4cebf9c","vin-dum_Log_End":"data/tex-vin-dum_Log_End.js?v=27341eee","vin-dum_Logs":"data/tex-vin-dum_Logs.js?v=1160df3f","vin-dum_Metal_Roof":"data/tex-vin-dum_Metal_Roof.js?v=1915140f","vin-dum_Metal_Roof_Dark":"data/tex-vin-dum_Metal_Roof_Dark.js?v=c2887ea1","vin-dum_Mud_Brick":"data/tex-vin-dum_Mud_Brick.js?v=7c4a268b","vin-dum_Oak":"data/tex-vin-dum_Oak.js?v=96c56e20","vin-dum_Oasis_Grass":"data/tex-vin-dum_Oasis_Grass.js?v=8db87d83","vin-dum_Sand":"data/tex-vin-dum_Sand.js?v=b4acec71","vin-dum_Stone_Wall":"data/tex-vin-dum_Stone_Wall.js?v=f6e9f74f","vin-fik":"data/tex-vin-fik.js?v=5948a8d9","vin-hrusen":"data/tex-vin-hrusen.js?v=052ea7dc","vin-jasan":"data/tex-vin-jasan.js?v=b40eb9ce","vin-jedle":"data/tex-vin-jedle.js?v=30258980","vin-kamen":"data/tex-vin-kamen.js?v=75d9b8f1","vin-klasik":"data/tex-vin-klasik.js?v=c2b522c9","vin-kokos":"data/tex-vin-kokos.js?v=ae038566","vin-lipa":"data/tex-vin-lipa.js?v=6f0eca66","vin-listi":"data/tex-vin-listi.js?v=8a4fdd93","vin-ovoce":"data/tex-vin-ovoce.js?v=8eec5ecf","vin-platan":"data/tex-vin-platan.js?v=fa56e8ed","vin-smrk":"data/tex-vin-smrk.js?v=d10fafe5","vin-svestka":"data/tex-vin-svestka.js?v=ded3a3c6","vin-topol":"data/tex-vin-topol.js?v=c2d39839","vin-tresen":"data/tex-vin-tresen.js?v=eec609b8","vin-vejir":"data/tex-vin-vejir.js?v=f453c32e","vin-vetev":"data/tex-vin-vetev.js?v=30d5281b","vin-vrba":"data/tex-vin-vrba.js?v=7a72e5a8","vin-zevar":"data/tex-vin-zevar.js?v=20d27361","vin-zimostraz":"data/tex-vin-zimostraz.js?v=510ef054"};
+// Každá trať si stáhne jen svoje textury a modely (DATA_TRATI: seznam změřený nástrojem tools/data-trati.mjs, „_start“ = potřeba hned po spuštění).
+const DATA_TRATI = {"brickell":["s:cane","s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar","t:vin-zimostraz"],"derby":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drag":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"drift":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"dzungle":["s:bambus","s:cane","s:datle","s:kameny","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-bambus","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir"],"fotbal":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:grass_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"jezera":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","s:vocha","s:vrba","s:zevar","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vrba","t:vin-zevar"],"kena":["s:dub","s:kameny","s:kere_p","s:louka","s:ptaci","s:trs","s:vocha","s:zevar","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-dub","t:vin-listi","t:vin-zevar"],"krkonose":["s:borov_z","s:drevnik","s:jedle_g","s:jedle_m","s:jedle_z","s:kameny","s:kmen_snih","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:cesta_snih_d","t:cesta_snih_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-borov","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jedle","t:vin-listi","t:vin-ovoce","t:vin-smrk"],"laponsko":["s:drevnik","s:kmen_snih","s:kra","s:krystal","s:lesni","s:lovec","s:ptaci","s:smrk_z","s:srub","s:zavej","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:ice_d","t:ice_n","t:ice_r","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-listi","t:vin-smrk"],"mega":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"mesic":["s:kameny","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:sand_d","t:sand_n"],"miami":["s:cane","s:datle","s:kokos","s:louka","s:ptaci","s:trs","s:vejir","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-cane","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zimostraz"],"monaco":["s:datle","s:kokos","s:ptaci","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:vin-datle","t:vin-kokos","t:vin-listi","t:vin-vejir","t:vin-zevar"],"monza":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:platan","s:ptaci","s:topol","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-topol","t:vin-vetev","t:vin-zimostraz"],"osada":["s:bobule","s:broskev","s:buk","s:buk_p","s:cerv","s:citron","s:drevnik","s:dub_p","s:fik","s:hrusen","s:jalovec","s:jasan","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:pomeranc","s:ptaci","s:srub","s:svestka","s:topol","s:tresen","s:trs","s:vrba","s:zimostraz","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-broskev","t:vin-buk","t:vin-citrus","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-fik","t:vin-hrusen","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-ovoce","t:vin-svestka","t:vin-topol","t:vin-tresen","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"ostrov":["s:bambus","s:bobule","s:buk","s:buk_p","s:cane","s:cerv","s:datle","s:dub","s:dub_p","s:jalovec","s:jasan","s:jilm","s:kameny","s:kmen_snih","s:kokos","s:krystal","s:lipa","s:louka","s:platan","s:ptaci","s:saguaro","s:smrk","s:smrk_z","s:trs","s:vejir","s:vocha","s:zavej","s:zevar","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:cesta_pisek_d","t:cesta_pisek_n","t:cesta_polni_d","t:cesta_polni_n","t:cesta_snih_d","t:cesta_snih_n","t:concrete_d","t:concrete_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_n","t:grass_d","t:grass_n","t:gravel_d","t:gravel_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:palma","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:snih_n","t:tasky","t:trsy","t:vin-bambus","t:vin-buk","t:vin-cane","t:vin-datle","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-kokos","t:vin-lipa","t:vin-listi","t:vin-platan","t:vin-smrk","t:vin-vejir","t:vin-vetev","t:vin-zevar","t:vin-zimostraz"],"poust":["s:adobe","s:datle","s:kameny","s:kere_p","s:kokos","s:kostra","s:koule","s:louka","s:mud","s:oaza","s:ptaci","s:saguaro","s:srub","s:studna","s:suchy","s:trs","t:boulder_d","t:cesta_pisek_d","t:cesta_pisek_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:dune_d","t:dune_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-datle","t:vin-dum_Adobe","t:vin-dum_Mud_Brick","t:vin-dum_Oasis_Grass","t:vin-dum_Sand","t:vin-kokos","t:vin-listi"],"redbullring":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"riviera":["s:datle","s:dub","s:kameny","s:louka","s:platan","s:ptaci","s:srub","s:trs","s:vejir","s:vocha","s:zevar","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_d","t:silnice_n","t:tasky","t:trsy","t:vin-datle","t:vin-dub","t:vin-klasik","t:vin-listi","t:vin-platan","t:vin-vejir","t:vin-zevar"],"rx":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"rx2":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"rx3":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_d","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"silverstone":["s:bobule","s:buk","s:buk_p","s:cerv","s:dub_p","s:jalovec","s:jasan","s:lipa","s:louka","s:ptaci","s:smrk","s:topol","s:trs","s:vrba","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk","t:vin-topol","t:vin-vetev","t:vin-vrba","t:vin-zimostraz"],"sopka":["s:kameny","s:kere_p","s:louka","s:suchy","s:trs","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-listi"],"spa":["s:buk","s:buk_p","s:dub_p","s:jasan","s:jilm","s:lipa","s:louka","s:ptaci","s:smrk","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"sumava":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:srub","s:trs","t:boulder_d","t:cesta_polni_d","t:cesta_polni_n","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"suzuka":["s:bobule","s:buk_p","s:cerv","s:jalovec","s:jilm","s:louka","s:ptaci","s:sakura","s:smrk","s:trs","s:zimostraz","t:asphalt_d","t:asphalt_n","t:boulder_d","t:concrete_d","t:dirt_d","t:dirt_n","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:trsy","t:vin-buk","t:vin-dub","t:vin-listi","t:vin-smrk","t:vin-vetev","t:vin-zimostraz"],"vrch":["s:buk","s:buk_p","s:drevnik","s:dub_p","s:jasan","s:jilm","s:kameny","s:lesni","s:lipa","s:louka","s:lovec","s:ptaci","s:smrk","s:smrk_z","s:srub","s:trs","t:asphalt_d","t:asphalt_n","t:boulder_d","t:dirt_d","t:dirt_n","t:domy","t:domy_sv","t:ground_n","t:hory","t:kopce","t:louka_d","t:louka_n","t:meadow_d","t:mraky","t:rock_d","t:rock_n","t:silnice_n","t:tasky","t:trsy","t:vin-buk","t:vin-drevnik_Bark","t:vin-drevnik_Log_End","t:vin-drevnik_Wood_Fence","t:vin-dub","t:vin-dum_Cladding","t:vin-dum_Cladding_Grey","t:vin-dum_Log_End","t:vin-dum_Logs","t:vin-dum_Metal_Roof","t:vin-dum_Metal_Roof_Dark","t:vin-dum_Oak","t:vin-dum_Stone_Wall","t:vin-jasan","t:vin-klasik","t:vin-lipa","t:vin-listi","t:vin-smrk"],"vulkan":["s:kameny","s:suchy","t:boulder_d","t:cesta_blato_d","t:cesta_blato_n","t:dirt_d","t:dirt_n","t:gravel_d","t:gravel_n","t:hory","t:kopce","t:mossrock_d","t:mossrock_n","t:mraky","t:rock_d","t:rock_n","t:vin-listi"]}, POUZITO = new Set(), CHYBI = new Set();
+async function dataSvet() {
+  const [a, d, e] = await Promise.all([CREW_SRC, PROPS_SRC, TRAFFIC_SRC, window.__vseData ? dataKlice([...Object.keys(PHOTO_SRC).map((k) => 't:' + k), ...Object.keys(STROMY_SRC).map((k) => 's:' + k)]) : dataKlice(DATA_TRATI._start || [])].map((q) => (typeof q === 'string' ? dataNacti(q) : q)));
+  CREW_SRC = a; PROPS_SRC = d; TRAFFIC_SRC = e;
 }
-const PHOTO = {};
-function loadPhotos() {
-  if (typeof PHOTO_SRC !== 'object') return Promise.resolve();
-  return Promise.all(Object.entries(PHOTO_SRC).map(([k, src]) => new Promise((res) => {
-    const im = new Image();
-    im.onload = () => { PHOTO[k] = im; res(); };
-    im.onerror = () => res();
-    im.src = src;
-  })));
+const PHOTO_OK = {}, STROMY_OK = {}, KLIC_CEKA = new Map();
+// sáhne-li hra na texturu, kterou seznam nezná, zatím se obejde bez ní a stáhne se pro příště
+const hlidej = (druh, src, ok) => new Proxy(ok, { get(o, k) { if (typeof k !== 'string') return o[k]; const S = src(), kl = druh + ':' + k; if (S && S[k] !== undefined) POUZITO.add(kl); if (o[k] === undefined && S && S[k] !== undefined && BOOT.ok && !CHYBI.has(kl)) { CHYBI.add(kl); dataKlice([kl]); } return o[k]; } });
+const PHOTO = hlidej('t', () => PHOTO_SRC, PHOTO_OK);
+function dataKlic(kl) {
+  const k = kl.slice(2), t = kl[0] === 't', S = t ? PHOTO_SRC : STROMY_SRC, O = t ? PHOTO_OK : STROMY_OK; if (!S || S[k] === undefined || O[k] !== undefined) return null;
+  if (!KLIC_CEKA.has(kl)) KLIC_CEKA.set(kl, dataNacti(S[k]).then((d) => { if (!d) { KLIC_CEKA.delete(kl); return null; } if (!t) { O[k] = d; return null; } return new Promise((res) => { const im = new Image(); im.onload = () => { (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => { O[k] = im; res(); }); }; im.onerror = () => { KLIC_CEKA.delete(kl); res(); }; im.src = d; }); }));
+  return KLIC_CEKA.get(kl);
 }
+const dataKlice = (l) => { const p = l.map(dataKlic).filter(Boolean); return p.length ? Promise.all(p) : null; };
+// vlastní tratě z editoru v seznamu nejsou: stáhnou všechno
+const dataTrati = (st) => dataKlice(DATA_TRATI[st.id] || [...Object.keys(PHOTO_SRC || {}).map((k) => 't:' + k), ...Object.keys(STROMY_SRC || {}).map((k) => 's:' + k)]);
 function photoTex(key, srgb, rx, ry) {
   const im = PHOTO[key];
   if (!im) return null;
@@ -5756,7 +5760,7 @@ function leafLight(mat) {
   return mat;
 }
 const LOBBY_SRC = {"brickell":"data/lobby-brickell.js?v=6b3cdeaf","derby":"data/lobby-derby.js?v=586dccfb","drag":"data/lobby-drag.js?v=b5176dd0","drift":"data/lobby-drift.js?v=172c7682","dzungle":"data/lobby-dzungle.js?v=359ecdb4","fotbal":"data/lobby-fotbal.js?v=187186d2","jezera":"data/lobby-jezera.js?v=38286e65","kena":"data/lobby-kena.js?v=b57a7a33","krkonose":"data/lobby-krkonose.js?v=c699bd8f","laponsko":"data/lobby-laponsko.js?v=aab63490","mega":"data/lobby-mega.js?v=4ed4a9fd","mesic":"data/lobby-mesic.js?v=b3244c32","miami":"data/lobby-miami.js?v=143d72a5","monaco":"data/lobby-monaco.js?v=87143e5e","monza":"data/lobby-monza.js?v=af3efecc","osada":"data/lobby-osada.js?v=3df763e5","ostrov":"data/lobby-ostrov.js?v=16c52418","poust":"data/lobby-poust.js?v=8cd1a5a6","redbullring":"data/lobby-redbullring.js?v=a98e3a39","riviera":"data/lobby-riviera.js?v=f120972c","rx":"data/lobby-rx.js?v=83ec591c","rx2":"data/lobby-rx2.js?v=f3873eb1","rx3":"data/lobby-rx3.js?v=94ce8c42","silverstone":"data/lobby-silverstone.js?v=7ddcadd4","sopka":"data/lobby-sopka.js?v=9a0d2e1f","spa":"data/lobby-spa.js?v=def1e024","sumava":"data/lobby-sumava.js?v=d94883e7","suzuka":"data/lobby-suzuka.js?v=9028e905","vrch":"data/lobby-vrch.js?v=b514bf64","vulkan":"data/lobby-vulkan.js?v=0dfe1292"};   // fotky tratí do lobby (assets/lobby)
-let STROMY_SRC = "data/stromy.js?v=40eb1566";   // stromy, kameny, srub a ptáci od vinish.dev (assets/stromy-vin.json, ptaci.json)
+let STROMY_SRC = {"buk":"data/les-buk.js?v=7b01db76","buk_p":"data/les-buk_p.js?v=68055fa8","dub":"data/les-dub.js?v=dc30f13f","dub_p":"data/les-dub_p.js?v=9a270e65","jilm":"data/les-jilm.js?v=8811c79d","sakura":"data/les-sakura.js?v=127fcaac","smrk":"data/les-smrk.js?v=703684db","smrk_z":"data/les-smrk_z.js?v=19b24b91","kokos":"data/les-kokos.js?v=01d30535","datle":"data/les-datle.js?v=853b83c7","cane":"data/les-cane.js?v=1a28482b","vejir":"data/les-vejir.js?v=89582cce","bobule":"data/les-bobule.js?v=5fffea4d","cerv":"data/les-cerv.js?v=81e6480e","zimostraz":"data/les-zimostraz.js?v=610b32f6","zimostraz_z":"data/les-zimostraz_z.js?v=8d1263d0","jalovec":"data/les-jalovec.js?v=1553be7f","bambus":"data/les-bambus.js?v=ba924a3a","zevar":"data/les-zevar.js?v=55ebe209","vocha":"data/les-vocha.js?v=199c8207","jedle_z":"data/les-jedle_z.js?v=7ff1a151","jedle_m":"data/les-jedle_m.js?v=b171dc8e","jedle_g":"data/les-jedle_g.js?v=caa0aa66","borov_z":"data/les-borov_z.js?v=20d5a67d","hrusen":"data/les-hrusen.js?v=d2420f00","tresen":"data/les-tresen.js?v=45d3c248","svestka":"data/les-svestka.js?v=f429c5e3","broskev":"data/les-broskev.js?v=1693d1c5","pomeranc":"data/les-pomeranc.js?v=d05e7f3a","citron":"data/les-citron.js?v=96fad2b5","fik":"data/les-fik.js?v=8db0d06c","jasan":"data/les-jasan.js?v=216cae6a","lipa":"data/les-lipa.js?v=9c10635f","topol":"data/les-topol.js?v=f4fff5b8","platan":"data/les-platan.js?v=beebee4c","vrba":"data/les-vrba.js?v=ab9ad463","saguaro":"data/les-saguaro.js?v=bc25aca6","suchy":"data/les-suchy.js?v=7e7a4c4e","kere_p":"data/les-kere_p.js?v=3f597acf","kostra":"data/les-kostra.js?v=67b5520f","koule":"data/les-koule.js?v=3bd24b71","krystal":"data/les-krystal.js?v=82712158","kra":"data/les-kra.js?v=6188c2b3","kmen_snih":"data/les-kmen_snih.js?v=05cdb266","zavej":"data/les-zavej.js?v=958d4216","trs":"data/les-trs.js?v=4a7956b3","louka":"data/les-louka.js?v=52f2224a","srub":"data/les-srub.js?v=329ebd84","lesni":"data/les-lesni.js?v=2075b9e5","lovec":"data/les-lovec.js?v=494060b6","mud":"data/les-mud.js?v=fe18f4a4","adobe":"data/les-adobe.js?v=1465501a","studna":"data/les-studna.js?v=3352e511","oaza":"data/les-oaza.js?v=1415539b","drevnik":"data/les-drevnik.js?v=b6115d53","kameny":"data/les-kameny.js?v=3b4303a4","dal":"data/les-dal.js?v=094e28d8","ptaci":"data/les-ptaci.js?v=02f74bff"};   // stromy, kameny, srub a ptáci od vinish.dev (assets/stromy-vin.json, ptaci.json)
 // ================================================================ LES
 // Stromy, keře a bylinky od vinish.dev (CC BY 4.0; tools/vinish-stromy.mjs → assets/stromy-vin.json, tex/vin-*.webp) a správce lesa.
 // Každý druh má tři podoby: zblízka kmen s kůrou a olistěné větve, dál hrubší síť a v dálce ještě lehčí 3D strom (tools/stromy-dalka.mjs) – žádné ploché obrázky.
@@ -5862,7 +5866,7 @@ function lesGeo(P, U, C, N, I) {
 }
 // Síť z assets/stromy-vin.json (výška 1, barvy ve vrcholech, W = přesnost souřadnic textury).
 let stromyData = null;
-const stromyVse = () => stromyData || (stromyData = typeof STROMY_SRC === 'string' ? JSON.parse(STROMY_SRC) : STROMY_SRC);
+const stromyVse = () => stromyData || (stromyData = hlidej('s', () => STROMY_SRC, STROMY_OK));
 const bajty = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer, LIN = Float32Array.from({ length: 256 }, (_, i) => ((i /= 255) < 0.04045 ? i / 12.92 : Math.pow((i + 0.055) / 1.055, 2.4)));
 function vinGeo(d, W, mer = 1) {
   if (!d) return null; const g = new T.BufferGeometry(), F = (s, n, f) => new T.BufferAttribute(Float32Array.from(s, f), n);
@@ -5930,12 +5934,38 @@ function lesStrom(kind, x, y, z, scale, rot, tint, volno, r) {
 }
 // Postaví les: stromy (podrobné i jen vzdálené) seřadí do mřížky a připraví sdílené dávky.
 const LES_STIN = { on: false };   // právě se kreslí mapa stínů
+// ---------------------------------------------------------------- co je opravdu vidět
+// Kreslí se jen to, co je v záběru kamery a co neschovává kopec. Nárazy s výběrem nesouvisí (počítají se z trati), takže platí i pro věci za autem.
+// Obzor: pro 96 směrů kolem kamery nejstrmější pohled přes terén po 24 m. Výšky terénu se berou z řídké mřížky, která se doplňuje za jízdy.
+const OBZOR = {
+  N: 96, D: 40, KROK: 24, W: null, vyska: null, S: null, mriz: null, x: 0, y: 0, z: 0, plati: false, stin: 2,
+  svet(w, vyska) { this.W = w; this.vyska = vyska; this.mriz = new Map(); this.plati = false; this.S = this.S || new Float32Array(this.N * this.D); },
+  h(x, z) { const a = Math.round(x / 12), b = Math.round(z / 12), k = a * 100003 + b; let v = this.mriz.get(k); if (v === undefined) { v = this.vyska(a * 12, b * 12); this.mriz.set(k, v); } return v; },
+  obnov(cam) {
+    if (!this.vyska) return; const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
+    if (this.plati && Math.hypot(x - this.x, z - this.z) < 4 && Math.abs(y - this.y) < 1.5) return;
+    if (this.mriz.size > 60000) this.mriz.clear();
+    const { N, D, KROK, S } = this, oko = y + 4;   // oko výš, než je: skok ani pár metrů jízdy nic neodkryje dřív, než se výběr přepočítá
+    for (let a = 0; a < N; a++) {
+      const u = (a / N) * Math.PI * 2, sx = Math.sin(u), sz = Math.cos(u); let m = -9;
+      for (let i = 0; i < D; i++) { S[a * D + i] = m; if (i) { const d = i * KROK, w = Math.max(6, d * 0.03), v = Math.min(this.h(x + sx * d, z + sz * d), this.h(x + sx * d + sz * w, z + sz * d - sx * w), this.h(x + sx * d - sz * w, z + sz * d + sx * w)) - 2.5; m = Math.max(m, (v - oko) / d); } }   // S[i] = obzor z bodů blíž než i
+    }
+    this.x = x; this.y = y; this.z = z; this.plati = true;
+  },
+  // je koule (vršek ve výšce y, poloměr r) celá za kopcem?
+  skryto(x, y, z, r) {
+    if (!this.plati || this.vyp) return false; const dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz) - r; if (d < 72) return false;
+    const i = Math.min(this.D - 1, Math.floor(d / this.KROK)), t = (y - this.y - 4) / (d + (y > this.y + 4 ? 0 : 2 * r)), u = Math.atan2(dx, dz) / (Math.PI * 2) * this.N, w = 1 + Math.ceil(r / d * 15.3), a0 = Math.floor(u) - w + 1, a1 = Math.ceil(u) + w - 1;
+    for (let a = a0; a <= a1; a++) if (this.S[((a % this.N + this.N) % this.N) * this.D + i] <= t + 0.006) return false;
+    return true;
+  },
+};
 function buildLes(group, list, terrainAt, noc) {
   const dohled = LES_DOHLED[saved.quality] || LES_DOHLED.mid, CELL = 48, bunky = new Map();
   if (!list.length || !PHOTO['vin-listi']) return null;
   for (const s of list) { const k = Math.floor(s.x / CELL) * 100003 + Math.floor(s.z / CELL); let b = bunky.get(k); if (!b) { b = { x: (Math.floor(s.x / CELL) + 0.5) * CELL, z: (Math.floor(s.z / CELL) + 0.5) * CELL, l: [] }; bunky.set(k, b); } b.l.push(s); }
   const ids = [...new Set(list.map((s) => s.id))], typy = lesTypy(ids, dohled), n = list.length;
-  const M = new Float32Array(n * 16), C = new Float32Array(n * 3), X = new Float32Array(n), Z = new Float32Array(n), TY = new Uint8Array(n), DAL = new Uint8Array(n), A = new Float32Array(n * 16);
+  const M = new Float32Array(n * 16), C = new Float32Array(n * 3), X = new Float32Array(n), Z = new Float32Array(n), YH = new Float32Array(n), RS = new Float32Array(n), TY = new Uint8Array(n), DAL = new Uint8Array(n), A = new Float32Array(n * 16);
   const m4 = new T.Matrix4(), q = new T.Quaternion(), qn = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s3 = new T.Vector3(), nv = new T.Vector3(), up = new T.Vector3(0, 1, 0), poc = ids.map(() => 0);
   let i = 0;
   const cells = [...bunky.values()];
@@ -5946,7 +5976,7 @@ function buildLes(group, list, terrainAt, noc) {
       if (s.volno != null && ty.kruh * w > s.volno) w = Math.max(w * 0.45, s.volno / ty.kruh);
       e.set((Math.sin(i * 7.1) * 0.035), s.rot, Math.cos(i * 5.3) * 0.035);
       m4.compose(p.set(s.x, s.y, s.z), q.setFromEuler(e), s3.set(w, s.h, w)); m4.toArray(M, i * 16);
-      C[i * 3] = s.c[0]; C[i * 3 + 1] = s.c[1]; C[i * 3 + 2] = s.c[2]; X[i] = s.x; Z[i] = s.z; TY[i] = ti; DAL[i] = s.dal ? 1 : 0; poc[ti]++;
+      C[i * 3] = s.c[0]; C[i * 3 + 1] = s.c[1]; C[i * 3 + 2] = s.c[2]; X[i] = s.x; Z[i] = s.z; YH[i] = s.y + s.h * 1.05; RS[i] = Math.max(1.5, ty.kruh * w * 1.6, s.h * 0.12); b.top = Math.max(b.top == null ? -1e9 : b.top, YH[i]); TY[i] = ti; DAL[i] = s.dal ? 1 : 0; poc[ti]++;
       if (!s.dal && dohled[3]) {   // stín u paty kopíruje sklon země
         const g = terrainAt(s.x, s.z), dx = terrainAt(s.x + 1.5, s.z) - g, dz = terrainAt(s.x, s.z + 1.5) - g, sz = Math.min(7.5, ty.kruh * w * 2.3);
         qn.setFromUnitVectors(up, nv.set(-dx / 1.5, 1, -dz / 1.5).normalize());
@@ -5957,18 +5987,18 @@ function buildLes(group, list, terrainAt, noc) {
     b.i1 = i; b.l = null;
   }
   const stinit = Q().shadow > 0, davky = [];
-  // Do mapy stínů jdou jen stromy, jejichž stín na ni dosáhne: blízké jsou v dávce první a při kreslení stínů (LES_STIN) se počet zkrátí.
-  const stinR = (Q().shadowR || 42) * 1.45 + 34;
-  const pocitej = (im) => { let c = 0; im.userData.ns = 0; Object.defineProperty(im, 'count', { configurable: true, get: () => (LES_STIN.on ? Math.min(c, im.userData.ns) : c), set: (v) => { c = v; } }); };
-  const davka = (geo, mat, cap, spol) => {
+  // Stíny hází zvláštní dávky (střední síť): jen stromy, jejichž stín může do záběru. V běžném obraze se tahle skupina nekreslí vůbec.
+  const stinR = (Q().shadowR || 42) * 1.45 + 34, stiny = new T.Group(); stiny.visible = false; group.add(stiny);
+  const davka = (geo, mat, cap, spol, kam = group) => {
     const im = new T.InstancedMesh(geo, mat, cap); im.count = 0; im.visible = false; im.frustumCulled = false; im.receiveShadow = false;
     if (spol) { im.instanceMatrix = spol.instanceMatrix; im.instanceColor = spol.instanceColor; } else im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-    im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.userData.les = 1; group.add(im); return im;
+    im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.userData.les = 1; kam.add(im); return im;
   };
   ids.forEach((id, k) => {
     const ty = typy[id], cap = Math.min(poc[k], 900), d = { id, near: [], mid: null, far: null, B2: ty.B * ty.B, R2: ty.near.length ? ty.R * ty.R : 0, max2: (ty.far ? dohled[2] * (ty.max || 1) : ty.R) ** 2, n: 0, m: 0, f: 0, cap, fcap: Math.min(poc[k], 9000) };
-    for (const [g, m] of ty.near) { const im = davka(g, m, cap, d.near[0]); im.castShadow = stinit; if (im.castShadow) pocitej(im); im.receiveShadow = stinit && qHighish(); d.near.push(im); }
-    if (ty.mid) { const im = d.mid = davka(ty.mid[0], ty.mid[1], cap); im.castShadow = stinit; if (stinit) pocitej(im); }
+    for (const [g, m] of ty.near) { const im = davka(g, m, cap, d.near[0]); im.castShadow = false; im.receiveShadow = stinit && qHighish(); d.near.push(im); }
+    if (ty.mid) { d.mid = davka(ty.mid[0], ty.mid[1], cap); }
+    d.stin = []; d.ns = 0; if (stinit) for (const [g, mm] of ty.mid ? [ty.mid] : ty.near) { const im = davka(g, new T.MeshBasicMaterial({ map: mm.map, alphaTest: mm.alphaTest, side: mm.side }), cap, d.stin[0], stiny); im.instanceColor = null; im.castShadow = true; d.stin.push(im); }
     if (ty.far) d.far = davka(ty.far[0], ty.far[1], d.fcap);
     davky.push(d);
   });
@@ -5980,17 +6010,21 @@ function buildLes(group, list, terrainAt, noc) {
   }
   // původní stromy se připojí, jakmile jsou stažené; stín za ně hází hrubší síť
   const PR = LES_PUVODNI[saved.quality] || LES_PUVODNI.mid, puv = { r2: PR[1] * PR[1], l: [], O: new Uint8Array(n) };
+  const gp = new T.Group(); group.add(gp);
+  let zruseno = false; (davky[0].far || davky[0].mid || davky[0].near[0]).geometry.addEventListener('dispose', () => { zruseno = true; });   // trať skončila dřív, než se stromy stáhly
+  for (const k of PUV.keys()) if (!ids.includes(k)) PUV.delete(k);   // stromy jiných tratí nedržet v paměti
   const puvodni = Promise.all(ids.map(async (id, k) => {
-    const S = await puvodniStrom(id); if (!S || !group.parent && les.zrusen) return; const d = davky[k], cap = Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [], stin: null };
-    for (const q of S.casti) { const im = davka(q.g, puvodniMat(q), cap, o.ims[0]); if (!o.ims.length) im.instanceColor = null; else im.instanceColor = null; im.castShadow = false; im.receiveShadow = stinit && qHighish(); o.ims.push(im); }
-    if (stinit && d.mid) { const mm = d.mid.material; o.stin = davka(d.mid.geometry, new T.MeshBasicMaterial({ map: mm.map, alphaTest: mm.alphaTest, side: mm.side, colorWrite: false, depthWrite: false }), cap, o.ims[0]); o.stin.instanceColor = null; o.stin.castShadow = true; }
-    try { await prelozNaPozadi(group, camera, scene); } catch (e) { /* přeloží se při kreslení */ }
-    d.puv = o; last = null;
-  }));
+    await new Promise((r) => setTimeout(r, 350)); if (zruseno) return;   // při rychlém přepínání tratí se stromy ani nezačnou stahovat
+    const S = await puvodniStrom(id); if (!S || zruseno) return; const d = davky[k], cap = Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [] };
+    for (const q of S.casti) { const im = davka(q.g, puvodniMat(q), cap, o.ims[0], gp); im.instanceColor = null; im.castShadow = false; im.receiveShadow = stinit && qHighish(); o.ims.push(im); }
+    return [d, o];
+  })).then(async (L) => {   // shadery a textury předem na pozadí, stromy se vymění, až je vše hotové
+    L = L.filter(Boolean); if (!L.length || zruseno) return; await pripravAuto(gp, camera, scene); for (const [d, o] of L) d.puv = o; last = null;
+  });
   const f = new T.Vector3(), pryc = [], V = new Uint8Array(n), vpred = [], KER = ids.map((id) => !!typy[id].ker); let last = null;
   const nahrat = (im, k) => { im.count = k; im.visible = k > 0; if (k) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, k * 16); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) { im.instanceColor.clearUpdateRanges(); im.instanceColor.addUpdateRange(0, k * 3); im.instanceColor.needsUpdate = true; } } };
   const les = {
-    pocet: n, davky, ao, kreslit: 0, puvodni,
+    pocet: n, davky, ao, kreslit: 0, puvodni, stiny,
     // Výběr stromů kolem kamery. Přepočítá se po pěti metrech nebo po otočení o pár stupňů, jindy hned skončí.
     obnov(cam, dozadu, mlha, trat) {
       cam.getWorldDirection(f); const fl = Math.hypot(f.x, f.z), cx = cam.position.x, cz = cam.position.z, fx = fl > 0.05 ? f.x / fl : 0, fz = fl > 0.05 ? f.z / fl : 0, fov = cam.fov;
@@ -5999,12 +6033,15 @@ function buildLes(group, list, terrainAt, noc) {
       last = [cx, cz, fx, fz, fov, dozadu, mlha];
       // polovina vodorovného zorného úhlu + rezerva na otočení do příštího výběru; při pohledu dolů nebo nahoru všude
       const half = fl < 0.6 ? 4 : Math.atan(Math.tan(fov * Math.PI / 360) * cam.aspect) + 0.2, konec = Math.min(dohled[2], mlha + 30), kc = konec + CELL * 0.71, ao2 = dohled[3] * dohled[3]; let na = 0, celkem = 0;
-      for (const d of davky) { d.n = d.m = d.f = d.ns = d.ms = 0; if (d.puv) d.puv.n = 0; }
+      const vse = half > 1.5, co = Math.cos(half), si = Math.sin(half), dst = Math.min(7, 1 / Math.max(0.14, sunV.y));
+      // strom v záběru (o + rez metrů kolem kužele); zrcátko vidí i dozadu
+      const zab = (j, dx, dz, d2, rez) => { if (vse || d2 < 100 || (dozadu && d2 < 28900)) return true; const a = dx * fx + dz * fz; return Math.sqrt(Math.max(0, d2 - a * a)) * co - a * si < RS[j] + rez; };
+      for (const d of davky) { d.n = d.m = d.f = d.ns = 0; if (d.puv) d.puv.n = 0; }
       for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0;
       for (const b of cells) {
         const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > PR[1] + 34) continue;
         if (bd > 72) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd))) continue; }
-        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || DAL[j]) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2) continue; if (d2 > 900 && dx * fx + dz * fz < -12) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : 1), j]); }
+        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || DAL[j]) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2) continue; if (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j])) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : 1), j]); }
       }
       puv.l.sort((a, b) => a[0] - b[0]); { let zb = PR[0], k = 0; for (; k < puv.l.length; k++) { const j = puv.l[k][1], o = davky[TY[j]].puv; if (o.tr > zb) break; if (o.n >= o.cap) continue; zb -= o.tr; puv.O[j] = 1; const a = o.ims[0].instanceMatrix.array, u = o.n++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; } puv.l.length = k; }
       // trat = body silnice před autem (po 12 m): stromy kolem nich jsou podrobné dřív, než k nim auto dojede
@@ -6021,13 +6058,13 @@ function buildLes(group, list, terrainAt, noc) {
         }
       }
       const usp = trat && trat.length ? 0.55 : 1;   // mimo okolí silnice stačí podrobné stromy na 3/4 vzdálenosti (0,55 ≈ 0,74²)
-      let d0 = false;
-      for (const kolo of [0, 1]) for (const b of cells) {
-        if (kolo && !d0) { d0 = true; for (const d of davky) { d.ns = d.n; d.ms = d.m; } }   // konec blízkých buněk = počet stromů do stínu
-        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > kc || (bd < stinR) !== !kolo) continue;
-        if (bd > 72) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd)) && !(dozadu && bd < 170)) continue; }
+      for (const b of cells) {
+        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > kc) continue; const st = stinit && bd < stinR;
+        if (bd > 72 && !st) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd)) && !(dozadu && bd < 170)) continue; if (OBZOR.skryto(b.x, b.top, b.z, 36)) continue; }
         for (let j = b.i0; j < b.i1; j++) {
           const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz, d = davky[TY[j]]; if (d2 > d.max2 || d2 > konec * konec) continue;
+          if (st && !DAL[j] && d.ns < d.cap && d.stin.length && d2 < d.R2 && zab(j, dx, dz, d2, 5 + (YH[j] - cam.position.y + 6) * dst)) { const a = d.stin[0].instanceMatrix.array, u = d.ns++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; }
+          if (!puv.O[j] && (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j]))) continue;
           if (puv.O[j]) { celkem++; if (ao && d2 < ao2 && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[j * 16 + c]; } continue; }
           const sit = !DAL[j] && (V[j] || d2 < d.R2 * usp), blizko = sit && (d2 < d.B2 * (V[j] === 2 ? 2.6 : V[j] ? 1.7 : 1) || !d.mid) && d.n < d.cap, str = !blizko && sit && d.mid && d.m < d.cap, im = blizko ? d.near[0] : str ? d.mid : d.far; if (!im) continue;
           if (im === d.far && d.f >= d.fcap) continue;
@@ -6037,7 +6074,10 @@ function buildLes(group, list, terrainAt, noc) {
           if (ao && d2 < ao2 && !DAL[j] && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[s + c]; }
         }
       }
-      for (const d of davky) { d.near.forEach((im, k) => { im.userData.ns = d.ns; if (k) { im.count = d.n; im.visible = d.n > 0; } else nahrat(im, d.n); }); if (d.mid) { d.mid.userData.ns = d.ms; nahrat(d.mid, d.m); } if (d.far) nahrat(d.far, d.f); if (d.puv) { nahrat(d.puv.ims[0], d.puv.n); for (const im of [...d.puv.ims, d.puv.stin]) if (im) { im.count = d.puv.n; im.visible = d.puv.n > 0; } } }
+      for (const d of davky) {
+        d.near.forEach((im, k) => { if (k) { im.count = d.n; im.visible = d.n > 0; } else nahrat(im, d.n); }); if (d.mid) nahrat(d.mid, d.m); if (d.far) nahrat(d.far, d.f);
+        for (const L of [d.stin, d.puv && d.puv.ims]) if (L && L.length) { const k = L === d.stin ? d.ns : d.puv.n; nahrat(L[0], k); for (const im of L) { im.count = k; im.visible = k > 0; } }
+      }
       if (ao) nahrat(ao, na);
       les.kreslit = celkem; return true;
     },
@@ -7117,14 +7157,14 @@ function buildZony(group, vynech, male = 0) {
       if (posl && !zm && posl.K === K && posl.dozadu === dozadu && Math.hypot(cx - posl.x, cy - posl.y, cz - posl.z) < 4 && fx * posl.fx + fy * posl.fy + fz * posl.fz > 0.9945) return;
       // kužel kolem záběru (úhlopříčka) s rezervou na otočení mezi přepočty
       const pul = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.hypot(1, cam.aspect)) + 0.12, co = Math.cos(Math.min(1.55, pul)), si = Math.sin(Math.min(1.55, pul)), konec = mlha * 1.04 + 10;
-      let kr = 0;
+      let kr = 0; const dst = 2 * Math.min(6, 1 / Math.max(0.16, sunV.y));   // věc těsně mimo záběr do něj může házet stín
       const vidno = (x, y, z, r, st) => {
         const dx = x - cx, dy = y - cy, dz = z - cz, d2 = dx * dx + dy * dy + dz * dz, R = Math.min(konec + r, Math.max(70, r * K));
         if (d2 > R * R) return false;
-        const blizko = r + (st ? stin : 12); if (d2 < blizko * blizko) return true;
+        const blizko = r + 12; if (d2 < blizko * blizko) return true;
         if (dozadu && d2 < 62500) return true;
         const a = dx * fx + dy * fy + dz * fz, b = Math.sqrt(Math.max(0, d2 - a * a));   // vzdálenost koule od kužele záběru
-        return b * co - a * si < r + 4;
+        return b * co - a * si < r + 5 + (st && d2 < (r + stin) ** 2 ? r * dst : 0) && !OBZOR.skryto(x, y + r, z, r);
       };
       for (const z of im) {
         const { o, M, C, P, n } = z, A = o.instanceMatrix.array, B = C ? o.instanceColor.array : null; let k = 0;
@@ -13247,7 +13287,7 @@ function disposeGroup(g) {
   g.traverse((o) => {
     if (o.geometry && !o.userData.sdil) o.geometry.dispose();
     const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-    for (const m of ms) { if (m.userData.sdil) continue; for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }
+    for (const m of ms) { if (m.userData.sdil) continue; for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } if (m.userData.mapa && m.userData.mapa.isTexture) m.userData.mapa.dispose(); m.dispose(); }
   });
 }
 
@@ -15641,6 +15681,7 @@ function trataPotrebuje(st) {
   if (st.trex && jeSoubor(TREX_MODEL)) p.push(dataNacti(TREX_MODEL).then((d) => { if (d) TREX_MODEL = d; }));
   if (jeSoubor(ZVER_SRC) && (F.lion || F.zebra)) p.push(dataNacti(ZVER_SRC).then((d) => { if (d) ZVER_SRC = d; }));
   if (jeSoubor(KULISY_SRC) && (st.volcano || st.moon)) p.push(dataNacti(KULISY_SRC).then((d) => { if (d) KULISY_SRC = d; }));
+  const d = dataTrati(st); if (d) p.push(d);
   return p.length ? Promise.all(p) : null;
 }
 const mestoBajty = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -15858,7 +15899,7 @@ function vkTrat(X, Z, Y, n, ds) {
 }
 // kde láva přetéká cestu: [index, dá se skočit]
 function vkPrechody(X, Z, K, n) {
-  const o = []; for (const R of VK_REKY) for (const [x, z] of R) { let b = 0, m = 1e9; for (let i = 0; i < n; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < m) { m = d; b = i; } } if (m > 16 || o.some((q) => Math.abs(q[0] - b) < 30)) continue; let k = 0; for (let j = -30; j <= 75; j++) k = Math.max(k, Math.abs(K[clamp(b + j, 0, n - 1)]) * (j > 34 ? 0.6 : 1)); o.push([b, k < 1 / 90]); } return o.sort((a, b) => a[0] - b[0]);
+  const o = []; for (const R of VK_REKY) for (const [x, z] of R) { let b = 0, m = 1e9; for (let i = 0; i < n; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < m) { m = d; b = i; } } if (m > 16 || o.some((q) => Math.abs(q[0] - b) < 30)) continue; let k = 0; for (let j = -30; j <= 75; j++) k = Math.max(k, Math.abs(K[clamp(b + j, 0, n - 1)]) * (j > 0 ? 1.3 : 1)); o.push([b, k < 1 / 90]); } return o.sort((a, b) => a[0] - b[0]);
 }
 function vkLavaTex() {
   if (VK.tex) return VK.tex; const N = 256, r = mulberry32(8), b = (per) => { const P = Array.from({ length: per * per }, () => [r(), r()]); return (x, y) => { x = x / N * per; y = y / N * per; const X = Math.floor(x), Y = Math.floor(y); let a = 9, c = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = P[((Y + j + per) % per) * per + (X + i + per) % per], d = Math.hypot(X + i + q[0] - x, Y + j + q[1] - y); if (d < a) { c = a; a = d; } else if (d < c) c = d; } return c - a; }; }, b1 = b(5), b2 = b(16), t = (v) => v / N * Math.PI * 2;
@@ -15891,7 +15932,10 @@ void main(){ float jede = step(0.5, vZ.x), t = uWindT * jede; vec4 a = texture2D
 }
 
 // ---------------------------------------------------------------- průběh hry
-const tracks = STAGES.map((st) => buildTrackData(st));
+// data trati se spočítají, až když jsou potřeba (všechny najednou zdržely spuštění)
+const tracks = [], TRAT_OK = [];
+STAGES.forEach((st, i) => Object.defineProperty(tracks, i, { configurable: true, enumerable: true, get: () => TRAT_OK[i] || (TRAT_OK[i] = buildTrackData(STAGES[i])), set: (v) => { TRAT_OK[i] = v; } }));
+const tratHotova = (i) => { const d = Object.getOwnPropertyDescriptor(tracks, i); return !!d && (!d.get || !!TRAT_OK[i]); };
 const overlay = { menu: $('menu'), hud: $('hud'), touch: $('touch'), loading: $('loading'), pause: $('pause'), results: $('results') };
 if (IS_TOUCH) document.body.classList.add('touch');
 
@@ -15944,7 +15988,7 @@ function stavbaPryc() {   // rozdělaná mapa se zahodí
 }
 const stavbaPlati = (idx) => !!STAVBA && STAVBA.idx === idx && STAVBA.src === tracks[idx] && STAVBA.kv === saved.quality;
 // jeden krok; true = mapa je hotová
-function stavbaKrok() { const S = STAVBA, q = S.gen.next(); if (q.value && q.value.isObject3D) S.group = q.value; if (q.done && STAVBA === S) STAVBA = null; return q.done; }
+function stavbaKrok() { const S = STAVBA, q = S.gen.next(); if (q.value && q.value.isObject3D) S.group = q.value; S.cekej = q.value === 'cekej'; if (q.done && STAVBA === S) STAVBA = null; return q.done; }
 function* pripravMapu(S) {
     const idx = S.idx;
     if (W && WX.cfg) wxEnd();
@@ -15975,9 +16019,9 @@ function* pripravMapu(S) {
     // ne až za jízdy, kdy by překlad hru na chvíli zastavil.
     lt.push(performance.now());
     if (W.rline) W.rline.mesh.visible = true; // i čára ideální stopy (jinak by se shader překládal až za jízdy)
-    yield; precompile(scene);
+    yield; if (S.naraz) precompile(scene); else { let ok = false; renderer.setRenderTarget(post ? post.composer.readBuffer : null); try { prelozNaPozadi(scene, camera, scene).then(() => { ok = true; }); } catch (e) { ok = true; } renderer.setRenderTarget(null); const t0 = performance.now(); while (!ok && !S.naraz && performance.now() - t0 < 20000) yield 'cekej'; }   // v lobby shadery překládá ovladač na pozadí
     if (W.rline) W.rline.mesh.visible = false; lt.push(performance.now());
-    if (S.naraz) warmUp(scene); else yield* warmUpPo(S); lt.push(performance.now());
+    if (!W.fromCache && !W.td.st.free && !W.td.st.mega) dohraj(); else if (S.naraz) warmUp(scene); else yield* warmUpPo(S); lt.push(performance.now());
     // velké světy (Megarampa, Ostrov): stín se kreslí jen kolem auta a three.js má pro stín jeden sdílený materiál,
     // jehož varianta (s texturou / bez, strana) závisí na pořadí kreslených objektů. Proto se stín projede podél celé
     // trati s běžným ořezáním jako za jízdy, aby se všechny varianty přeložily hned (jinak např. u tribun v dojezdu)
@@ -15991,6 +16035,13 @@ function* pripravMapu(S) {
       sun.target.position.copy(t0); sun.position.copy(s0); sun.target.updateMatrixWorld();
     }
     lt.push(performance.now()); G.loadT = lt.slice(1).map((t, k) => Math.round(t - lt[k]));
+}
+// Start hned, zbytek mapy za jízdy: do karty se nejdřív nahraje jen to, co je vidět na startu, a okolí dál se přidává po pár milisekundách na snímek (hlavně během odpočtu).
+const DOHRAT = { g: null, W: null };
+function dohraj() { DOHRAT.W = W; DOHRAT.g = warmUpPo({ naraz: false }); }
+function dohrajKrok() {
+  if (!DOHRAT.g) return; if (DOHRAT.W !== W || STAVBA) { DOHRAT.g = null; return; }
+  const t = performance.now(), max = G.phase === 'run' ? 3 : G.mode === 'race' ? 9 : 5; try { do { if (DOHRAT.g.next().done) { DOHRAT.g = null; break; } } while (performance.now() - t < max); } catch (e) { DOHRAT.g = null; }
 }
 // předehřátí po kouscích (lobby): textury po jedné a sítě po skupinách, ať se nabídka nezasekne
 function* warmUpPo(S) {
@@ -16054,16 +16105,18 @@ function lobbyZive(dt, rawDt) {
   if (svetJe(i) && W.src === tracks[i]) {
     if (LOBBY.jede !== i) { lobbyJizda(false); demoNaTrat(); lobbyJizda(true); }
     // pomalá grafika: nejdřív menší rozlišení, pak každý druhý snímek, a když ani to nestačí, zůstane fotka
+    if (LOBBY.t > 2 && LOBBY.napred !== i && !DOHRAT.g) { LOBBY.napred = i; const c = menuDefView2(i), l = STAGES.filter((s, k) => k > i && menuInCat(s, c)).slice(0, 2); (async () => { for (const s of l) await dataTrati(s); })(); }   // když je klid, stáhnou se potichu i dvě další tratě v seznamu
     LOBBY.t += dt; LOBBY.ft += (Math.min(250, rawDt * 1000) - LOBBY.ft) * 0.05; LOBBY.n++;
     if (LOBBY.t > 3) { if (LOBBY.ft > 24 && pixelRatio > 0.8 && !prPending) { prPending = Math.max(0.8, pixelRatio * 0.7); LOBBY.t = 0; } else if (LOBBY.ft > 24 && !LOBBY.puls) { LOBBY.puls = true; LOBBY.t = 0; } else if (LOBBY.ft > 90) { LOBBY.slabe = true; lobbyJizda(false); return false; } }
     return true;
   }
   lobbyJizda(false);
-  if (stavbaPlati(i)) { const t = performance.now(); try { while (performance.now() - t < 7) if (stavbaKrok()) break; } catch (e) { stavbaPryc(); LOBBY.slabe = true; console.error(e); } return false; }
+  if (stavbaPlati(i)) { const t = performance.now(); try { while (performance.now() - t < 7) if (stavbaKrok() || STAVBA.cekej) break; } catch (e) { stavbaPryc(); LOBBY.slabe = true; console.error(e); } return false; }
   if (LOBBY.chci !== i) { LOBBY.chci = i; LOBBY.cek = 0; } LOBBY.cek += dt;
   if (LOBBY.cek > 0.45 && G.loadIdx == null && overlay.loading.hidden) { LOBBY.cek = 0; const ceka = trataPotrebuje(STAGES[i]); if (ceka) { ceka.then(() => { LOBBY.cek = 1; }, () => { LOBBY.cek = -20; }); LOBBY.cek = -1e9; return false; } trexReset(); tornReset(); avalReset(); ufoReset(); quakeReset(); stavbaNova(i); }
   return false;
 }
+const menuDefView2 = (i) => (menuInCat(STAGES[i], 'circ') ? 'circ' : 'rally');
 function lobbyFoto(st) {
   const k = LOBBY_SRC[st.id] ? st.id : LOBBY_SRC.sumava ? 'sumava' : null, A = $('lobbyFoto'); if (!k || LOBBY.k === k) return; LOBBY.k = k;
   const im = new Image();
@@ -27896,10 +27949,11 @@ function hubRender() {
   }
   const fl = $('f1List'); fl.innerHTML = '';
   for (const [id] of Object.entries(GP_TRACKS)) {
-    const k = STAGES.findIndex((x) => x.id === id), td = tracks[k]; if (k < 0) continue;
+    const k = STAGES.findIndex((x) => x.id === id), hot = tratHotova(k), td = hot ? tracks[k] : null; if (k < 0) continue;
     const b = document.createElement('button'); b.className = 'stage'; b.dataset.gp = id; b.setAttribute('aria-pressed', String(gpTrackId() === id));
-    b.innerHTML = `${thumbSvg(td)}<span><span class="nm"></span><span class="meta"></span></span><span class="bt"><i class="go">›</i></span>`;
-    b.querySelector('.nm').textContent = STAGES[k].name.replace(' GP', ''); b.querySelector('.meta').textContent = STAGES[k].region.split(' · ')[0] + ` · ${(td.length / 1000).toFixed(1)} km`;
+    b.innerHTML = `${td ? thumbSvg(td) : '<svg class="thumb" viewBox="0 0 120 120"></svg>'}<span><span class="nm"></span><span class="meta"></span></span><span class="bt"><i class="go">›</i></span>`;
+    const met = (t) => { b.querySelector('.meta').textContent = STAGES[k].region.split(' · ')[0] + (t ? ` · ${(t.length / 1000).toFixed(1)} km` : ''); }; met(td);
+    b.querySelector('.nm').textContent = STAGES[k].name.replace(' GP', ''); if (!hot) doplnPak(() => { b.querySelector('.thumb').outerHTML = thumbSvg(tracks[k]); met(tracks[k]); });
     b.onclick = () => { saved.gpTrack = id; persist(); if (k !== G.sel) lobbyVyber(k); else renderMenu(); };
     fl.appendChild(b);
   }
@@ -28413,19 +28467,23 @@ for (const b of $('garTabs').children) b.onclick = () => { UIS.click(); GAR.tab 
     else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); GAR.orb.pitch = clamp(GAR.orb.pitch + (e.code === 'ArrowUp' ? 0.12 : -0.12), 0.03, 1.2); }
   });
 }
+// položky, které potřebují spočítanou trať, se doplní postupně (jedna za chvilku), ať se nabídka ukáže hned
+function doplnPak(f, prvni) { const q = HUB.fronta || (HUB.fronta = []); if (prvni) { q.splice(HUB.prvni = (HUB.prvni | 0), 0, f); HUB.prvni++; } else q.push(f); if (!HUB.dopln) { const k = () => { const o = q.shift(); HUB.prvni = Math.max(0, (HUB.prvni | 0) - 1); HUB.dopln = q.length ? setTimeout(k, 24) : 0; if (o) o(); }; HUB.dopln = setTimeout(k, 60); } }
 function renderMenu() {
+  if (HUB.fronta) HUB.fronta.length = 0; HUB.prvni = 0;
   if (!HUB.view) { HUB.view = menuDefView(); overlay.menu.dataset.view = HUB.view; }
   const list = $('stageList'), cat = HUB.view === 'circ' ? 'circ' : 'rally';
   if (STAGES[G.sel]) lobbyFoto(STAGES[G.sel]);
   list.innerHTML = '';
-  tracks.forEach((td, i) => {
-    const st = td.st, best = saved.best[st.id];
+  STAGES.forEach((st, i) => {
+    const best = saved.best[st.id];
     const b = document.createElement('button');
     b.className = 'stage'; b.setAttribute('aria-pressed', String(i === G.sel));
     b.hidden = !menuInCat(st, cat);   // v seznamu jsou všechny tratě, vidět jen ty z vybrané kategorie
-    const medal = best != null ? medalFor(td, best) : null;
+    const obsah = () => { const td = tracks[i], medal = best != null ? medalFor(td, best) : null;
     b.innerHTML = `${thumbSvg(td)}<span><span class="nm">${st.badge ? `<i class="tbadge" style="background:${st.badge}"></i>` : ''}${st.name}</span><span class="meta">${st.surface} · ${(td.length / 1000).toFixed(1)} km · ${st.tod}</span></span>` +
-      `<span class="bt ${best != null ? 'has' : ''}">${medal && medal !== 'none' ? `<i class="medal m-${medal}"></i>` : ''}${best != null ? fmt(best) : '<i class="go">›</i>'}</span>`;
+      `<span class="bt ${best != null ? 'has' : ''}">${medal && medal !== 'none' ? `<i class="medal m-${medal}"></i>` : ''}${best != null ? fmt(best) : '<i class="go">›</i>'}</span>`; };
+    if (tratHotova(i)) obsah(); else { b.innerHTML = `<svg class="thumb" viewBox="0 0 44 44"></svg><span><span class="nm">${st.name}</span><span class="meta">${st.surface} · ${st.tod}</span></span><span class="bt"></span>`; if (!b.hidden) doplnPak(obsah, true); }
     b.onclick = () => { if (menuInCat(st, cat)) { saved[cat + 'Sel'] = st.id; persist(); } if (i !== G.sel) lobbyVyber(i); };
     list.appendChild(b);
   });
@@ -33200,6 +33258,7 @@ function lesTrat() {
 }
 function updateTreeLod() {
   const cx = camera.position.x, cz = camera.position.z, RQ = Q().lod * (W.td.st.circuit ? 0.7 : 1); // na okruzích (víc stromů) podrobné jen blíž
+  if (OBZOR.W !== W) OBZOR.svet(W, W.td.st.free ? null : W.terrainAt || null); OBZOR.obnov(camera);
   if (W.les) { if (!treeLodAt) W.les.znovu(); W.les.obnov(camera, mirrorWanted(), scene.fog ? scene.fog.far : 900, lesTrat); }
   if (W.zony) { if (!treeLodAt) W.zony.znovu(); W.zony.obnov(camera, mirrorWanted(), scene.fog ? scene.fog.far : 900, (Q().shadowR || 42) * 1.45); }
   if (W.trava) { if (!treeLodAt) W.trava.znovu(); W.trava.obnov(camera); }
@@ -33378,6 +33437,7 @@ function tick1(now) {
   leafU.uSunView.value.copy(sun.position).sub(sun.target.position).normalize().transformDirection(camera.matrixWorldInverse);
   leafU.uSunCol.value.copy(sun.color).multiplyScalar(W && W.td.st.night ? 0.1 : Math.min(1, sun.intensity / 3));
   try { kouzlaTick(G.paused ? 0 : dt); } catch (e) { tickErrors++; if (tickErrors < 4) console.error('kouzla', e); }
+  dohrajKrok();
   try { updateGlare(); updateTreeLod(); if (W.specLod) W.specLod(camera.position.x, camera.position.z); updateTerrainLod(); } catch (e) { tickErrors++; }
   applyPendingResize();
   camGuard(); dalVyber(camera); lobbyZaber(LOBBY.jede >= 0);
@@ -33661,9 +33721,10 @@ async function boot(data) {
   overlay.hud.hidden = true; overlay.touch.hidden = true; overlay.menu.hidden = false; HUB.view = overlay.menu.dataset.view = menuDefView();
   renderMenu(); lobbyStav(); overlay.loading.hidden = true;
   requestAnimationFrame(tick);
+  const napred = [dataSvet(), ensureCarModel(carType().model), window.__rallySvet ? 0 : dataTrati(STAGES[idx])]; void napred;   // stahuje se hned, zatímco se lobby kreslí
   await new Promise((r) => setTimeout(r, 60));   // lobby se nejdřív nakreslí
   setupPost();
-  await Promise.all([dataSvet(), ensureCarModel(carType().model)]);
+  await Promise.all([napred[0], ensureCarModel(carType().model)]);
   ghost3d = buildGhost();
   scene.add(ghost3d.root);
   setLivery(clamp(saved.livery | 0, 0, LIVERIES.length - 1));
@@ -33680,7 +33741,7 @@ if (hot) { try { hot.snapshot(() => ({ stageIdx: G.sel })); } catch (e) { /* nic
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data || {} : {});
 
 // pro ladění
-window.__rally = { KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
+window.__rally = { OBZOR, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
 })();
 
 </script>
