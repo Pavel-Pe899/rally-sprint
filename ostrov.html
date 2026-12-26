@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my48urcy';
+window.__BUILD = 'my4acuke';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -1487,6 +1487,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   .gar-car .on { color: #3fdc86; }
   .gar-hint { position: absolute; left: 50%; transform: translateX(calc(-50% - min(220px, 23vw))); top: calc(62px + env(safe-area-inset-top, 0px)); font-size: 13px; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 3px #000; white-space: nowrap; pointer-events: none; }
   .gar-panel { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); top: calc(62px + env(safe-area-inset-top, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(440px, 46vw); display: flex; flex-direction: column; gap: 8px; background: rgba(12, 14, 19, .86); border: 2px solid rgba(255, 255, 255, .14); padding: 10px 12px; box-sizing: border-box; touch-action: pan-y; }
+  .gar-ceka { position: absolute; left: 32%; top: 46%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 99px; background: rgba(12,15,21,.72); border: 1px solid rgba(255,255,255,.18); font-weight: 700; pointer-events: none; }
+  .gar-ceka[hidden] { display: none; } .gar-ceka i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #ffc419; animation: garToc .8s linear infinite; } @keyframes garToc { to { transform: rotate(1turn); } }
+  @media (orientation: portrait) { .gar-ceka { left: 50%; top: 28%; } }
   .gar-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .gar-head h3 { margin: 0; font-size: 24px; font-weight: 900; font-style: italic; } .gar-head small { flex-basis: 100%; color: #c9ced6; font-size: 13px; }
   .gar-up { background: linear-gradient(90deg, #29c77a, #7dff9e); color: #062b16; font-weight: 900; font-size: 13px; padding: 1px 8px; }
@@ -2015,6 +2018,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <button class="gar-music" id="garMusic" aria-label="Hudba v garáži" aria-pressed="true">♪</button>
   </div>
   <div class="gar-cars" id="garCars"></div>
+  <div class="gar-ceka" id="garCeka" role="status" hidden><i></i>Chystám auto…</div>
   <div class="gar-hint" id="garHint">táhni = kolem auta dokola · kolečko nebo dva prsty = blíž / dál</div>
   <div class="gar-panel" id="garPanel">
     <div class="gar-head"><h3 id="garName"></h3><span class="gar-up" id="garUp"></span><small id="garDesc"></small></div>
@@ -4887,6 +4891,7 @@ try {
   // iOS: plátno si drží poslední obraz (jinak Safari občas na snímek ukázal vymazané, tedy černé plátno)
   const ios0 = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: ios0 });
+  renderer.debug.checkShaderErrors = !!navigator.webdriver && !window.__rychle;   // kontrola překladu shaderů pro testy; ve hře by hlavní vlákno jen čekalo na grafiku
 } catch (e) {
   document.body.insertAdjacentHTML('beforeend', '<div id="fatal">Tento prohlížeč neumí WebGL, takže 3D hru nespustí. Zkus Safari, Chrome nebo Firefox.</div>'); { const l = document.getElementById('loading'); if (l) l.hidden = true; }
   return;
@@ -5761,6 +5766,8 @@ function leafLight(mat) {
   mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-leaf';
   return mat;
 }
+const NAHLEDY = {"sumava":{"d":"M103.5 112L94 110.8L83.3 107.6L76 101.5L70.4 98.4L67.4 97.5L64.2 97.8L57.3 101.7L49.6 103.5L46.4 103.1L42.3 100.7L39.1 97.2L37.1 92.8L36.4 88.1L37.5 83.5L40.4 79.7L44.1 76.7L53.2 73.8L58.4 70.1L61.5 66.4L62.7 63.5L63.5 58.8L63 55.7L61.2 53L58.9 50.9L56 49.6L52.8 49.5L46.6 51.1L40.9 56.6L38.2 58.2L33.6 59.6L28.9 59.6L23.2 56.7L19.8 53.3L17.2 47.6L16.5 42.9L17.7 38.3L21.7 33.3L24.3 31.5L32 29.4L36.6 25.1L38.8 20.9L37.8 13.1L39.4 10.4L42 8.5L45.1 8.1L49 10.8L50.9 13.3L52.5 21.1L55.6 26.7L59.2 29.7L63.8 30.9L68.5 30.3L71 28.3L75.5 21.7L77.7 15.8L79.6 13.2L84 11.5L88.8 11.3L91.7 12.5L94.2 14.5L97.1 18.3L98.4 21.2L99.3 25.9L99.1 30.6L95.4 39.4L95.2 44.2L96.3 48.9L97.6 51.8L103.5 58.2","e":[103.5,58.2],"l":2730,"t":9,"j":0},"krkonose":{"d":"M62.6 112L68.5 108.5L70.5 105.8L72.2 100.4L70.8 96.1L68.6 93.5L65.5 92.4L57.6 93.7L51 95.5L46.7 94.1L44.1 91.9L43 89.9L42.8 85.4L43.9 82.2L45.4 80.4L49.2 78L51.3 77.2L55.9 76.7L62.6 77.7L75.3 82.7L79.9 82.9L83.3 82.3L88.2 79.5L91 75.9L92.3 71.6L92.2 69.3L91.4 67.2L88 64.1L84.8 62.9L71.2 63.4L69 62.9L63.9 60.2L59.5 59.7L55 60.6L52.9 61.6L47.8 66.2L42.9 68.9L39.6 69.9L35 69.9L31.8 68.8L30.1 67.3L28.5 64.3L27.7 61L28.6 55.4L31.4 50.5L35.5 46.5L39.3 44L42.5 42.8L47.1 43L58.2 45.6L67.2 45.4L72.4 49.7L76.8 50.9L80.2 50.8L84.6 49.7L87.7 48.1L90.1 45.7L92 41.6L92.3 39.3L91 35L88 31.6L84.7 30.7L81.3 30.6L79 30.9L73.7 32.8L68 33.4L63.5 32.7L60.1 29.7L58.1 25.6L58 22.2L59.5 15.6L62.6 8","e":[62.6,8],"l":3591,"t":8,"j":2},"jezera":{"d":"M59.6 112L63 106.4L63.9 103.9L63.7 96L64.9 92.3L67 88.9L69.1 87.4L82.1 85.6L84.5 84.6L86.3 82.8L87.6 80.5L88.8 75.4L87.2 69.1L84.2 64.8L80.1 61.5L72.7 59.1L70.7 57.4L68.6 54.1L68.1 51.5L70.5 42.7L70.8 36.2L69.3 32.5L67.8 30.4L63.5 27.4L59.7 26.5L57.1 26.7L52.5 29.2L50.2 32.4L49.2 38.8L51.5 44.9L52 50.1L51.3 53.9L49.8 56.1L47.7 57.6L45.2 58.5L41.3 58.5L36.6 56.2L33.2 52.3L31.2 44.7L32.9 31.7L34.7 26.8L38.8 21.7L41 20.3L47.2 18.2L51.7 15.5L55.8 12.2L59.6 8","e":[59.6,8],"l":2141,"t":7,"j":1},"riviera":{"d":"M96.9 112L99.3 103.3L98.3 97.4L96.2 93.4L94.3 91.1L90.6 88.7L86.3 87.2L81.9 87.7L76.9 90.9L72.9 95.4L69.5 102.1L66 104.9L61.7 106.5L58.8 106.8L54.5 105.5L51.1 102.6L49.4 100.1L48.8 98.7L48.6 94.2L50.1 88.4L57.2 80.7L60.6 74L60.9 69.6L58.6 65.7L56.5 63.6L53.9 62.1L49.5 61.2L46.5 61.3L42.2 62.7L35.8 69L31.5 70L27 69.8L24.2 68.6L21 65.5L18.8 61.5L18.1 57.1L19 52.7L20.9 48.6L23.2 46.7L30.1 43.7L34.7 39.8L36.6 37.5L37.7 34.7L37.5 33.2L34.8 26.2L35.2 23.3L36.6 20.6L40.8 16.4L43.7 15.6L48.2 15.8L51.1 16.7L53.6 18.3L57 23.2L58.4 27.5L57.1 36.4L57.3 37.8L58.8 40.5L62 43.7L65.8 46.1L74.6 47.5L76.9 49.4L78.5 52L80.7 57.6L81.7 66.5L83.6 68.8L89.2 70.9L92.2 70.8L94.9 69.6L98.2 66.5L100.6 62.7L101.7 58.4L101.6 52.4L100.7 49.5L98.2 45.8L87.1 33.6L84 26.7L83.6 23.7L84.9 17.9L87.2 14L90.6 11.2L96.9 8","e":[96.9,8],"l":3129,"t":10,"j":1},"poust":{"d":"M44 112L43 104.5L44.4 99.8L46.7 96.8L50.5 93.6L56.5 91.7L59.7 89.8L63 84.5L63.7 82.1L63.4 79.6L61.3 76.6L58.2 74.3L54.6 73.5L50.9 73.9L46.4 76L42.5 82.4L39.6 84.8L35.1 86.8L32.6 87L30.2 86.5L25.8 84L24.1 80.7L24.1 77L24.7 74.5L27.4 70.4L33.5 66.1L41.9 63.6L53.4 58.5L57 57.5L60.7 57.2L65.6 58.4L69.9 61L73.3 67.6L75.1 69.4L78.5 70.8L84.7 71L89.4 69.1L93.1 65.8L94.9 62.5L96 57.6L94.8 52.8L92.8 49.7L90.9 48L88.5 47.4L83.5 47.7L79.8 47L75.2 45L73.4 43.3L72.5 41L72.5 38.5L74.2 26.1L74.1 23.6L72.8 21.4L70.9 19.8L66.3 17.9L63.8 18L61.4 18.9L56.5 22.6L54.8 26L51.1 36.6L49.2 39.9L46.4 42.3L39.3 44.6L34.3 44.2L31.9 43.6L29.7 42.3L28.4 40.2L28.1 37.7L28.9 31.5L32.6 25L40 16.5L44 8","e":[44,8],"l":3260,"t":8,"j":1},"kena":{"d":"M9.6 112L15.6 102.7L19.6 100.1L22.6 99L28.8 98.2L38 100.8L45.9 101.2L50.6 100.4L54.8 98.4L57.4 96.5L60.5 92.9L62.2 83.6L63.5 80.7L66.4 77L70.3 74.2L73.4 73.6L78.1 74.1L84.2 75.9L92.5 80.3L98.8 80.3L103.3 78.8L105.9 76.9L109.4 71.6L110.4 67L109.5 62.4L108.2 59.5L106.3 56.9L102.4 54.3L94.7 52.3L85.5 54.2L77.6 53.4L73.3 51.5L70.2 47.9L68.8 45.1L68.1 42L68.3 38.9L69.5 35.9L73.2 30.8L81.7 26.5L82.7 25.3L83.4 22.3L82.7 17.6L81.1 14.9L78.4 13.2L73.9 11.8L69.1 11.4L61.4 13.1L51.4 17.9L47.9 21.2L45.3 26.9L44.7 31.6L45 34.7L47.7 42.2L47.7 45.3L46.7 50L44.1 53.8L39.8 56L33.6 57L28.9 56.3L24.5 54.5L19.8 50.3L17.3 46.3L16.6 43.2L16.7 40L18.2 33.9L22.7 25.5L22.8 22.4L22.1 19.3L20 15L17.9 12.7L9.6 8","e":[9.6,8],"l":2820,"t":9,"j":1},"dzungle":{"d":"M9.3 111.7L19 111.8L22 110.6L24.6 108.7L26.8 106.2L28.3 103.4L28.3 100.1L27.1 93.7L28.9 89.2L30.8 86.6L33.4 84.6L38.1 83.4L42.9 84L46.8 86.8L50.9 93.8L52.5 101.8L54.5 104.3L58.8 106.5L62 107L65.2 106.4L68 104.8L70.4 102.6L72.2 99.9L72.8 96.8L72.7 93.5L70.9 87.3L66.9 82.2L65.4 79.4L63.8 74.7L63.4 71.5L64 68.3L66.3 64L68.5 61.6L71.4 60.1L77.8 59.5L80.9 60.5L83.5 62.5L86.5 66.3L87.8 69.2L88.1 77.3L89.3 80.3L92.2 84.3L96.3 86.9L101 86.2L106.6 82.9L108.5 80.3L109.8 77.3L110.7 72.5L110.1 67.7L108.2 63.2L104.7 57.7L99.1 51.8L96.3 44.3L96.2 41L96.7 39.5L101.8 33.2L104.1 28.9L105.6 24.3L105.4 21L104.2 18L102.4 15.3L99.9 13.2L96.8 12.4L93.6 12.5L90.4 13.1L87.5 14.6L85.1 16.8L82.3 20.8L80.1 25.1L78.2 31.3L77.2 32.6L74.5 34.4L69.8 35.9L65.1 35.3L60.1 31.1L57.6 27L56.4 18.9L54.2 14.6L49.9 9.8L45.4 8.1L40.5 8.2L35.9 9.8L24.8 21.6L21 24.7L16.3 25.7L9.3 25.3","e":[9.3,25.3],"l":2980,"t":10,"j":0},"miami":{"d":"M59.4 50.9L71.5 58.1L73.5 59.6L73.8 60.4L73.2 61.9L69.3 65L69.3 69.1L68.6 72.3L65.5 75L61.5 76.3L56.6 76.5L51.9 74.7L36.3 65.3L32.2 65.4L28 68.1L24.8 68.6L21.8 67.1L19.5 64.8L16.4 63.6L11.6 64.8L9.6 66.3L8.1 69.2L8.4 72.5L10.4 73.9L14.5 73.4L26.7 75.8L45.8 75.2L57.5 79.4L64.9 80.7L68.2 80.7L73.1 79.8L92.6 72.6L99.3 69.3L105.6 65.3L105.8 63.8L101.9 60.8L101.6 57.5L103.2 55.8L108.2 55.7L110.7 53.6L112 50.6L110.3 49.1L111.6 44.3L111.6 43.5L110.9 43L21.3 39.4L20.5 39.7L20.4 40.5L21.1 42L26.6 45.6L29.9 45.8L39.2 42.2L44.1 42.3L49.5 44.6L59.4 50.9","e":[59.4,50.9],"l":5425,"t":13,"j":0},"monza":{"d":"M31.6 74.1L34.2 44.7L35.8 44.3L36.4 43.5L34.9 37.3L35.3 29.8L36.4 25.3L38.5 21.8L41.9 18.8L47.8 16.2L69.6 14.4L70.7 12.4L84 8.3L86.8 8.2L88.3 9.1L89.3 11.8L90.3 21.5L90 23.8L72.9 33.5L49.1 54.6L49 59.1L46 62.6L45.5 65.5L41 108.6L40.4 110.3L37.5 112L34.7 111.4L32 109.2L30.3 105.5L29.8 102.7L29.7 91.7L31.6 74.1","e":[31.6,74.1],"l":5769,"t":10,"j":0},"silverstone":{"d":"M66 9L78.4 8L81.8 9.2L83.6 11.5L86.6 22.8L87.5 38.8L90.3 45.5L88 52.5L88.1 55.4L90.5 59.1L91.4 61.8L90.4 64.5L84.3 68.5L83 70.2L68.4 97.3L62.3 107.3L59 111.2L56.2 112L54.1 111.6L52.2 110.4L47.5 102.2L38.3 91.8L36.9 91.7L34.7 93.6L32.7 93.2L30.3 90.4L28.6 85.6L29 84.2L32.4 79.4L47.9 59.9L50.6 59.2L57.9 60.2L62.9 59.5L74.1 51.2L75.8 52.3L78 58.4L79.4 58.7L80.7 57.1L82.5 50.7L82.5 48.6L81.9 47.3L53.2 21.2L50.5 20L47.1 21L45.8 27.4L44.4 29L41.5 29L39.6 26.9L39.8 24.8L43.3 17.5L45.5 14.6L48.2 12.2L52.9 10.2L66 9","e":[66,9],"l":5867,"t":14,"j":0},"redbullring":{"d":"M77.3 85.8L54.3 92.1L51.4 92.6L50.6 92L39.8 76.5L34.1 67.2L24.5 47.5L20.2 42L8.8 30.8L8 29.1L8.6 28.4L12.5 27.8L23.5 27.4L31.4 28.3L51.9 32.2L69.8 33.1L73.6 34L74.4 35.8L73.3 38.5L69.3 42.9L65.8 44.8L60 46.1L43.2 43.7L40.3 44.4L38 46.2L36.7 49.9L36.8 51.9L37.9 54.7L44 64.9L47.3 67.1L50.3 67.1L52.1 66.4L58.4 60.1L61 58.6L65.8 57.3L103.6 56.5L106.3 57.7L108.2 60.1L110.7 67.6L112 72.4L111.5 74.3L106.5 77.4L102.8 78.9L77.3 85.8","e":[77.3,85.8],"l":4302,"t":7,"j":0},"spa":{"d":"M47.2 19L41.9 10L41.4 8.9L41.9 8L50.2 11.8L56.4 16.6L66.7 28.7L69.8 30.6L71 32L72 34.2L72.8 38.3L80.2 50.2L82.1 54.7L92.3 91L89.3 94.7L90.4 100L90 102.4L76 112L74.8 111.9L73.4 110.7L73.4 108.4L74.2 107.4L79.9 103.9L80.7 101.7L77.8 92.4L75.4 79.2L74.3 77.1L72.3 75.7L67.5 75.2L64.5 76L63 77L60.9 80L54.3 95.6L52.7 96.6L50.9 96.8L47.1 95L44.7 95.3L43.3 96.5L37.2 105.5L35.4 105.9L33.8 105.1L29.4 101.8L28 99.8L27.7 97.4L28.6 94.5L31.9 88.7L38.5 82.4L48.2 77.3L52 74.4L55 69.8L58.1 62.5L58.1 59.5L53.6 47.5L52.8 42.7L52.3 34.8L53.1 34.1L54.9 34.1L55.4 33.1L47.2 19","e":[47.2,19],"l":6958,"t":14,"j":0},"monaco":{"d":"M20.7 75.5L21.1 66.6L22.6 61.7L22.7 57.9L25 56.9L35.2 55.6L46.2 52.4L52.5 51.6L61.9 47.4L71.9 45.5L74.2 44.4L76.9 41.7L77.9 38.1L76.5 33.2L72.2 28.7L71.8 27.4L73.3 24L84.7 8.6L85.8 8L88 9.1L89.2 14L91.9 18.3L92.9 18.8L93.9 18L93.7 16.8L90.4 13L90.5 10.6L96.5 8.4L98.9 8.7L99.3 12.4L98.8 18.8L96.4 30L92.8 36.7L86.8 43.4L80.2 47.2L70.9 51.4L57.2 54.5L56.4 56.7L55.1 57L52.8 56.2L49 56.6L30 59.4L29 60.1L26.2 67.2L25.8 74.8L26.4 76L29.2 78.5L31.5 91.1L31.1 92.2L29.2 93.7L29.3 95L31.6 100.9L33 103.1L35.6 105.9L39.9 108.5L40.3 109.7L39.7 110.7L34.7 111.9L32.2 111.8L31.2 111.1L30.8 108.6L26.4 102.3L22.4 88.8L20.7 75.5","e":[20.7,75.5],"l":3342,"t":17,"j":0},"rx":{"d":"M58.9 100.9L85.7 100.9L89.4 100L92.4 97.6L94.3 94.3L96 90.9L96 87.1L94 83.8L90.7 82.1L83 81.3L79.4 80.2L76.6 77.6L75.3 74L76.1 66.4L77.4 62.9L82.9 57.6L86.3 55.8L90 56.2L103.9 69.4L107.6 69.8L110.8 67.7L112 64.2L110.9 60.5L106.3 50L104.4 46.6L101.7 44L98.3 42.3L94.5 41.7L83 41.9L79.3 41L76.4 38.6L70.8 28.6L68.2 25.7L65 23.7L54 20.2L50.3 19.1L46.6 19.2L43.7 21.6L42.9 25.3L44.6 71.3L43.4 74.9L40.6 77.5L36.9 78.3L21.8 75.4L18 75.6L14.4 77L11.4 79.3L9.2 82.5L8 86.1L8 89.9L9.1 93.6L11.2 96.8L14.2 99.2L17.7 100.6L58.9 100.9","e":[58.9,100.9],"l":1185,"t":9,"j":1},"rx2":{"d":"M79.8 92.5L108 92.5L111.4 90.6L112 86.8L109.4 83.9L98.5 78.8L95.2 76.5L93.3 73L93.4 69L96.5 57.4L97 53.4L95 50L91.4 48.3L75.7 45.1L72.6 42.5L71.1 38.9L68 23.1L64.9 20.7L60.9 20.9L58 23.5L57.4 27.4L57.7 35.4L56.9 39.4L54.8 42.8L11.8 72.4L9.3 75.5L8.2 79.3L8.1 87.4L9.9 90.9L13.1 93.2L17.1 93.6L24.6 90.8L28.6 90.3L32.5 91.2L46.3 99.3L50.1 98.3L52 94.9L50.7 91.1L44.2 81L44.1 77.1L46.7 74L50.5 73.4L53.9 75.3L66.6 90.9L70.3 92.4L79.8 92.5","e":[79.8,92.5],"l":1037,"t":11,"j":1},"suzuka":{"d":"M96.8 61.9L111.6 80.2L112 82.7L110.8 86.3L109.4 87.5L107.5 87.7L105.9 86.7L100.3 78.3L99.2 77.7L95.4 77.4L93.3 76.1L90.9 69.5L88.8 68.2L83.7 67.7L81.8 66.1L81 63.7L82.8 57L82.1 55.2L80.7 54L76.6 52.1L72.2 51.7L67.1 54.1L60 62.3L51.8 63.1L50.9 62.3L48 47.3L48.1 45.4L50.2 40.1L49.9 39.5L48.2 39.4L44.2 45.9L41.5 48.6L39.2 49.6L34.1 50L26.8 47.8L23.1 45.3L20.7 42.4L17.8 35.3L16 32.7L14.2 32.2L11 32.6L9.8 33L8.1 34.8L8.1 36.7L9.3 38.9L14.2 43.1L19.4 46.6L25.8 49.6L52.2 58.8L55.9 58.1L60.4 55.7L70.5 46.9L71.1 46.8L73.1 48.3L77.4 45.8L80.6 45.9L85.6 48.5L96.8 61.9","e":[96.8,61.9],"l":5812,"t":14,"j":0},"vrch":{"d":"M65.5 112L55.2 109.2L43.4 108.5L32.1 105.2L31.3 104.3L31.5 103.1L32.4 102.4L40.3 99.9L46.1 99.1L56.8 98.9L68 95.1L73.7 93.9L74.6 93L74.7 91.9L74.1 90.9L71.9 90.2L60.1 90.2L49.5 85.1L42.4 85L40.3 84.1L40.2 82.9L40.8 81.9L44.1 80.7L49.9 79.7L59.3 79.5L63.8 78.1L71.4 74.6L79.5 73.3L80.6 72.8L81.1 71.7L80.8 70.6L79.8 69.9L73 68.1L61.2 68.9L53.4 66.2L47.7 65.1L47.1 64.1L47.4 63L50.7 61.9L63.6 60.3L76 56.1L87.6 54.2L88.5 53.4L88.7 52.2L88.1 51.2L87 50.7L75.6 47.8L70.9 47.5L62.7 48.7L59.1 48.6L45.5 44.9L45.3 43.8L46 42.9L55.8 38.9L60.4 37.8L68.7 37.4L73.3 36.4L86.4 31L87.1 30.1L86.9 28.9L86.1 28.1L82.5 27.9L75.5 28.8L72 28.7L58.5 24.3L49.1 24.9L45.6 24.6L45 23.6L45.2 22.5L46.2 21.9L62.5 18.7L75.8 13.9L87.4 11.6L88.3 10.9L88.5 9.7L87.9 8.8L84.4 8.1L80.9 8L71.5 9.4L65.5 8.7","e":[65.5,8.7],"l":4599,"t":10,"j":0},"rx3":{"d":"M47.4 112L86.8 112L91.4 110.6L94.1 106.6L93.9 86.9L94.5 82L96.8 77.6L107.7 67.9L110 63.5L110.7 58.6L102.3 15.1L100.6 10.6L96.5 8L91.7 8.6L88.3 12L87.9 16.9L90.7 31.4L90.7 36.2L88.5 40.6L84.5 43.3L75.1 46.3L70.8 48.6L67.4 52.1L62 60.4L58.6 63.9L54 65.6L49.2 65L45.1 62.2L31.4 36.1L27.3 33.5L22.5 33.9L19 37.3L18.4 42.1L21.8 56.4L21.5 61.3L19 65.5L11.1 71.3L9.3 75.7L11.8 79.8L16.5 80.3L26.1 78.1L30.6 79.8L33.5 83.7L33.7 88.6L30.6 103L31 107.8L34.4 111.3L39.2 112L47.4 112","e":[47.4,112],"l":1004,"t":12,"j":0},"drift":{"d":"M89.7 47.3L89.8 93.1L88.7 98.7L87.5 101.3L86 103.7L82 107.8L79.6 109.4L74.3 111.5L68.6 112L63.1 110.9L60.4 109.8L55.8 106.5L53.9 104.3L52.2 102L50.1 96.7L49.5 91L49.5 71L48.8 68.2L45.6 63.5L43.3 61.8L35.6 58.2L33.4 56.3L31.7 54L30.6 51.3L30.2 48.5L30.2 28.5L30.3 25.6L31.1 22.9L32.5 20.4L34.5 18.3L36.9 16.8L39.6 15.9L53.9 15.3L56.5 14.2L63.3 9L66 8.2L80.3 8L83.1 8.6L85.6 10L87.6 12L89 14.5L89.6 17.3L89.7 47.3","e":[89.7,47.3],"l":1194,"t":5,"j":0},"drag":{"d":"M57.5 28.7L57.5 108.9L58.2 111.3L60.5 112L61.9 111.1L62.5 109.5L62.5 10.8L62.1 9.2L60.8 8.1L58.4 8.6L57.6 10L57.5 28.7","e":[57.5,28.7],"l":3040,"t":2,"j":0},"derby":{"d":"M89.8 37.7L89.4 86.8L86.8 95.3L84.5 99.2L81.7 102.7L74.7 108.2L66.4 111.4L57.6 112L53.1 111.3L48.9 109.9L41.2 105.4L35.2 98.8L33.1 94.9L30.5 86.4L30.2 81.9L30.3 37.3L30.7 32.8L31.7 28.5L35.7 20.6L38.5 17.1L41.8 14.1L49.6 9.8L58.3 8L67.2 8.8L71.4 10.2L75.4 12.3L79 14.8L82.2 17.9L87.1 25.4L88.6 29.6L89.8 37.7","e":[89.8,37.7],"l":742,"t":2,"j":0},"fotbal":{"d":"M89.8 37.7L89.4 86.8L86.8 95.3L84.5 99.2L81.7 102.7L74.7 108.2L66.4 111.4L57.6 112L53.1 111.3L48.9 109.9L41.2 105.4L35.2 98.8L33.1 94.9L30.5 86.4L30.2 81.9L30.3 37.3L30.7 32.8L31.7 28.5L35.7 20.6L38.5 17.1L41.8 14.1L49.6 9.8L58.3 8L67.2 8.8L71.4 10.2L75.4 12.3L79 14.8L82.2 17.9L87.1 25.4L88.6 29.6L89.8 37.7","e":[89.8,37.7],"l":742,"t":2,"j":0},"mega":{"d":"M60 112L60 8","e":[60,8],"l":999,"t":0,"j":0},"ostrov":{"d":"M72.2 108.6L67.9 110.9L62.4 111.8L48.7 109.5L34 109.1L30 107.9L25.9 105.4L22.2 101.2L18.3 93L11.8 70.2L8.4 60.3L8 56.9L8.2 53.4L9.1 50L14.1 38.5L15.9 25.4L16.9 22.1L19.3 17.8L22.2 14.9L27.1 12.2L31.1 10.9L46.2 8.5L63.7 8.5L69.2 9.3L72.5 10.4L77.3 13.2L84.6 20.7L87.4 22.8L101.6 28.5L105 30.9L107.3 33.5L110.3 40.5L111.5 50.2L112 62.1L110.5 72.4L108.7 74.5L101.9 79.5L95.7 82.6L89.7 84.5L72.2 86.5","e":[72.2,86.5],"l":5537,"t":0,"j":0},"sopka":{"d":"M66.9 112L64 106.8L62.3 102.3L61.4 98.8L62 95.4L63.8 93.8L68.3 92.2L70.7 92.1L77.7 93.6L83.2 91.3L84.9 89.6L86.2 86.3L86.1 82.7L85.3 80.5L83.7 78.7L79.6 76.3L77.3 75.5L72.5 75L67.9 76L62.9 79.3L58.4 81.1L53.7 82L50.2 81.6L46.7 80.5L42.8 77.8L39.9 74L39.2 71.7L39.5 66.9L40.4 64.7L41.9 62.9L48.5 60.2L56.8 59.8L58.6 58.1L60.9 52.7L60.5 49.1L59 45.8L57.3 44.2L54.9 43.7L50.2 44.2L46.7 45.2L40.6 49L34.7 54.9L28 57.5L25.6 57.5L21.2 55.7L19.4 54.2L18.3 52.1L19.3 47.5L22.2 43.7L35.1 37.3L49 28L51.3 27.4L54.9 27.5L59.4 29.2L62.8 32.5L69.7 43.8L75.6 56.9L78.3 60.8L80.9 63.3L87.8 68L91.2 69.3L96 69.1L98.3 68.4L100.2 67L101.2 64.9L101.7 61.3L100.7 57.9L95 53.6L88.6 50.3L86.1 47.8L83.3 41.2L80.5 32L71 18.2L66.9 8","e":[66.9,8],"l":3820,"t":8,"j":3},"laponsko":{"d":"M95.5 110.8L85.9 107.9L81.3 105.9L67.9 95.8L53.7 90.9L50.8 89.3L42.1 81.4L38 78.6L25.2 74.4L20.9 72L14.3 66.8L11.1 62.9L9 58.4L8 53.5L8.8 50.3L11.5 48.3L16.3 47L19.7 47L24.1 49.3L32.1 55.4L44.9 59.3L47.9 60.7L51.8 63.8L57.6 69.9L60.4 71.7L71.8 74.6L76.3 76.6L83.6 83.6L86.4 85.4L92.9 86.6L96.3 86.5L99.5 85.6L103.5 82.7L105.4 79.9L106.6 76.8L105.4 72L101.2 66.8L98.3 65.1L86.9 62.3L84.2 60.4L77.6 52.8L74.8 51L71.6 50L64.9 49.3L60.2 47.8L57.5 45.7L51.9 39.5L49.2 37.5L46.1 36.3L37.9 34.5L34.9 33.1L31 30L27.6 26.2L26.1 23.3L25.5 20L26.1 15L27.7 12.1L32.1 9.8L38.8 9.4L41.8 10.8L48.1 16.2L51 18L62.4 20.7L65.4 22.1L68.1 24.1L73.7 30.3L76.4 32.3L81.1 34.1L90.9 36.3L98.7 39.2L102 39.8L106.7 38.1L110.5 34.9L112 31.9L111.3 26.9L109.1 22.4L106.9 19.9L104 18.3L95.5 15.4","e":[95.5,15.4],"l":3329,"t":9,"j":1},"osada":{"d":"M46.8 112L41.4 107.9L39.1 104L38.3 100.7L38.2 97.3L38.9 93.9L40.3 90.8L43.8 88L48.2 86.8L50.5 86.9L58 89.4L61.4 89.4L65.8 88.3L67.5 86.9L69.3 83.9L70 81.8L70 78.4L67.6 73.3L64.2 70.4L57.9 67.7L50.2 65.9L46.3 63.6L43.9 61.1L42.1 55.8L41.1 45.6L39.2 41.5L37 38.9L30.5 36.7L28.8 33.9L28.6 29.4L30.1 26.3L33.8 23.7L37.1 22.9L41.5 23.9L44.4 25.7L46.5 28.4L49.6 34.4L53.3 45.2L55.7 49L60.1 52.6L67.1 56.5L71.6 59.9L79.6 67.9L83.9 69.4L87.3 69.2L88.3 68.7L90.4 66.1L91.5 62.9L90.8 59.5L88.5 55.7L86.8 54.2L73.9 46.9L69.2 40.5L65.6 32.2L64.1 30.5L52.4 21.6L49.1 15.6L46.8 8","e":[46.8,8],"l":3181,"t":6,"j":2},"brickell":{"d":"M89.9 98.9L89.5 104.5L88.2 105.8L75 105.5L73.5 104.5L74.9 76.3L74.1 74.7L72.2 74.4L59 74L57.9 75.4L57.7 77.2L56.3 103.6L54.9 104.7L41.7 104.1L40.2 103.1L40 101.3L40.8 74.9L39.8 73.3L9.7 71.1L8.2 70.2L8 68.3L9.4 49.5L17.2 24.3L18.6 23.1L32.8 27.9L32.9 29.8L26.6 47.5L26.4 49.4L28 50.2L41 52.5L42.7 51.7L48.9 29.9L53.6 15.6L54.7 14.1L72.8 19.2L92.5 25.9L98.1 25.5L110.4 20.8L112 21.1L103.3 48L102.2 49.4L100.3 49.2L89.9 45.6","e":[89.9,45.6],"l":2699,"t":16,"j":0},"vulkan":{"d":"M20 75L34.8 97.9L39.5 104.1L42.5 106.6L47.2 109.3L53.8 111.5L57.7 112L62.3 111.8L68.4 110.5L72.7 108.8L76 106.8L77.8 104.3L77.6 98.1L79 95.3L81 92.9L85.2 89.5L93 86L96.2 83.8L99 81.1L100 78.2L99 75.3L97.5 74.8L94.4 74.9L90.3 77L78 86.5L73.5 87.5L72.1 87L71.1 85.8L70.6 83.5L71.6 81.4L76.3 77.4L83.8 73.3L89.5 69.3L90.7 67.3L91 65L89.8 63.2L85.9 63.1L75.5 69.8L69.1 72.5L65.2 72.5L63.8 72L62.8 70.8L62.3 67.7L63.5 65.7L68.3 61.8L75.4 58.9L78.4 55.3L79.6 50.8L78.8 47L76.3 42.2L72.6 38.3L69.8 36.8L67.5 36.4L62.9 36.8L60.7 37.6L56.2 40.6L49.5 42.6L47.3 42.1L44.5 39.3L44 37.9L44.4 35.6L46.6 32.4L55 28.5L60.3 24L61.5 20.3L61.1 17.2L60.3 15.9L58.3 14.9L54.4 14.8L46.4 20.9L42.9 22.5L39.1 23.1L35.8 21.1L34.5 19.2L34.2 16.9L36.2 11.1L34.5 8.6L32.3 8L29.3 9L25.4 11.5L22.4 14L20 16.9","e":[20,16.9],"l":5890,"t":11,"j":1},"mesic":{"d":"M61.6 112L57.8 103.9L57.8 97.2L57.2 95L55.3 93.9L49.7 93L44.5 91L41.7 89.2L39.6 86.5L38 82.4L37.7 80.1L38 76.8L39.2 73.6L40.7 72.1L42.8 71.3L46.2 70.9L48.4 71.3L51.3 72.9L53.8 75.1L57.9 81.8L61.2 84.7L68.5 87.8L77.4 88.8L80.7 88.7L82.9 88L85.2 85.6L86.2 83.6L86.8 79.2L84.3 74.3L81.7 72.2L79.6 71.3L74.2 69.9L66.4 69.1L62.1 67.8L58.2 65.5L53.9 59.1L50.8 57.7L46.3 57.2L41.9 57.9L35.8 60.8L30.4 64.8L24.9 65.4L21.7 64.5L20.1 63L19.1 61L18.3 56.6L19.8 52.4L23.7 48.4L26.9 47.4L39.1 45.6L47.3 42L49.5 42L53.8 43.3L56.6 45.2L60.2 50.9L63.9 53.4L69.2 55.3L75.8 56.3L79 57.4L84.7 60.9L89.6 65.6L91.5 66.7L97 67.5L99.2 67.1L100.1 66.4L101.2 64.5L101.6 62.3L101.4 58.9L99.9 55.9L95.9 52L93 50.4L70 41.5L63.6 36.9L56.7 33.2L55.2 31.5L54 26.1L54.4 22.7L58.2 15.9L61.6 8","e":[61.6,8],"l":4100,"t":11,"j":3}};   // malé mapky a délky tratí (tools/nahledy.mjs), ať je telefon nepočítá při každém spuštění
+const nahled = (st) => { const q = !st.custom && NAHLEDY[st.id]; return q && typeof q === 'object' ? q : null; };
 const LOBBY_SRC = {"brickell":"data/lobby-brickell.js?v=6b3cdeaf","derby":"data/lobby-derby.js?v=586dccfb","drag":"data/lobby-drag.js?v=b5176dd0","drift":"data/lobby-drift.js?v=172c7682","dzungle":"data/lobby-dzungle.js?v=359ecdb4","fotbal":"data/lobby-fotbal.js?v=187186d2","jezera":"data/lobby-jezera.js?v=38286e65","kena":"data/lobby-kena.js?v=b57a7a33","krkonose":"data/lobby-krkonose.js?v=c699bd8f","laponsko":"data/lobby-laponsko.js?v=aab63490","mega":"data/lobby-mega.js?v=4ed4a9fd","mesic":"data/lobby-mesic.js?v=b3244c32","miami":"data/lobby-miami.js?v=143d72a5","monaco":"data/lobby-monaco.js?v=87143e5e","monza":"data/lobby-monza.js?v=af3efecc","osada":"data/lobby-osada.js?v=3df763e5","ostrov":"data/lobby-ostrov.js?v=16c52418","poust":"data/lobby-poust.js?v=8cd1a5a6","redbullring":"data/lobby-redbullring.js?v=a98e3a39","riviera":"data/lobby-riviera.js?v=f120972c","rx":"data/lobby-rx.js?v=83ec591c","rx2":"data/lobby-rx2.js?v=f3873eb1","rx3":"data/lobby-rx3.js?v=94ce8c42","silverstone":"data/lobby-silverstone.js?v=7ddcadd4","sopka":"data/lobby-sopka.js?v=9a0d2e1f","spa":"data/lobby-spa.js?v=def1e024","sumava":"data/lobby-sumava.js?v=d94883e7","suzuka":"data/lobby-suzuka.js?v=9028e905","vrch":"data/lobby-vrch.js?v=b514bf64","vulkan":"data/lobby-vulkan.js?v=0dfe1292"};   // fotky tratí do lobby (assets/lobby)
 let STROMY_SRC = {"buk":"data/les-buk.js?v=7b01db76","buk_p":"data/les-buk_p.js?v=68055fa8","dub":"data/les-dub.js?v=dc30f13f","dub_p":"data/les-dub_p.js?v=9a270e65","jilm":"data/les-jilm.js?v=8811c79d","sakura":"data/les-sakura.js?v=127fcaac","smrk":"data/les-smrk.js?v=703684db","smrk_z":"data/les-smrk_z.js?v=19b24b91","kokos":"data/les-kokos.js?v=01d30535","datle":"data/les-datle.js?v=853b83c7","cane":"data/les-cane.js?v=1a28482b","vejir":"data/les-vejir.js?v=89582cce","bobule":"data/les-bobule.js?v=5fffea4d","cerv":"data/les-cerv.js?v=81e6480e","zimostraz":"data/les-zimostraz.js?v=610b32f6","zimostraz_z":"data/les-zimostraz_z.js?v=8d1263d0","jalovec":"data/les-jalovec.js?v=1553be7f","bambus":"data/les-bambus.js?v=ba924a3a","zevar":"data/les-zevar.js?v=55ebe209","vocha":"data/les-vocha.js?v=199c8207","jedle_z":"data/les-jedle_z.js?v=7ff1a151","jedle_m":"data/les-jedle_m.js?v=b171dc8e","jedle_g":"data/les-jedle_g.js?v=caa0aa66","borov_z":"data/les-borov_z.js?v=20d5a67d","hrusen":"data/les-hrusen.js?v=d2420f00","tresen":"data/les-tresen.js?v=45d3c248","svestka":"data/les-svestka.js?v=f429c5e3","broskev":"data/les-broskev.js?v=1693d1c5","pomeranc":"data/les-pomeranc.js?v=d05e7f3a","citron":"data/les-citron.js?v=96fad2b5","fik":"data/les-fik.js?v=8db0d06c","jasan":"data/les-jasan.js?v=216cae6a","lipa":"data/les-lipa.js?v=9c10635f","topol":"data/les-topol.js?v=f4fff5b8","platan":"data/les-platan.js?v=beebee4c","vrba":"data/les-vrba.js?v=ab9ad463","saguaro":"data/les-saguaro.js?v=bc25aca6","suchy":"data/les-suchy.js?v=7e7a4c4e","kere_p":"data/les-kere_p.js?v=3f597acf","kostra":"data/les-kostra.js?v=67b5520f","koule":"data/les-koule.js?v=3bd24b71","krystal":"data/les-krystal.js?v=82712158","kra":"data/les-kra.js?v=6188c2b3","kmen_snih":"data/les-kmen_snih.js?v=05cdb266","zavej":"data/les-zavej.js?v=958d4216","trs":"data/les-trs.js?v=4a7956b3","louka":"data/les-louka.js?v=52f2224a","srub":"data/les-srub.js?v=329ebd84","lesni":"data/les-lesni.js?v=2075b9e5","lovec":"data/les-lovec.js?v=494060b6","mud":"data/les-mud.js?v=fe18f4a4","adobe":"data/les-adobe.js?v=1465501a","studna":"data/les-studna.js?v=3352e511","oaza":"data/les-oaza.js?v=1415539b","drevnik":"data/les-drevnik.js?v=b6115d53","kameny":"data/les-kameny.js?v=3b4303a4","dal":"data/les-dal.js?v=094e28d8","ptaci":"data/les-ptaci.js?v=02f74bff"};   // stromy, kameny, srub a ptáci od vinish.dev (assets/stromy-vin.json, ptaci.json)
 // ================================================================ LES
@@ -5829,7 +5836,9 @@ let STROMY_P = {"bambus":"data/strom-bambus.js?v=610500db","bobule":"data/strom-
 // Nastavení „Stromy“: detailně = původní modely už od startu, nejdřív u silnice před autem, a podrobné sítě s kůrou daleko do krajiny;
 // jednoduše = původní ani podrobné sítě se vůbec nestahují ani nekreslí. [rozpočet, nejdál m, násobek dálky s kůrou, násobek dálky hrubší sítě]
 const LES_DETAIL = { ultra: [2400000, 220, 3, 1.5], high: [1300000, 180, 3.2, 1.5], mid: [700000, 140, 3.6, 1.5], low: [300000, 90, 2, 1.4], verylow: [130000, 60, 1.8, 1.3], potato: [50000, 36, 1.6, 1.2] };
-const lesDetail = () => saved.stromy !== 'jednoduse';
+// „všude“ = stejný model zblízka i z dálky: všechny stromy v dohledu původní (nejbližší první, strop [trojúhelníků]), zbytek a druhy bez originálu podrobná síť s kůrou, zjednodušené nikdy
+const LES_VSUDE = 14000000, LES_REZIMY = ['detail', 'vsude', 'jednoduse'], LES_NAZVY = { detail: 'Detailní', vsude: 'Všude detailní', jednoduse: 'Jednoduché' };
+const lesRezim = () => (LES_NAZVY[saved.stromy] ? saved.stromy : 'detail'), lesDetail = () => lesRezim() !== 'jednoduse';
 const LES_SILA = { v: 1, fps: 0, konec: false };   // když hra nestíhá, detailních stromů ubude (perfCheck), 1 = plný počet
 const PUV = new Map(), PUV_ID = (id) => (id === 'zimostraz_z' || id === 'sakura' ? null : id);
 function puvodniStrom(id) {
@@ -5848,6 +5857,23 @@ function puvodniStrom(id) {
   }).catch((e) => { console.warn('strom se nenačetl', id, e); PUV.delete(id); return null; }));
   return PUV.get(id);
 }
+// Plynulá výměna podob stromu: aF = čas výměny (+10 s). Kladné = nová podoba přibývá po zrnkách, záporné = stará stejně ubývá, 0 = bez prolínání.
+const LES_PRECHOD = 0.7;
+const lesPrechod = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('void main() {', `#ifdef USE_INSTANCING
+  attribute float aF;
+  #endif
+  varying float vPr;
+  void main() {
+  #ifdef USE_INSTANCING
+    vPr = aF == 0.0 ? 1.0 : clamp((uWindT + 10.0 - abs(aF)) / ${LES_PRECHOD.toFixed(2)}, 0.0, 1.0); if (aF < 0.0) vPr = -vPr - 0.001;
+  #else
+    vPr = 1.0;
+  #endif`);
+  sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying float vPr;
+  void main() {
+    if (vPr < 1.0) { float zr = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (vPr < 0.0 ? zr < -vPr : zr >= vPr) discard; }`);
+};
 function puvodniMat(q) {
   let t = null; if (q.im) { t = new T.Texture(q.im); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, MAX_ANISO); t.needsUpdate = true; }
   const m = new T.MeshLambertMaterial({ map: t, alphaTest: q.a, side: q.d ? T.DoubleSide : T.FrontSide }); m.color.setRGB(...q.c.map((v) => v * 0.98));   // barva i průhlednost podle původního materiálu
@@ -5862,7 +5888,8 @@ function puvodniMat(q) {
     reflectedLight.indirectDiffuse += directionalLights[0].color * (0.10 + wr * 0.4 + proti * ${q.a ? '0.4' : '0.0'}) * BRDF_Lambert(diffuseColor.rgb); }
   #endif
   reflectedLight.indirectDiffuse *= 1.85;`); };
-  m.customProgramCacheKey = () => 'puvodni' + (q.a ? 'l' : ''); return m;
+  { const f = m.onBeforeCompile; m.onBeforeCompile = (sh) => { f(sh); lesPrechod(sh); }; }
+  m.customProgramCacheKey = () => 'puvodni-p' + (q.a ? 'l' : ''); return m;
 }
 
 function lesGeo(P, U, C, N, I) {
@@ -5906,7 +5933,8 @@ function lesMat(tex, o = {}) {
   #endif
   reflectedLight.indirectDiffuse *= ${(o.obloha || 1.85).toFixed(2)};`);
   };
-  m.customProgramCacheKey = () => 'les-' + (o.plny ? 'p' : 'l') + (o.vitr == null ? '' : o.vitr) + '-' + (o.obloha || '') + (o.kmen || '');
+  if (o.prechod) { const f = m.onBeforeCompile; m.onBeforeCompile = (sh) => { f(sh); lesPrechod(sh); }; }
+  m.customProgramCacheKey = () => 'les-' + (o.prechod ? 'x' : '') + (o.plny ? 'p' : 'l') + (o.vitr == null ? '' : o.vitr) + '-' + (o.obloha || '') + (o.kmen || '');
   return m;
 }
 // Fotka stromů jako textura; na nízké kvalitě poloviční (čtvrtina paměti karty).
@@ -5923,9 +5951,9 @@ function lesTypy(ids, dohled) {
   const tx = (k, f) => tex[k] || (tex[k] = lesTex(k, f)), mt = (k, f) => { if (!mat[k]) { mat[k] = f(); mat[k].userData.les = k === 'listi' || k === 'ovoce' || k === 'klasik' ? 'kor' : k; } return mat[k]; };
   const DATA = stromyVse(), Rb = LES_BLIZKO[saved.quality] ?? 30;
   for (const id of ids) {
-    const d = DATA[id], ker = /^(bobule|cerv|zimostraz|jalovec|zevar|vocha|kere_p)/.test(id), pevne = /^(krystal|kra|kmen_snih|zavej|saguaro|suchy|kostra)$/.test(id), mid = vinGeo(d.m, 16000), listi = pevne ? mt('pevne', () => lesMat(tx('vin-listi', false), { plny: true, alfa: 0, vitr: 0, barva: [1.05, 1.05, 1.05], obloha: 1.3 })) : mt(d.l || 'listi', () => lesMat(tx('vin-' + (d.l || 'listi'), false), { barva: [1.12, 1.12, 1.12], kmen: { listi: [0.9375, 0.6875], ovoce: [0.91667, 0.95833], klasik: [0.83333, 0.5] }[d.l || 'listi'] }));
+    const d = DATA[id], ker = /^(bobule|cerv|zimostraz|jalovec|zevar|vocha|kere_p)/.test(id), pevne = /^(krystal|kra|kmen_snih|zavej|saguaro|suchy|kostra)$/.test(id), mid = vinGeo(d.m, 16000), listi = pevne ? mt('pevne', () => lesMat(tx('vin-listi', false), { prechod: true, plny: true, alfa: 0, vitr: 0, barva: [1.05, 1.05, 1.05], obloha: 1.3 })) : mt(d.l || 'listi', () => lesMat(tx('vin-' + (d.l || 'listi'), false), { prechod: true, barva: [1.12, 1.12, 1.12], kmen: { listi: [0.9375, 0.6875], ovoce: [0.91667, 0.95833], klasik: [0.83333, 0.5] }[d.l || 'listi'] }));
     let kruh = 0; { const p = mid.attributes.position; for (let i = 0; i < p.count; i++) kruh = Math.max(kruh, Math.hypot(p.getX(i), p.getZ(i))); }
-    const near = [[vinGeo(d.a, 1000), mt('kura-' + d.k, () => lesMat(tx('vin-' + d.k, false), { plny: !/zevar|vocha/.test(id), alfa: 0, barva: [1.2, 1.2, 1.2] }))], [vinGeo(d.b, 16000), listi]].filter((q) => q[0]), dal = vinGeo(d.d, 16000);
+    const near = [[vinGeo(d.a, 1000), mt('kura-' + d.k, () => lesMat(tx('vin-' + d.k, false), { prechod: true, plny: !/zevar|vocha/.test(id), alfa: 0, barva: [1.2, 1.2, 1.2] }))], [vinGeo(d.b, 16000), listi]].filter((q) => q[0]), dal = vinGeo(d.d, 16000);
     out[id] = { near, mid: [mid, listi], far: dal && [dal, listi], w: 1, B: ker ? Rb * 0.6 : Rb, R: id === 'kra' ? Rk * 3 : pevne && !d.d ? Rk * 1.3 : ker ? Rk * 0.55 : Rk, max: ker ? 0.42 : 1, kruh, ker };
   }
   return out;
@@ -6005,12 +6033,16 @@ function buildLes(group, list, terrainAt, noc) {
   // Stíny hází zvláštní dávky (střední síť): jen stromy, jejichž stín může do záběru. V běžném obraze se tahle skupina nekreslí vůbec.
   const stinR = (Q().shadowR || 42) * 1.45 + 34, stiny = new T.Group(); stiny.visible = false; group.add(stiny);
   const davka = (geo, mat, cap, spol, kam = group) => {
+    if (kam !== stiny) {   // vlastní obal: vrcholy jsou společné, časy výměn má každá dávka své
+      const g = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aF') g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox;
+      const a = spol ? spol.geometry.attributes.aF : new T.InstancedBufferAttribute(new Float32Array(cap), 1); a.setUsage(T.DynamicDrawUsage); g.setAttribute('aF', a); geo = g;
+    }
     const im = new T.InstancedMesh(geo, mat, cap); im.count = 0; im.visible = false; im.frustumCulled = false; im.receiveShadow = false;
     if (spol) { im.instanceMatrix = spol.instanceMatrix; im.instanceColor = spol.instanceColor; } else im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.userData.les = 1; kam.add(im); return im;
   };
   ids.forEach((id, k) => {
-    const ty = typy[id], cap = Math.min(poc[k], 900), d = { id, near: [], mid: null, far: null, B2: ty.B * ty.B, R2: ty.near.length ? ty.R * ty.R : 0, max2: (ty.far ? dohled[2] * (ty.max || 1) : ty.R) ** 2, n: 0, m: 0, f: 0, cap, fcap: Math.min(poc[k], 9000) };
+    const ty = typy[id], cap = poc[k], d = { id, near: [], mid: null, far: null, B2: ty.B * ty.B, R2: ty.near.length ? ty.R * ty.R : 0, max2: (ty.far ? dohled[2] * (ty.max || 1) : ty.R) ** 2, n: 0, m: 0, f: 0, cap, fcap: Math.min(poc[k], 9000) };
     for (const [g, m] of ty.near) { const im = davka(g, m, cap, d.near[0]); im.castShadow = false; im.receiveShadow = stinit && qHighish(); d.near.push(im); }
     if (ty.mid) { d.mid = davka(ty.mid[0], ty.mid[1], cap); }
     d.stin = []; d.ns = 0; if (stinit) for (const [g, mm] of ty.mid ? [ty.mid] : ty.near) { const im = davka(g, new T.MeshBasicMaterial({ map: mm.map, alphaTest: mm.alphaTest, side: mm.side }), cap, d.stin[0], stiny); im.instanceColor = null; im.castShadow = true; d.stin.push(im); }
@@ -6025,13 +6057,13 @@ function buildLes(group, list, terrainAt, noc) {
   }
   // původní stromy se připojí, jakmile jsou stažené; stín za ně hází hrubší síť
   const PR = LES_DETAIL[saved.quality] || LES_DETAIL.mid, puv = { r2: PR[1] * PR[1], l: [], O: new Uint8Array(n) };
-  let zruseno = false, detail = null, last = null, gp = null; (davky[0].far || davky[0].mid || davky[0].near[0]).geometry.addEventListener('dispose', () => { zruseno = true; });   // trať skončila dřív, než se stromy stáhly
+  let zruseno = false, detail = null, rez = null, vsude = false, last0 = null, last = null, gp = null; (davky[0].far || davky[0].mid || davky[0].near[0]).geometry.addEventListener('dispose', () => { zruseno = true; });   // trať skončila dřív, než se stromy stáhly
   for (const k of PUV.keys()) if (!ids.includes(k)) PUV.delete(k);   // stromy jiných tratí nedržet v paměti
   function pripojPuvodni() {
     const g0 = gp = new T.Group(), pryc0 = () => zruseno || gp !== g0; group.add(g0); les.hotovo = false;
     return Promise.all(ids.map(async (id, k) => {
       await new Promise((r) => setTimeout(r, 350)); if (pryc0()) return;   // při rychlém přepínání tratí se stromy ani nezačnou stahovat
-      const S = await puvodniStrom(id); if (!S || pryc0()) return; const d = davky[k], cap = Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [] };
+      const S = await puvodniStrom(id); if (!S || pryc0()) return; const d = davky[k], cap = vsude ? poc[k] : Math.min(poc[k], Math.ceil(PR[0] / S.tr) + 1), o = { tr: S.tr, cap, n: 0, ims: [] };
       for (const q of S.casti) { const im = davka(q.g, puvodniMat(q), cap, o.ims[0], g0); im.instanceColor = null; im.castShadow = false; im.receiveShadow = stinit && qHighish(); o.ims.push(im); }
       return [d, o];
     })).then(async (L) => {   // shadery a textury předem na pozadí, stromy se vymění, až je vše hotové
@@ -6039,19 +6071,33 @@ function buildLes(group, list, terrainAt, noc) {
     }).finally(() => { if (gp === g0) les.hotovo = true; });
   }
   // přepnutí v nastavení platí hned, i pro mapu v paměti
+  let kolo = 0;   // pořadí výběru: strom vidět i minule se vyměňuje plynule, nově zabraný je hned celý
   function rezim() {
-    detail = lesDetail(); last = null;
-    if (detail) { les.puvodni = pripojPuvodni(); return; }
-    les.hotovo = true; les.puvodni = Promise.resolve(); for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0; for (const d of davky) d.puv = null;
+    kolo += 9;
+    rez = lesRezim(); detail = rez !== 'jednoduse'; vsude = rez === 'vsude'; last = null; puv.r2 = (vsude ? dohled[2] : PR[1]) ** 2;
+    for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0; for (const d of davky) d.puv = null;
     if (gp) { const g0 = gp; gp = null; group.remove(g0); g0.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); o.dispose(); } }); for (const id of ids) PUV.delete(id); }
+    if (detail) les.puvodni = pripojPuvodni(); else { les.hotovo = true; les.puvodni = Promise.resolve(); }
   }
-  const f = new T.Vector3(), pryc = [], V = new Uint8Array(n), vpred = [], KER = ids.map((id) => !!typy[id].ker);
-  const nahrat = (im, k) => { im.count = k; im.visible = k > 0; if (k) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, k * 16); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) { im.instanceColor.clearUpdateRanges(); im.instanceColor.addUpdateRange(0, k * 3); im.instanceColor.needsUpdate = true; } } };
+  const f = new T.Vector3(), pryc = [], V = new Uint8Array(n), vpred = [], Tn = new Uint8Array(n), Tp = new Uint8Array(n), Ts = new Float32Array(n), Vi = new Int32Array(n).fill(-9), KER = ids.map((id) => !!typy[id].ker);
+  const nahrat = (im, k) => { im.count = k; im.visible = k > 0; if (k) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, k * 16); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) { im.instanceColor.clearUpdateRanges(); im.instanceColor.addUpdateRange(0, k * 3); im.instanceColor.needsUpdate = true; } const a = im.geometry.attributes.aF; if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, k); a.needsUpdate = true; } } };
+  // zapíše podobu stromu (1 původní, 2 s kůrou, 3 hrubší, 4 dálka) a čas, kdy se změnila
+  const cas = (j, t, ted, kraj) => {
+    const vid = Vi[j] === kolo - 1; Vi[j] = kolo;
+    if (!vid) { Tp[j] = 0; Ts[j] = kraj ? ted + 10 : 0; } else if (Tn[j] !== t) { Tp[j] = Tn[j]; Ts[j] = ted + 10; } else if (Ts[j] && ted + 10 - Ts[j] > LES_PRECHOD) { Tp[j] = 0; Ts[j] = 0; }
+    Tn[j] = t;
+  };
+  // dosavadní podoba se kreslí ještě chvíli, než zmizí
+  const stary = (d, j) => {
+    const t = Tp[j], q = t === 1 ? d.puv : null, im = t === 1 ? q && q.ims[0] : t === 2 ? d.near[0] : t === 3 ? d.mid : d.far; if (!im) return;
+    const k = t === 1 ? q.n : t === 2 ? d.n : t === 3 ? d.m : d.f; if (k >= im.instanceMatrix.count || k >= im.geometry.attributes.aF.count) return; if (t === 1) q.n++; else if (t === 2) d.n++; else if (t === 3) d.m++; else d.f++;
+    const a = im.instanceMatrix.array; for (let c = 0; c < 16; c++) a[k * 16 + c] = M[j * 16 + c]; im.geometry.attributes.aF.array[k] = -Ts[j]; if (im.instanceColor) for (let c = 0; c < 3; c++) im.instanceColor.array[k * 3 + c] = C[j * 3 + c];
+  };
   const les = {
     pocet: n, davky, ao, kreslit: 0, puvodni: null, hotovo: false, stiny,
     // Výběr stromů kolem kamery. Přepočítá se po pěti metrech nebo po otočení o pár stupňů, jindy hned skončí.
     obnov(cam, dozadu, mlha, trat) {
-      if (detail !== lesDetail()) rezim();
+      if (rez !== lesRezim()) rezim();
       cam.getWorldDirection(f); const fl = Math.hypot(f.x, f.z), cx = cam.position.x, cz = cam.position.z, fx = fl > 0.05 ? f.x / fl : 0, fz = fl > 0.05 ? f.z / fl : 0, fov = cam.fov;
       if (last && (cx - last[0]) ** 2 + (cz - last[1]) ** 2 < 25 && fx * last[2] + fz * last[3] > 0.9945 && Math.abs(fov - last[4]) < 4 && last[5] === dozadu && Math.abs(mlha - last[6]) < 20 && (!stinit || (sun.target.position.x - last[7]) ** 2 + (sun.target.position.z - last[8]) ** 2 < 36)) return false;
       if (typeof trat === 'function') trat = trat();
@@ -6061,7 +6107,8 @@ function buildLes(group, list, terrainAt, noc) {
       const vse = half > 1.5, co = Math.cos(half), si = Math.sin(half), dst = Math.min(7, 1 / Math.max(0.14, sunV.y));
       // strom v záběru (o + rez metrů kolem kužele); zrcátko vidí i dozadu
       const zab = (j, dx, dz, d2, rez) => { if (vse || d2 < 100 || (dozadu && d2 < 28900)) return true; const a = dx * fx + dz * fz; return Math.sqrt(Math.max(0, d2 - a * a)) * co - a * si < RS[j] + rez; };
-      for (const d of davky) { d.n = d.m = d.f = d.ns = 0; if (d.puv) d.puv.n = 0; }
+      const ted = windTime.value; kolo += (last0 && (cx - last0[0]) ** 2 + (cz - last0[1]) ** 2 < 900) ? 1 : 9; last0 = last;
+      for (const d of davky) { d.n = d.m = d.f = d.ns = 0; if (d.zima == null) d.zima = /_z$|^jedle_/.test(d.id); /* sníh na větvích je vidět zdálky */ if (d.puv) d.puv.n = 0; }
       // trat = body silnice před autem (po 12 m): stromy kolem nich jsou podrobné dřív, než k nim auto dojede
       for (const j of vpred) V[j] = 0; vpred.length = 0;
       if (trat) {
@@ -6077,11 +6124,11 @@ function buildLes(group, list, terrainAt, noc) {
       }
       for (const q of puv.l) puv.O[q[1]] = 0; puv.l.length = 0;
       if (detail) for (const b of cells) {
-        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > PR[1] + 34) continue;
+        const bx = b.x - cx, bz = b.z - cz, bd = Math.hypot(bx, bz); if (bd > (vsude ? kc : PR[1] + 34)) continue;
         if (bd > 72) { const uh = Math.acos(Math.max(-1, Math.min(1, (bx * fx + bz * fz) / bd))); if (uh > half + Math.asin(Math.min(1, 44 / bd))) continue; }
-        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || DAL[j]) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2) continue; if (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j])) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : V[j] ? 0.4 : 1), j]); }
+        for (let j = b.i0; j < b.i1; j++) { const d = davky[TY[j]]; if (!d.puv || (vsude ? DAL[j] === 2 : DAL[j])) continue; const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz; if (d2 > puv.r2 || d2 > konec * konec || d2 > d.max2) continue; if (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j])) continue; puv.l.push([d2 * (KER[TY[j]] ? 3 : V[j] ? 0.4 : 1), j]); }
       }
-      puv.l.sort((a, b) => a[0] - b[0]); { let zb = PR[0] * LES_SILA.v, k = 0; for (; k < puv.l.length; k++) { const j = puv.l[k][1], o = davky[TY[j]].puv; if (o.tr > zb) break; if (o.n >= o.cap) continue; zb -= o.tr; puv.O[j] = 1; const a = o.ims[0].instanceMatrix.array, u = o.n++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; } puv.l.length = k; }
+      puv.l.sort((a, b) => a[0] - b[0]); { let zb = (vsude ? LES_VSUDE : PR[0]) * LES_SILA.v, k = 0; for (; k < puv.l.length; k++) { const j = puv.l[k][1], o = davky[TY[j]].puv; if (o.tr > zb) break; if (o.n >= o.cap) continue; zb -= o.tr; puv.O[j] = 1; cas(j, 1, ted, 0); o.ims[0].geometry.attributes.aF.array[o.n] = Ts[j]; const a = o.ims[0].instanceMatrix.array, u = o.n++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; } puv.l.length = k; }
       const bk = detail ? (PR[2] * LES_SILA.v) ** 2 : 0, rk = detail ? PR[3] ** 2 : 1;   // jednoduché stromy: s kůrou žádný
       const usp = (trat && trat.length ? 0.55 : 1) * rk;   // mimo okolí silnice stačí podrobné stromy na 3/4 vzdálenosti (0,55 ≈ 0,74²)
       for (const b of cells) {
@@ -6091,12 +6138,13 @@ function buildLes(group, list, terrainAt, noc) {
           const dx = X[j] - cx, dz = Z[j] - cz, d2 = dx * dx + dz * dz, d = davky[TY[j]]; if (d2 > d.max2 || d2 > konec * konec) continue;
           if (st && !DAL[j] && d.ns < d.cap && d.stin.length && d2 < d.R2 && zab(j, dx, dz, d2, 5 + (YH[j] - cam.position.y + 6) * dst) && STIN_BOX.ma(X[j], (M[j * 16 + 13] + YH[j]) / 2, Z[j], RS[j] + Math.abs(YH[j] - M[j * 16 + 13]) / 2)) { const a = d.stin[0].instanceMatrix.array, u = d.ns++ * 16, v = j * 16; for (let c = 0; c < 16; c++) a[u + c] = M[v + c]; }
           if (!puv.O[j] && (!zab(j, dx, dz, d2, 5) || OBZOR.skryto(X[j], YH[j], Z[j], RS[j]))) continue;
-          if (puv.O[j]) { celkem++; if (ao && d2 < ao2 && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[j * 16 + c]; } continue; }
-          const sit = !DAL[j] && (V[j] || d2 < d.R2 * usp), blizko = sit && (d2 < d.B2 * bk * (V[j] === 2 ? 2.6 : V[j] ? 1.7 : 1) || !d.mid) && d.n < d.cap, str = !blizko && sit && d.mid && d.m < d.cap, im = blizko ? d.near[0] : str ? d.mid : d.far; if (!im) continue;
+          if (puv.O[j]) { celkem++; if (Tp[j]) stary(d, j); if (ao && d2 < ao2 && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[j * 16 + c]; } continue; }
+          const sit = (!DAL[j] || (vsude && DAL[j] === 1)) && (vsude || V[j] || d2 < d.R2 * usp), blizko = sit && (vsude || d2 < d.B2 * bk * (V[j] === 2 ? 2.6 : V[j] ? (d.zima ? 3.4 : 1.7) : 1) || !d.mid) && d.n < d.cap, str = !blizko && sit && d.mid && d.m < d.cap, im = blizko ? d.near[0] : str ? d.mid : d.far; if (!im) continue;
           if (im === d.far && d.f >= d.fcap) continue;
+          cas(j, blizko ? 2 : str ? 3 : 4, ted, d2 > konec * konec * 0.8 || d2 > d.max2 * 0.8); if (Tp[j]) stary(d, j);
           const k = blizko ? d.n++ : str ? d.m++ : d.f++, im16 = im.instanceMatrix.array, ic = im.instanceColor.array, o = k * 16, s = j * 16;
           for (let c = 0; c < 16; c++) im16[o + c] = M[s + c];
-          ic[k * 3] = C[j * 3]; ic[k * 3 + 1] = C[j * 3 + 1]; ic[k * 3 + 2] = C[j * 3 + 2]; celkem++;
+          im.geometry.attributes.aF.array[k] = Ts[j]; ic[k * 3] = C[j * 3]; ic[k * 3 + 1] = C[j * 3 + 1]; ic[k * 3 + 2] = C[j * 3 + 2]; celkem++;
           if (ao && d2 < ao2 && !DAL[j] && na < ao.instanceMatrix.count) { const aa = ao.instanceMatrix.array, u = na++ * 16; for (let c = 0; c < 16; c++) aa[u + c] = A[s + c]; }
         }
       }
@@ -6115,7 +6163,7 @@ function buildLes(group, list, terrainAt, noc) {
         if (b.x !== bx || b.z !== bz) continue;
         for (let j = b.i0; j < b.i1; j++) {
           if (Math.abs(X[j] - x) > 0.05 || Math.abs(Z[j] - z) > 0.05 || DAL[j] === 2) continue;
-          const mm = new T.Matrix4().fromArray(M, j * 16), d = davky[TY[j]], out = { m: mm, c: new T.Color(C[j * 3], C[j * 3 + 1], C[j * 3 + 2]), y: M[j * 16 + 13], h: M[j * 16 + 5], near: d.puv ? d.puv.ims : d.near, jehl: /smrk|jedle|borov/.test(d.id), zima: /_z$|^jedle/.test(d.id) };
+          const mm = new T.Matrix4().fromArray(M, j * 16), d = davky[TY[j]], out = { m: mm, c: new T.Color(C[j * 3], C[j * 3 + 1], C[j * 3 + 2]), y: M[j * 16 + 13], h: M[j * 16 + 5], near: (d.puv ? d.puv.ims : d.near).map((q) => { if (!q.userData.holy) { const g = q.userData.holy = new T.BufferGeometry(); for (const k in q.geometry.attributes) if (k !== 'aF') g.setAttribute(k, q.geometry.attributes[k]); g.setIndex(q.geometry.index); } return { geometry: q.userData.holy, material: q.material, instanceColor: q.instanceColor, receiveShadow: q.receiveShadow }; }), /* bez časů výměny */  jehl: /smrk|jedle|borov/.test(d.id), zima: /_z$|^jedle/.test(d.id) };
           pryc.push([j, DAL[j], X[j]]); DAL[j] = 2; X[j] = 1e7; last = null; return out;
         }
       }
@@ -10286,7 +10334,7 @@ function autoNacti(id) {
   if (pc && typeof SNOW_SRC === 'object' && jeSoubor(SNOW_SRC[pc.snow])) return dataNacti(SNOW_SRC[pc.snow]).then((d) => { if (!d) return null; SNOW_SRC[pc.snow] = d; return ensureCarModel(id); });
   if (pc) { carModels[id] = kridloOdrizni(id, pc.proc()); return Promise.resolve(carModels[id]); }
   const src = typeof CAR_SRC === 'object' ? CAR_SRC[id] : null;
-  return dataNacti(src).then((J) => { if (!J && src) return null; return loadCarModel(J).then((m) => (carModels[id] = carModels[id] || kridloOdrizni(id, m))); });   // nestažené auto se zkusí příště znovu
+  return dataNacti(src).then((J) => { if (!J && src) return null; return loadCarModel(J).then((m) => { if (jeSoubor(src)) DATA_CEKA.delete(src); return (carModels[id] = carModels[id] || kridloOdrizni(id, m)); }); });   // rozebraný model už textová data nepotřebuje; nestažené auto se zkusí příště znovu
 }
 function rozbalCisla(q) {
   if (!q || q.z === undefined) return q;
@@ -10302,7 +10350,7 @@ function loadCarModel(J) {
   const ARR = { i8: Int8Array, u8: Uint8Array, i16: Int16Array, u16: Uint16Array, u32: Uint32Array, f32: Float32Array };
   return Promise.all(J.images.map((src) => new Promise((res) => {
     const im = new Image();
-    im.onload = () => res(im); im.onerror = () => res(null);
+    im.onload = () => { if (im.decode) im.decode().then(() => res(im), () => res(im)); else res(im); }; im.onerror = () => res(null);
     im.src = src;
   }))).then((imgs) => {
     try {
@@ -13343,8 +13391,8 @@ function setLiveryKlid(i) {
 async function pripravAuto(root, cam, sc, plati = () => true, cil = true) {
   try {
     if (cil) renderer.setRenderTarget(post ? post.composer.readBuffer : null); let hotovo; try { hotovo = prelozNaPozadi(root, cam, sc); } finally { if (cil) renderer.setRenderTarget(null); }
-    let ok = false; hotovo.then(() => { ok = true; }, () => { ok = true; }); const T0 = performance.now(), tx = new Set(); root.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture && m[k].image) tx.add(m[k]); });
-    for (const t of tx) { if (!plati()) return; if (renderer.properties.get(t).__version === t.version) continue; renderer.initTexture(t); await new Promise((r) => setTimeout(r, 12)); }
+    let ok = false; hotovo.then(() => { ok = true; }, () => { ok = true; }); const T0 = performance.now(), tx = new Set(); let tx0 = T0; root.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture && m[k].image) tx.add(m[k]); });
+    for (const t of tx) { if (!plati()) return; if (renderer.properties.get(t).__version === t.version) continue; renderer.initTexture(t); if (performance.now() - tx0 > 6) { await new Promise((r) => setTimeout(r, 4)); tx0 = performance.now(); } }
     while (!ok && plati() && performance.now() - T0 < 25000) await new Promise((r) => setTimeout(r, 30));
   } catch (e) { /* přeloží se při prvním vykreslení */ }
 }
@@ -15566,12 +15614,17 @@ function buildMinimap(td) {
   }
   return { d, joker, map: (x, z) => m(tr(x, z)), end: m(pts[pts.length - 1]) };
 }
+// pro tools/nahledy.mjs: zjednodušené mapky všech tratí
+function nahledSpocti() {
+  const zj = (P, e) => { if (P.length < 3) return P; const [a, b] = [P[0], P[P.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); let m = 0, k = 0; for (let i = 1; i < P.length - 1; i++) { const q = P[i], d = l < 0.01 ? Math.hypot(q[0] - a[0], q[1] - a[1]) : Math.abs(dx * (q[1] - a[1]) - dy * (q[0] - a[0])) / l; if (d > m) { m = d; k = i; } } return m <= e ? [a, b] : [...zj(P.slice(0, k + 1), e).slice(0, -1), ...zj(P.slice(k), e)]; };
+  const o = {}; STAGES.forEach((st, i) => { if (st.custom) return; const td = tracks[i], mi = buildMinimap(td), P = mi.d.slice(1).split(' L').map((q) => q.split(' ').map(Number)); o[st.id] = { d: 'M' + zj(P, 0.35).map((q) => q.join(' ')).join('L'), e: mi.end.map((v) => +v.toFixed(1)), l: Math.round(td.length), t: td.notes.filter((n) => n.kind === 'turn').length, j: td.crests.length }; }); return o;
+}
 const THUMB = new WeakMap();
 function thumbSvg(td) { let t = THUMB.get(td); if (!t) THUMB.set(td, (t = thumbSvg0(td))); return t; }
 function thumbSvg0(td) {
-  const mi = buildMinimap(td);
-  return `<svg class="thumb" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="16" fill="${td.st.sky.top}"/><rect width="120" height="120" rx="16" fill="${td.st.ground.b}" opacity=".55"/><path d="${mi.d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mi.end[0]}" cy="${mi.end[1]}" r="8" fill="#ffc419"/></svg>`;
+  const mi = buildMinimap(td); return thumbObr(td.st, mi.d, mi.end);
 }
+const thumbObr = (st, d, end) => `<svg class="thumb" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="16" fill="${st.sky.top}"/><rect width="120" height="120" rx="16" fill="${st.ground.b}" opacity=".55"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="8" fill="#ffc419"/></svg>`;
 
 let toastT = 0;
 function toast(text, dur = 2) { hud.toast.textContent = text; hud.toast.classList.add('show'); toastT = dur; }
@@ -16041,6 +16094,7 @@ function* pripravMapu(S) {
     Object.assign(LES_SILA, { v: 1, fps: 0, konec: false });
     W.cacheIdx = idx; W.fromCache = !!(cached && W === cached); treeLodAt = null; lt.push(performance.now());
     scene.add(W.group);
+    W.group.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.transparent && m.side === T.DoubleSide && !m.depthWrite) m.forceSinglePass = true; });   // jinak three.js v každém snímku dvakrát přepíná materiál
     G.sel = idx;
     applyStage(W.td);
     mapInfo = buildMinimap(W.td);
@@ -16057,7 +16111,7 @@ function* pripravMapu(S) {
     if (W.rline) W.rline.mesh.visible = true; // i čára ideální stopy (jinak by se shader překládal až za jízdy)
     yield; if (S.naraz) precompile(scene); else { let ok = false; renderer.setRenderTarget(post ? post.composer.readBuffer : null); try { prelozNaPozadi(scene, camera, scene).then(() => { ok = true; }); } catch (e) { ok = true; } renderer.setRenderTarget(null); const t0 = performance.now(); while (!ok && !S.naraz && performance.now() - t0 < 20000) yield 'cekej'; }   // v lobby shadery překládá ovladač na pozadí
     if (W.rline) W.rline.mesh.visible = false; lt.push(performance.now());
-    if (!W.fromCache && !W.td.st.free && !W.td.st.mega) dohraj(); else if (S.naraz) warmUp(scene); else yield* warmUpPo(S); lt.push(performance.now());
+    { const postupne = !W.fromCache && !W.td.st.free && !W.td.st.mega; if (S.naraz) { if (postupne) dohraj(); else warmUp(scene); } else { yield* warmUpPo(S); if (S.naraz) { if (postupne) dohraj(); else warmUp(scene); } } }   // lobby: vše se nahraje po kouscích pod fotkou, živá jízda pak naskočí bez zaseknutí lt.push(performance.now());
     // velké světy (Megarampa, Ostrov): stín se kreslí jen kolem auta a three.js má pro stín jeden sdílený materiál,
     // jehož varianta (s texturou / bez, strana) závisí na pořadí kreslených objektů. Proto se stín projede podél celé
     // trati s běžným ořezáním jako za jízdy, aby se všechny varianty přeložily hned (jinak např. u tribun v dojezdu)
@@ -16085,8 +16139,8 @@ function* warmUpPo(S) {
   scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) l.push(o); for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) tex.add(v); } });
   for (const t of tex) { if (S.naraz) break; try { if (t.image) renderer.initTexture(t); } catch (e) { /* nahraje se při kreslení */ } yield; }
   const V = 29, maska = camera.layers.mask, sv = []; scene.traverse((o) => { if (o.isLight) { sv.push(o); o.layers.enable(V); } });
-  for (let i = 0; i < l.length && !S.naraz; i += 24) { const c = l.slice(i, i + 24); for (const o of c) o.layers.enable(V); camera.layers.set(V); try { warmUp(scene); } finally { camera.layers.mask = maska; for (const o of c) o.layers.disable(V); } yield; }
-  for (const o of sv) o.layers.disable(V); if (S.naraz) warmUp(scene);
+  for (let i = 0; i < l.length && !S.naraz; i += 10) { const c = l.slice(i, i + 10); for (const o of c) o.layers.enable(V); camera.layers.set(V); try { warmUp(scene); } finally { camera.layers.mask = maska; for (const o of c) o.layers.disable(V); } yield; }
+  for (const o of sv) o.layers.disable(V);
 }
 // Detailní stromy mají být hotové už na startu, ať se před očima nevyměňují. Při pomalém internetu se čeká nejvýš 4 s, zbytek se doplní za jízdy. Z hotové mapy v lobby se startuje hned (stromy se dotáhnou během odpočtu).
 function stromyPocka(then) {
@@ -16142,9 +16196,9 @@ function lobbyZaber(on) {
 function lobbyZive(dt, rawDt) {
   const i = G.sel; if (!BOOT.ok || !car3d || LOBBY.slabe) { lobbyJizda(false); return false; }
   if (svetJe(i) && W.src === tracks[i]) {
-    if (LOBBY.jede !== i) { lobbyJizda(false); demoNaTrat(); lobbyJizda(true); }
+    if (LOBBY.jede !== i) { lobbyJizda(false); salonPredem(); demoNaTrat(); lobbyJizda(true); }
     // pomalá grafika: nejdřív menší rozlišení, pak každý druhý snímek, a když ani to nestačí, zůstane fotka
-    if (LOBBY.t > 2 && LOBBY.napred !== i && !DOHRAT.g) { LOBBY.napred = i; const c = menuDefView2(i), l = STAGES.filter((s, k) => k > i && menuInCat(s, c)).slice(0, 2); (async () => { for (const s of l) await dataTrati(s); })(); }   // když je klid, stáhnou se potichu i dvě další tratě v seznamu
+    if (LOBBY.t > 2 && LOBBY.napred !== i && !DOHRAT.g) { LOBBY.napred = i; const c = menuDefView2(i), l = STAGES.filter((s, k) => k > i && menuInCat(s, c)).slice(0, 2); (async () => { for (const s of l) await dataTrati(s); autaNapred(); })(); }   // když je klid, stáhnou se potichu i dvě další tratě v seznamu
     LOBBY.t += dt; LOBBY.ft += (Math.min(250, rawDt * 1000) - LOBBY.ft) * 0.05; LOBBY.n++;
     if (LOBBY.t > 3) { if (LOBBY.ft > 24 && pixelRatio > 0.8 && !prPending) { prPending = Math.max(0.8, pixelRatio * 0.7); LOBBY.t = 0; } else if (LOBBY.ft > 24 && !LOBBY.puls) { LOBBY.puls = true; LOBBY.t = 0; } else if (LOBBY.ft > 90) { LOBBY.slabe = true; lobbyJizda(false); return false; } }
     return true;
@@ -20560,10 +20614,16 @@ function ufoBuild(st) {
   const root = new T.Group(); root.add(grp, beam, spot); root.visible = false;
   return { root, saucer: grp, ring, lights, beam, spot, beamM, domeM, coreM, halo };
 }
+// Schová auto, ale světlomety nechá ve scéně: se změnou počtu světel by karta překládala všechny shadery znovu (zásek při únosu).
+const SKRYTO = { root: null, l: [] };
+function autoSkryj(on) {
+  const r = car3d && car3d.root; if (on && r && SKRYTO.root !== r) { autoSkryj(false); SKRYTO.root = r; for (const o of r.children) if (!o.isLight && o !== headSpot.target && o !== podSpot.target) { SKRYTO.l.push([o, o.layers.mask]); o.traverse((q) => { if (q !== o) SKRYTO.l.push([q, q.layers.mask]); q.layers.mask = 0; }); } if (car3d.blob) { SKRYTO.l.push([car3d.blob, car3d.blob.layers.mask]); car3d.blob.layers.mask = 0; } }
+  else if (!on && SKRYTO.root) { for (const [o, m] of SKRYTO.l) o.layers.mask = m; SKRYTO.l.length = 0; SKRYTO.root = null; }
+}
 function ufoReset() {
   const U = W && W.ufo3; if (U) { U.root.visible = false; U.beam.visible = false; U.spot.visible = false; }
   if (G.ufo && G.ufo.lit != null && car3d && car3d.beams) car3d.beams.visible = G.ufo.lit;
-  if (G.ufo && G.ufo.phase === 'taken' && car3d) car3d.root.visible = true;
+  autoSkryj(false);
   car.ufoLift = 0;
   Sound.ufoOff && Sound.ufoOff();
   G.ufo = null; const fl = $('ufoFlash'); if (fl) fl.style.opacity = '0';
@@ -20625,9 +20685,9 @@ function ufoTick(dt) {
   } else if (X.phase === 'taken') {
     // auto je pryč: obraz bílý, talíř stojí; po chvíli se auto vrátí na trať o kus dál
     X.away -= dt; car.vx = car.vz = 0;
-    if (car3d) car3d.root.visible = false;
+    autoSkryj(true);
     $('ufoFlash').style.opacity = String(clamp(X.away / UFO.away + 0.2, 0, 1));
-    if (X.away <= 0) { if (car3d) car3d.root.visible = true; resetToTrack(true); X.phase = 'leave'; X.t = 0; X.lock = 0; $('ufoFlash').style.opacity = '0'; toast('Vrátili tě zpátky na trať 👽', 2); }
+    if (X.away <= 0) { autoSkryj(false); resetToTrack(true); X.phase = 'leave'; X.t = 0; X.lock = 0; $('ufoFlash').style.opacity = '0'; toast('Vrátili tě zpátky na trať 👽', 2); }
     tx = X.x; tz = X.z;
   } else if (X.phase === 'leave') { tx = X.x + fx * 30; tz = X.z + fz * 30; ty = X.y + 60; if (X.t > 4) { X.phase = 'gone'; U.root.visible = false; Sound.ufoOff && Sound.ufoOff(); } }
   if (X.phase === 'gone') { ufoHud(dt); return; }
@@ -24620,32 +24680,58 @@ function salKonec() { if (RXG.env) { RXG.env.dispose(); RXG.env = null; } if (RX
 // uvolní auto z podia: geometrii, materiály a vlastní plátnové textury; textury modelu zůstávají sdílené (jako u náhledů)
 function rxgFreeCar(root, dalsi) {
   // co používá i nové auto, zůstane v grafické kartě (sítě z geoMemo, sdílené obrázky)
-  const nech = new Set(); if (dalsi) dalsi.traverse((o) => { if (o.geometry) nech.add(o.geometry); for (const m of [].concat(o.material || [])) { nech.add(m); for (const k in m) if (m[k] && m[k].isTexture) nech.add(m[k]); } });
+  const nech = new Set(); for (const k of [].concat(dalsi || [])) k.traverse((o) => { if (o.geometry) nech.add(o.geometry); for (const m of [].concat(o.material || [])) { nech.add(m); for (const k in m) if (m[k] && m[k].isTexture) nech.add(m[k]); } });
   root.traverse((o) => { if (o.geometry && !nech.has(o.geometry) && !o.userData.sdil) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (nech.has(m) || m.userData.sdil) continue; for (const k of ['map', 'emissiveMap', 'roughnessMap', 'alphaMap']) { const t = m[k]; if (t && !nech.has(t) && t.image && t.image.nodeName === 'CANVAS' && !t.userData.keep) t.dispose(); } m.dispose(); } });
 }
 // auto na podiu (s lakem a úpravami z dílny); načítání modelu může chvíli trvat, starší požadavek se zahodí. Shadery nového auta
 // se přeloží na pozadí a staré auto do té doby stojí na místě; teprve potom se vymění a uklidí, takže se nic nepřekládá dvakrát.
+// Hotová auta pro salon (naposledy ukázaná a sousedé v pásu, připravení v klidu předem): návrat a krok na další auto jsou hned.
+const RXG_AUTA = new Map(), rxgMax = () => (IS_TOUCH ? 3 : 6);
+const rxgKoreny = () => [...[...RXG_AUTA.values()].map((a) => a.c.root), ...(RXG.car ? [RXG.car.root] : [])];
+function rxgZapomen(id) { const a = RXG_AUTA.get(id); if (!a) return; RXG_AUTA.delete(id); if (RXG.car !== a.c) rxgFreeCar(a.c.root, rxgKoreny()); }
+function rxgUklid() { for (const [id, a] of [...RXG_AUTA]) { if (RXG_AUTA.size <= rxgMax()) break; if (a.c !== RXG.car) rxgZapomen(id); } }
+async function rxgPriprav(id, plati) {
+  const klic = JSON.stringify([shopLevels(id), lakAuta(id), decalOf(id), (saved.kolBarva || {})[id], id === 'f1' ? f1Team() : 0, saved.quality]);   // jiná úprava nebo tým = jiné auto
+  const a = RXG_AUTA.get(id); if (a && a.klic !== klic) rxgZapomen(id); else if (a) { RXG_AUTA.delete(id); RXG_AUTA.set(id, a); return a; }
+  await ensureCarModel(CAR_TYPES[id].model); if (!plati() || !RXG.scene) return null;
+  const ct = CAR_TYPES[id], L = shopLevels(id), lv = lakAuta(id), sc = RXG.scene;
+  const c = buildModelCar(lv, { ...ct, shop: { ...L, decal: decalOf(id) }, decal: decalOf(id) });
+  kolaBarva(c, id);
+  for (const o of [c.beams, c.pod, c.flame]) if (o && o.parent) o.parent.remove(o);
+  for (const gr of c.dryGroups || []) gr.visible = true;
+  for (const gr of c.wetGroups || []) gr.visible = false;
+  c.root.position.y = SAL_Y; c.root.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(c.body), len = bb.max.z - bb.min.z, wid = bb.max.x - bb.min.x;
+  c.root.position.z = -(bb.max.z + bb.min.z) / 2; c.root.position.x = -(bb.max.x + bb.min.x) / 2;
+  if (RXG.cam) await pripravAuto(c.root, RXG.cam, sc, () => plati() && RXG.scene === sc, false);
+  if (!plati() || RXG.scene !== sc || RXG_AUTA.has(id)) { rxgFreeCar(c.root, rxgKoreny()); return RXG_AUTA.get(id) || null; }
+  const n = { klic, c, len, wid, hgt: bb.max.y - SAL_Y }; RXG_AUTA.set(id, n); return n;
+}
+function rxgCeka(on) { const e = $('garCeka'); clearTimeout(rxgCeka.t); if (!on) { e.hidden = true; return; } rxgCeka.t = setTimeout(() => { e.hidden = false; }, 250); }
 function rxgSetCar(id) {
   if (RXG.carId === id && RXG.car) return;
-  const tok = ++RXG.tok;
-  ensureCarModel(CAR_TYPES[id].model).then(async () => {
-    if (tok !== RXG.tok || !RXG.scene) return;
-    const ct = CAR_TYPES[id], L = shopLevels(id), lv = lakAuta(id);
-    const c = buildModelCar(lv, { ...ct, shop: { ...L, decal: decalOf(id) }, decal: decalOf(id) });
-    kolaBarva(c, id);
-    for (const o of [c.beams, c.pod, c.flame]) if (o && o.parent) o.parent.remove(o);
-    for (const gr of c.dryGroups || []) gr.visible = true;
-    for (const gr of c.wetGroups || []) gr.visible = false;
-    c.root.position.y = SAL_Y; c.root.updateMatrixWorld(true);
-    const bb = new T.Box3().setFromObject(c.body), len = bb.max.z - bb.min.z, wid = bb.max.x - bb.min.x;
-    c.root.position.z = -(bb.max.z + bb.min.z) / 2; c.root.position.x = -(bb.max.x + bb.min.x) / 2;
-    const sc = RXG.scene; if (RXG.cam) await pripravAuto(c.root, RXG.cam, sc, () => tok === RXG.tok && RXG.scene === sc, false);
-    if (tok !== RXG.tok || RXG.scene !== sc) { rxgFreeCar(c.root, RXG.car && RXG.car.root); return; }
-    const stare = RXG.car; if (stare) RXG.turn.remove(stare.root);
-    RXG.shadow.scale.set(wid * 1.45, 1, len * 1.15); RXG.shadow.position.set(0, SAL_Y, 0);
-    RXG.turn.add(c.root); RXG.car = c; RXG.carId = id; RXG.len = len; RXG.hgt = bb.max.y - SAL_Y;
-    if (stare) requestAnimationFrame(() => requestAnimationFrame(() => rxgFreeCar(stare.root, RXG.car && RXG.car.root)));
-  }).catch((e) => console.error('rxg car', e));
+  const tok = ++RXG.tok, plati = () => tok === RXG.tok; rxgCeka(true);
+  rxgPriprav(id, plati).then((a) => {
+    if (!plati()) return; rxgCeka(false); if (!a || !RXG.scene) return;
+    const stare = RXG.car; if (stare && stare !== a.c) RXG.turn.remove(stare.root);
+    RXG.shadow.scale.set(a.wid * 1.45, 1, a.len * 1.15); RXG.shadow.position.set(0, SAL_Y, 0);
+    RXG.turn.add(a.c.root); RXG.car = a.c; RXG.carId = id; RXG.len = a.len; RXG.hgt = a.hgt;
+    if (stare && stare !== a.c && ![...RXG_AUTA.values()].some((q) => q.c === stare)) requestAnimationFrame(() => requestAnimationFrame(() => rxgFreeCar(stare.root, rxgKoreny())));
+    rxgUklid(); rxgDopredu(id, plati);
+  }).catch((e) => { console.error('rxg car', e); rxgCeka(false); });
+}
+// Když je v salonu klid, připraví se sousední auta v pásu a stáhnou se modely ostatních.
+async function rxgDopredu(id, plati) {
+  const klid = async () => { do await new Promise((q) => setTimeout(q, 350)); while (plati() && RXG.on && RXG.drag); return plati() && RXG.on && RXG.scene && RXG.ceka !== RXG.scene; };
+  const l = RXG.mode === 'rx' ? RX_CARS() : Object.keys(CAR_TYPES), i = l.indexOf(id); if (i < 0) return;
+  for (const k of [l[(i + 1) % l.length], l[(i - 1 + l.length) % l.length]]) { if (!(await klid())) return; if (!RXG_AUTA.has(k)) await rxgPriprav(k, plati); rxgUklid(); }
+  if (await klid()) autaNapred();
+}
+// Modely aut do mezipaměti prohlížeče (stáhnou se jednou, potichu a po jednom); při šetření dat ne.
+async function autaNapred() {
+  if (autaNapred.jel || (navigator.connection && navigator.connection.saveData)) return; autaNapred.jel = true;
+  const l = []; for (const S of [typeof CAR_SRC === 'object' ? CAR_SRC : {}, typeof SNOW_SRC === 'object' ? SNOW_SRC : {}, { s: SALON_SRC }, typeof LAKY_SRC === 'object' ? LAKY_SRC : {}]) for (const k in S) if (jeSoubor(S[k]) && !DATA_CEKA.has(S[k])) l.push(S[k]);
+  for (const u of l) { while (G.mode === 'race' || STAVBA || G.loadIdx != null) await new Promise((q) => setTimeout(q, 1500)); try { await (await fetch(u, { priority: 'low' })).arrayBuffer(); } catch (e) { return; } }
 }
 function rxgTick(dt) {
   if (RXG.mode === 'garage') { garTick(dt); return; }
@@ -24723,11 +24809,13 @@ function rxgPage(p) {
   if (RXG.page === 'cars' && p !== 'cars') rxgSetCar(rxCarId());   // bez výběru se vrátí vybrané auto
   RXG.page = p; rxgRender();
 }
+function rxgZbourej() { if (RXG.scene && !RXG.on) { salKonec(); disposeGroup(RXG.scene); RXG.scene = null; } }
 function rxgClose(toMenu = true) {
-  if (!RXG.on && $('rxModal').hidden && $('garage').hidden) return;
+  if (!RXG.on && $('rxModal').hidden && $('garage').hidden) { if (!toMenu) rxgZbourej(); return; }
   RXG.on = false; RXG.drag = null; $('rxModal').hidden = true; $('garage').hidden = true; RXG.mode = null; RXG.tok++;
-  if (RXG.car) { RXG.turn.remove(RXG.car.root); rxgFreeCar(RXG.car.root); }
-  if (RXG.scene) { salKonec(); disposeGroup(RXG.scene); RXG.scene = null; }
+  rxgCeka(false); if (RXG.car) RXG.turn.remove(RXG.car.root);
+  { const l = [...RXG_AUTA.values()].map((a) => a.c); if (RXG.car && !l.includes(RXG.car)) l.push(RXG.car); RXG_AUTA.clear(); RXG.car = null; for (const c of l) rxgFreeCar(c.root); }   // příště může mít auto jiné úpravy
+  if (!toMenu || qLowish()) rxgZbourej();   // do lobby: hotový salon zůstane, příště se otevře hned; do závodu se paměť uvolní
   RXG.car = null; RXG.carId = null; LAK.gar = null; dilnaKonec();
   if (toMenu && G.mode === 'menu') { overlay.menu.hidden = false; renderMenu(); }
 }
@@ -24739,7 +24827,7 @@ function openRx(page = 'hub') {
   RXG.mode = 'rx'; RXG.page = page; RXG.view = Math.max(0, RX_CARS().indexOf(rxCarId())); RXG.spin = 0.35;
   overlay.menu.hidden = true; overlay.hud.hidden = true; overlay.touch.hidden = true;
   $('rxModal').hidden = false; rxgLayout();
-  if (!RXG.scene) rxgScene();
+  if (RXG.scene && RXG.znak !== 'RX') rxgZbourej(); if (!RXG.scene) { rxgScene(); RXG.znak = 'RX'; }
   RXG.on = true;
   rxgSetCar(rxCarId());
   rxgRender();
@@ -27988,11 +28076,11 @@ function hubRender() {
   }
   const fl = $('f1List'); fl.innerHTML = '';
   for (const [id] of Object.entries(GP_TRACKS)) {
-    const k = STAGES.findIndex((x) => x.id === id), hot = tratHotova(k), td = hot ? tracks[k] : null; if (k < 0) continue;
+    const k = STAGES.findIndex((x) => x.id === id), hot = tratHotova(k), na = hot || k < 0 ? null : nahled(STAGES[k]), td = hot ? tracks[k] : na ? { length: na.l } : null; if (k < 0) continue;
     const b = document.createElement('button'); b.className = 'stage'; b.dataset.gp = id; b.setAttribute('aria-pressed', String(gpTrackId() === id));
-    b.innerHTML = `${td ? thumbSvg(td) : '<svg class="thumb" viewBox="0 0 120 120"></svg>'}<span><span class="nm"></span><span class="meta"></span></span><span class="bt"><i class="go">›</i></span>`;
+    b.innerHTML = `${na ? thumbObr(STAGES[k], na.d, na.e) : td ? thumbSvg(td) : '<svg class="thumb" viewBox="0 0 120 120"></svg>'}<span><span class="nm"></span><span class="meta"></span></span><span class="bt"><i class="go">›</i></span>`;
     const met = (t) => { b.querySelector('.meta').textContent = STAGES[k].region.split(' · ')[0] + (t ? ` · ${(t.length / 1000).toFixed(1)} km` : ''); }; met(td);
-    b.querySelector('.nm').textContent = STAGES[k].name.replace(' GP', ''); if (!hot) doplnPak(() => { b.querySelector('.thumb').outerHTML = thumbSvg(tracks[k]); met(tracks[k]); });
+    b.querySelector('.nm').textContent = STAGES[k].name.replace(' GP', ''); if (!hot && !na) doplnPak(() => { b.querySelector('.thumb').outerHTML = thumbSvg(tracks[k]); met(tracks[k]); });
     b.onclick = () => { saved.gpTrack = id; persist(); if (k !== G.sel) lobbyVyber(k); else renderMenu(); };
     fl.appendChild(b);
   }
@@ -28198,13 +28286,22 @@ $('f1Shop').onclick = () => openGarage('f1');
 // natočí k dílu, který se změnil (kola z boku, spoiler zezadu…).
 const GAR = { tab: 'tune', id: null, orb: null, place: null };
 const GAR_FOCUS = { wheels: 1.5, brakes: 1.5, tyres: 1.5, susp: 1.7, aero: 2.55, exhaust: 2.9, front: 0.5, lights: 0.35, engine: 0.65, rwing: 2.55, fwing: 0.45, floor: 1.6 };
+function salonPostav() {
+  if (RXG.scene && RXG.znak !== 'RS') rxgZbourej(); if (RXG.scene) return;
+  rxgScene('RS'); RXG.znak = 'RS'; const sc = RXG.scene; RXG.ceka = sc; pripravAuto(sc, RXG.cam, sc, () => RXG.scene === sc, false).then(() => { if (RXG.ceka === sc) RXG.ceka = null; });
+}
+// Salon s vybraným autem se připraví už v lobby ve chvíli, kdy je ještě vidět fotka, takže se pak otevře hned. Slabá zařízení ho staví až při otevření (šetří paměť).
+function salonPredem() {
+  if (RXG.on || RXG.scene || qLowish() || (navigator.deviceMemory || 4) < 4 || window.__rallySvet) return;
+  try { salonPostav(); const sc = RXG.scene, id = CAR_TYPES[saved.car] ? saved.car : 'hatch'; rxgPriprav(id, () => RXG.scene === sc && !RXG.on).catch(() => {}); } catch (e) { console.error('salon', e); }
+}
 function openGarage(id) {
   if (!BOOT.ok) { poBootu(() => { overlay.loading.hidden = true; openGarage(id); }); return; }
   UIS.click('main');
   if (RXG.on) rxgClose(false);
   GAR.id = CAR_TYPES[id] ? id : CAR_TYPES[saved.car] ? saved.car : 'hatch';
   LAK.gar = GAR.id; overlay.menu.hidden = true; overlay.hud.hidden = true; overlay.touch.hidden = true;
-  if (!RXG.scene) { rxgScene('RS'); const sc = RXG.scene; RXG.ceka = sc; pripravAuto(sc, RXG.cam, sc, () => RXG.scene === sc, false).then(() => { if (RXG.ceka === sc) RXG.ceka = null; }); }
+  salonPostav();
   RXG.mode = 'garage'; RXG.on = true; RXG.rot = false; RXG.drag = null; RXG.turn.rotation.y = 0;
   GAR.orb = { yaw: 0.8, pitch: 0.2, z: 1, idle: performance.now(), tYaw: null };
   $('garage').hidden = false;
@@ -28270,7 +28367,7 @@ function menuZvuk() {
   const chce = hudbaHraje() && saved.sound && saved.garMusic !== false && navigator.userActivation && navigator.userActivation.hasBeenActive; if (chce !== !!DILNA.g) dilnaHudba(!!chce);
 }
 
-function garRebuild() { LAK.gar = GAR.id; RXG.carId = null; rxgSetCar(GAR.id); }
+function garRebuild(zmena = true) { LAK.gar = GAR.id; if (zmena) rxgZapomen(GAR.id); RXG.carId = null; rxgSetCar(GAR.id); }
 function garRender() {
   const id = GAR.id, ct = CAR_TYPES[id], items = shopItemsFor(id), lv = shopLevels(id), up = Object.values(lv).reduce((a, b) => a + b, 0);
   $('garMoney').textContent = moneyStr(saved.money | 0).replace(/ \$$/, '');
@@ -28280,7 +28377,7 @@ function garRender() {
     b.className = 'gar-car'; b.dataset.car = k; b.setAttribute('aria-pressed', String(k === id));
     b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = c.name;
     b.querySelector('small').innerHTML = carLocked(k) ? carLockText(k) : (k === saved.car ? '<span class="on">● jedeš s ním</span> · ' : '') + (c.formula ? 'formule' : 'rally · okruhy · RX') + ` · ${u} ★`;
-    b.onclick = () => { UIS.click(); if (GAR.id !== k) dilnaMotor(k); GAR.id = k; GAR.orb.tYaw = 0.8; garRebuild(); garRender(); };
+    b.onclick = () => { UIS.click(); if (GAR.id !== k) dilnaMotor(k); GAR.id = k; GAR.orb.tYaw = 0.8; garRebuild(false); garRender(); };
     cs.appendChild(b);
   }
   { const b = cs.querySelector('[aria-pressed="true"]'); if (b) cs.scrollLeft = Math.max(0, b.offsetLeft - (cs.clientWidth - b.offsetWidth) / 2); }   // vybrané auto doprostřed pásu
@@ -28508,6 +28605,21 @@ for (const b of $('garTabs').children) b.onclick = () => { UIS.click(); GAR.tab 
 }
 // položky, které potřebují spočítanou trať, se doplní postupně (jedna za chvilku), ať se nabídka ukáže hned
 function doplnPak(f, prvni) { const q = HUB.fronta || (HUB.fronta = []); if (prvni) { q.splice(HUB.prvni = (HUB.prvni | 0), 0, f); HUB.prvni++; } else q.push(f); if (!HUB.dopln) { const k = () => { const o = q.shift(); HUB.prvni = Math.max(0, (HUB.prvni | 0) - 1); HUB.dopln = q.length ? setTimeout(k, 24) : 0; if (o) o(); }; HUB.dopln = setTimeout(k, 60); } }
+function lobbyDetail() {
+  const td = tracks[G.sel];
+  const nTurns = td.notes.filter((n) => n.kind === 'turn').length, nJumps = td.crests.length;
+  $('stageDetail').innerHTML =
+    `<div class="stat"><small>Délka</small><b>${(td.length / 1000).toFixed(2)} km</b></div>` +
+    `<div class="stat"><small>Zatáčky · skoky</small><b>${nTurns} · ${nJumps}</b></div>` +
+    `<div class="stat"><small>Zlato pod</small><b>${fmt(medalTimes(td).gold)}</b></div>` +
+    (REC.map[td.st.id] ? `<div class="stat rec"><small>Rekord trati · ${REC.map[td.st.id].name.replace(/[<>&]/g, '')}</small><b>${fmt(REC.map[td.st.id].t)}</b></div>` : '');
+  // můj čas a kolik chybí k další medaili
+  { const best = saved.best[td.st.id];
+    if (best != null) {
+      const m = medalTimes(td), md = medalFor(td, best), next = md === 'gold' ? null : md === 'silver' ? ['zlato', m.gold] : md === 'bronze' ? ['stříbro', m.silver] : ['bronz', m.bronze];
+      $('stageDetail').insertAdjacentHTML('beforeend', `<div class="stat mine"><small>Můj čas${md !== 'none' ? ` · <i class="medal m-${md}"></i>` : ''}</small><b>${fmt(best)}</b>${next ? `<small class="to-next">na ${next[0]} chybí ${(best - next[1]).toFixed(2)} s</small>` : '<small class="to-next">zlato máš</small>'}</div>`);
+    } }
+}
 function renderMenu() {
   if (HUB.fronta) HUB.fronta.length = 0; HUB.prvni = 0;
   if (!HUB.view) { HUB.view = menuDefView(); overlay.menu.dataset.view = HUB.view; }
@@ -28519,10 +28631,10 @@ function renderMenu() {
     const b = document.createElement('button');
     b.className = 'stage'; b.setAttribute('aria-pressed', String(i === G.sel));
     b.hidden = !menuInCat(st, cat);   // v seznamu jsou všechny tratě, vidět jen ty z vybrané kategorie
-    const obsah = () => { const td = tracks[i], medal = best != null ? medalFor(td, best) : null;
-    b.innerHTML = `${thumbSvg(td)}<span><span class="nm">${st.badge ? `<i class="tbadge" style="background:${st.badge}"></i>` : ''}${st.name}</span><span class="meta">${st.surface} · ${(td.length / 1000).toFixed(1)} km · ${st.tod}</span></span>` +
+    const obsah = (na) => { const td = na ? { length: na.l } : tracks[i], medal = best != null && !na ? medalFor(td, best) : null;
+    b.innerHTML = `${na ? thumbObr(st, na.d, na.e) : thumbSvg(td)}<span><span class="nm">${st.badge ? `<i class="tbadge" style="background:${st.badge}"></i>` : ''}${st.name}</span><span class="meta">${st.surface} · ${(td.length / 1000).toFixed(1)} km · ${st.tod}</span></span>` +
       `<span class="bt ${best != null ? 'has' : ''}">${medal && medal !== 'none' ? `<i class="medal m-${medal}"></i>` : ''}${best != null ? fmt(best) : '<i class="go">›</i>'}</span>`; };
-    if (tratHotova(i)) obsah(); else { b.innerHTML = `<svg class="thumb" viewBox="0 0 44 44"></svg><span><span class="nm">${st.name}</span><span class="meta">${st.surface} · ${st.tod}</span></span><span class="bt"></span>`; if (!b.hidden) doplnPak(obsah, true); }
+    const na = tratHotova(i) ? null : nahled(st); if (tratHotova(i)) obsah(); else if (na) { obsah(na); if (best != null && !b.hidden) doplnPak(() => obsah(), true); } else { b.innerHTML = `<svg class="thumb" viewBox="0 0 44 44"></svg><span><span class="nm">${st.name}</span><span class="meta">${st.surface} · ${st.tod}</span></span><span class="bt"></span>`; if (!b.hidden) doplnPak(() => obsah(), true); }
     b.onclick = () => { if (menuInCat(st, cat)) { saved[cat + 'Sel'] = st.id; persist(); } if (i !== G.sel) lobbyVyber(i); };
     list.appendChild(b);
   });
@@ -28541,25 +28653,15 @@ function renderMenu() {
     } }
   { const ct = CAR_TYPES[roadCarId()]; $('bShopTopSub').textContent = `${ct ? ct.name + ' · ' : ''}výběr auta, tuning, lak a polepy`; }
   $('raceModes').hidden = cat === 'circ';   // mistrovství, výzva týdne a kaskadérské výzvy jsou na rallyových tratích
-  const td = tracks[G.sel];
-  const nTurns = td.notes.filter((n) => n.kind === 'turn').length, nJumps = td.crests.length;
-  $('stageDetail').innerHTML =
-    `<div class="stat"><small>Délka</small><b>${(td.length / 1000).toFixed(2)} km</b></div>` +
-    `<div class="stat"><small>Zatáčky · skoky</small><b>${nTurns} · ${nJumps}</b></div>` +
-    `<div class="stat"><small>Zlato pod</small><b>${fmt(medalTimes(td).gold)}</b></div>` +
-    (REC.map[td.st.id] ? `<div class="stat rec"><small>Rekord trati · ${REC.map[td.st.id].name.replace(/[<>&]/g, '')}</small><b>${fmt(REC.map[td.st.id].t)}</b></div>` : '');
-  // můj čas a kolik chybí k další medaili
-  { const best = saved.best[td.st.id];
-    if (best != null) {
-      const m = medalTimes(td), md = medalFor(td, best), next = md === 'gold' ? null : md === 'silver' ? ['zlato', m.gold] : md === 'bronze' ? ['stříbro', m.silver] : ['bronz', m.bronze];
-      $('stageDetail').insertAdjacentHTML('beforeend', `<div class="stat mine"><small>Můj čas${md !== 'none' ? ` · <i class="medal m-${md}"></i>` : ''}</small><b>${fmt(best)}</b>${next ? `<small class="to-next">na ${next[0]} chybí ${(best - next[1]).toFixed(2)} s</small>` : '<small class="to-next">zlato máš</small>'}</div>`);
-    } }
+  // počítání trati (až půl vteřiny) nesmí zdržet klepnutí: hned se ukáže, co je předpočítané, zlato a medaile se doplní za okamžik
+  { const st = STAGES[G.sel], na = tratHotova(G.sel) ? null : nahled(st), sel = G.sel; clearTimeout(HUB.det);
+    if (na) { $('stageDetail').innerHTML = `<div class="stat"><small>Délka</small><b>${(na.l / 1000).toFixed(2)} km</b></div><div class="stat"><small>Zatáčky · skoky</small><b>${na.t} · ${na.j}</b></div><div class="stat"><small>Zlato pod</small><b>…</b></div>`; const f = () => { if (G.sel === sel && !$('menu').hidden) lobbyDetail(); }; HUB.det = setTimeout(f, 300); } else lobbyDetail(); }
   // jet znovu poslední trať (jen když není vybraná právě ona)
   { const lr = saved.lastRun, k = lr ? STAGES.findIndex((x) => x.id === lr.id) : -1, b = $('bAgainLast');
     b.hidden = k < 0;
     if (k >= 0) { const best = saved.best[lr.id]; b.querySelector('small').textContent = `${STAGES[k].name}${CAR_TYPES[lr.car] ? ' · ' + CAR_TYPES[lr.car].name : ''}${best != null ? ' · ' + fmt(best) : ''}`;
       b.onclick = () => { G.champ = null; if (CAR_TYPES[lr.car] && saved.car !== lr.car) { saved.car = lr.car; persist(); ensureCarModel(CAR_TYPES[lr.car].model).then(() => setLivery(saved.livery)); } loadStage(k, startRace); }; } }
-  $('bStartSub').textContent = td.st.name;
+  $('bStartSub').textContent = STAGES[G.sel].name;
   $('bGpMenu').hidden = saved.car !== 'f1';
   const cl = $('carList');
   cl.innerHTML = '';
@@ -28587,7 +28689,7 @@ function renderMenu() {
   tg('tFog', !!saved.rallyFog); tg('tTornado', saved.tornado !== false); tg('tAval', saved.avalanche !== false); tg('tUfo', saved.ufo !== false); tg('tQuake', saved.quake !== false); tg('tABS', !!saved.asABS); tg('tDmg', saved.damage !== false); tg('tESP', !!saved.asESP); tg('tLineC', !!saved.rlineCorners); tg('tRumble', saved.rumble !== false);
   tg('tVoice', saved.voice); tg('tSound', saved.sound); tg('tAuto', saved.autoGas); tg('tBrake', saved.autoBrake); tg('tGhost', saved.ghost); tg('tLine', saved.rline !== false); tg('tTilt', saved.tilt);
   renderVoiceInfo();
-  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = lesDetail() ? 'Detailní' : 'Jednoduché';
+  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = LES_NAZVY[lesRezim()];
   $('tHandlingVal').textContent = HP().name;
   $('tTiltSensVal').textContent = (TILT_SENS[saved.tiltSens] || TILT_SENS.mid).n; $('tTiltDzVal').textContent = (TILT_DZ[saved.tiltDz] || TILT_DZ.mid).n; $('tMirrorVal').textContent = saved.mirror === false ? 'vypnuté' : 'zapnuté'; $('tPerfVal').textContent = PERF.on ? 'zapnutý (F8)' : 'vypnutý (F8)';
   $('tScaleVal').textContent = saved.paceScale === 'mild1' ? '1 rychlá · 6 ostrá (McRae)' : '1 ostrá · 6 rychlá';
@@ -28598,7 +28700,10 @@ $('tSound').onclick = () => { saved.sound = !saved.sound; Sound.setOn(saved.soun
 $('tAuto').onclick = () => { saved.autoGas = !saved.autoGas; persist(); renderMenu(); };
 $('tBrake').onclick = () => { saved.autoBrake = !saved.autoBrake; persist(); renderMenu(); };
 $('tGhost').onclick = () => { saved.ghost = !saved.ghost; persist(); renderMenu(); };
-$('tStromy').onclick = () => { saved.stromy = lesDetail() ? 'jednoduse' : 'detail'; LES_SILA.v = 1; LES_SILA.konec = false; persist(); treeLodAt = null; renderMenu(); toast(lesDetail() ? 'Stromy: detailní, jak byly vymodelované' : 'Stromy: jednoduché, detailní se vůbec nenačítají (nejrychlejší)', 2.4); };
+$('tStromy').onclick = () => {
+  saved.stromy = LES_REZIMY[(LES_REZIMY.indexOf(lesRezim()) + 1) % 3]; Object.assign(LES_SILA, { v: 1, fps: 0, konec: false }); persist(); treeLodAt = null; renderMenu();
+  toast({ detail: 'Stromy: detailní zblízka a u silnice, v dálce jednodušší', vsude: 'Stromy: všude detailní, i z dálky (jen pro silná zařízení)', jednoduse: 'Stromy: jednoduché, detailní se vůbec nenačítají (nejrychlejší)' }[saved.stromy], 2.6);
+};
 $('tUiSnd').onclick = () => { saved.uiSound = saved.uiSound === false; persist(); renderMenu(); UIS.pressT = 0; UIS.click('tap'); };
 $('tAutoQ').onclick = () => { saved.autoQ = saved.autoQ === false; persist(); renderMenu(); toast(saved.autoQ ? 'Automatické snižování grafiky: ON – sníží se, když hra nestíhá' : 'Automatické snižování grafiky: OFF – grafika i rozlišení zůstanou, jak je nastavíš', 2); };
 if (saved.battery) { saved.battery = false; persist(); }   // úspora baterie (30 FPS) zrušena: hra vždy běží co nejvíc snímků za sekundu
@@ -28686,6 +28791,7 @@ $('tQuality').onclick = () => {   // výběr úrovně grafiky z nabídky: jedno 
   $('tQuality').after(pop);
 };
 function applyQuality() {
+  rxgZbourej();
   wCacheClear();   // uložené mapy mají detaily podle staré kvality
   setupPost();
   prPending = Math.min(window.devicePixelRatio || 1, Q().pr); prDrops = 0;   // rozlišení se změní až před vykreslením
@@ -33729,8 +33835,8 @@ function perfCheck(dt, now) {
     // nejdřív ubude detailních stromů v dálce (na pohled skoro nic), teprve potom rozlišení; když to nepomohlo, stromy se vrátí
     const LS = LES_SILA; let stromy = false;
     if (saved.autoQ !== false && G.mode === 'race' && G.phase === 'run' && W.les && lesDetail() && !LS.konec && !prTry) {
-      if (LS.fps && LS.v <= 0.36) { LS.konec = true; if (fps < LS.fps * 1.05) { LS.v = 1; W.les.znovu(); } }
-      else if (fps < 52) { if (!LS.fps) LS.fps = fps; LS.v = Math.max(0.35, LS.v * 0.7); W.les.znovu(); stromy = true; }
+      const dno = lesRezim() === 'vsude' ? 0.12 : 0.35; if (LS.fps && LS.v <= dno + 0.01) { LS.konec = true; if (fps < LS.fps * 1.05) { LS.v = 1; W.les.znovu(); } }
+      else if (fps < 52) { if (!LS.fps) LS.fps = fps; LS.v = Math.max(dno, LS.v * (dno < 0.3 ? 0.5 : 0.7)); W.les.znovu(); stromy = true; }
     }
     if (saved.autoQ !== false && G.mode === 'race' && G.phase === 'run' && !prPending && !stromy) {
       if (prTry && now - prDropAt > 1700) { if (fps < prTry.fps * 1.03) { prPending = prTry.pr; prDrops = 99; prDropAt = now; } prTry = null; }
@@ -33787,7 +33893,7 @@ if (hot) { try { hot.snapshot(() => ({ stageIdx: G.sel })); } catch (e) { /* nic
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data || {} : {});
 
 // pro ladění
-window.__rally = { OBZOR, LES_SILA, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
+window.__rally = { nahledSpocti, OBZOR, LES_SILA, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, renderShopThumb, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
 })();
 
 </script>
