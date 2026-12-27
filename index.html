@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my5xlx7r';
+window.__BUILD = 'my5y3545';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -698,6 +698,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   .parta-start .pa-misto { display: none; }
   .zv { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(4, 8, 18, .6); padding: 14px; animation: paIn .2s ease; } .zv-k { width: min(430px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 18px 20px; border-radius: 22px; background: linear-gradient(170deg, #17294c, #0a1426); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .8), 0 20px 60px rgba(0, 0, 0, .6); display: grid; gap: 12px; }
   .zv-h { display: flex; justify-content: space-between; align-items: center; } .zv-h h2 { margin: 0; font-size: 30px; font-weight: 900; line-height: 1; } .zv-kod { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .zv-kod span { display: grid; place-items: center; height: 74px; border-radius: 14px; background: linear-gradient(180deg, #ffe15a, #ffb400); color: #221500; font-size: 48px; font-weight: 900; box-shadow: 0 4px 0 #a85d00; user-select: text; -webkit-user-select: text; } .zv-kod.ceka span { opacity: .45; }
+  .zv.claude .zv-kod, .zv.claude .zv-n, .zv.claude .zv-r:has(#zvCizi), .zv.claude .zv-p { display: none; } .zv.claude .zv-st { font-size: 17px; color: #fff; }
   .zv-st { margin: 4px 0 0; font: 600 15px/1.35 var(--body); color: #c9d5e8; text-align: center; } .zv-n { margin: 6px 0 0; font-size: 18px; font-weight: 800; } .zv-b { border: 0; border-radius: 13px; min-height: 48px; padding: 8px 20px; background: #fff; color: #10192b !important; font-size: 20px; font-weight: 900; } .zv-b:disabled { opacity: .45; } .zv-r { display: flex; gap: 10px; align-items: center; } .zv-r label { flex: 1; font-size: 17px; font-weight: 700; }
   .zv input { flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 13px; padding: 0 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .22); color: #fff; font-family: inherit; font-size: 24px; font-weight: 900; letter-spacing: .14em; text-align: center; text-transform: uppercase; user-select: text; -webkit-user-select: text; } .zv input.zv-jm { font-size: 19px; letter-spacing: 0; text-transform: none; } .zv-p { border: 0; background: none; padding: 6px; font: 600 14px var(--body); color: #a9bbd6 !important; text-decoration: underline; }
   @media (max-height: 450px) { .zv-k { width: min(620px, 100%); padding: 12px 16px; gap: 8px; } .zv-kod span { height: 48px; font-size: 34px; } .zv-h h2 { font-size: 24px; } .zv-b, .zv input { min-height: 40px; height: 40px; } .pa-misto { min-width: 140px; padding: 11px 15px 10px; border-radius: 25px; gap: 6px; } .pa-misto i { width: 50px; height: 50px; } .pa-misto i::before, .pa-misto i::after { width: 24px; height: 5px; margin: -2.5px 0 0 -12px; } .pa-misto b { font-size: 17px; } .pa-misto span { font-size: 17px; } }
@@ -29670,13 +29671,76 @@ const P2P_OPTS = { debug: 0, config: { iceCandidatePoolSize: 4, iceServers: [
 const p2pOpts = (relay) => ({ ...P2P_OPTS, config: { ...P2P_OPTS.config, iceTransportPolicy: relay ? 'relay' : 'all' } });
 const P2P_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const p2pId = (code) => 'rallysprint-' + code.toLowerCase();
+// ---- převodník: záložní cesta přes obyčejné webové spojení (WebSocket, protokol MQTT) a veřejné bezplatné servery. Projde každou Wi-Fi i mobilními daty,
+// protože se telefony nespojují přímo. Zkouší se několik serverů najednou a použije se první, na kterém se oba potkají. Posílá se totéž co napřímo (přezdívka, auto, poloha).
+const PREVOD_SRV = window.__prevodSrv || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const PREVOD = { l: [], host: false, code: '', ja: '', tema: '', c: new Map(), iv: 0, on: false };
+const mqTxt = new TextEncoder(), mqCti = new TextDecoder();
+function mqPaket(typ, casti) {
+  let n = 0; for (const c of casti) n += c.length; const d = []; let q = n; do { let b = q % 128; q = Math.floor(q / 128); if (q) b |= 128; d.push(b); } while (q);
+  const o = new Uint8Array(1 + d.length + n); o[0] = typ; o.set(d, 1); let i = 1 + d.length; for (const c of casti) { o.set(c, i); i += c.length; } return o;
+}
+const mqStr = (s) => { const b = mqTxt.encode(s), o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+const prevodZivy = () => PREVOD.on && PREVOD.l.some((b) => b.ok);
+function prevodTema(code) { let a = 2166136261, b = 5381; for (const ch of 'rallysprint:' + code) { a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0; b = (Math.imul(b, 33) + ch.charCodeAt(0)) >>> 0; } return `rs1/${a.toString(36)}${b.toString(36)}/`; }
+function prevodStop() {
+  if (!PREVOD.on) return; PREVOD.on = false; clearInterval(PREVOD.iv);
+  for (const c of [...PREVOD.c.values()]) { try { c.posli('bye'); } catch (e) { /* nic */ } c.open = false; } PREVOD.c.clear();
+  for (const b of PREVOD.l) { clearTimeout(b.znovu); const w = b.ws; b.ws = null; b.ok = false; if (w) setTimeout(() => { try { w.close(); } catch (e) { /* nic */ } }, 200); } PREVOD.l = [];
+}
+function prevodStart(host, code) {
+  prevodStop(); if (typeof WebSocket !== 'function' || window.claude) return;
+  Object.assign(PREVOD, { on: true, host, code, ja: host ? 'h' : 'k' + Math.random().toString(36).slice(2, 10), tema: prevodTema(code), od: performance.now() });
+  PREVOD.l = PREVOD_SRV.map((url) => ({ url, ws: null, ok: false, buf: new Uint8Array(0), t: 0 })); for (const b of PREVOD.l) prevodPripoj(b);
+  PREVOD.iv = setInterval(prevodKrok, 1000);
+}
+function prevodPripoj(b) {
+  if (!PREVOD.on || !PREVOD.l.includes(b)) return; let w; try { w = new WebSocket(b.url, 'mqtt'); } catch (e) { return; } w.binaryType = 'arraybuffer'; b.ws = w; b.buf = new Uint8Array(0); b.t = performance.now();
+  w.onopen = () => { try { w.send(mqPaket(0x10, [mqStr('MQTT'), new Uint8Array([4, 2, 0, 40]), mqStr('rs' + Math.random().toString(36).slice(2, 12))])); } catch (e) { /* nic */ } };
+  w.onmessage = (ev) => { if (b.ws !== w) return; b.t = performance.now(); const n = new Uint8Array(ev.data), o = new Uint8Array(b.buf.length + n.length); o.set(b.buf); o.set(n, b.buf.length); b.buf = o; prevodCti(b); };
+  const konec = () => { if (b.ws !== w) return; b.ws = null; b.ok = false; for (const c of [...PREVOD.c.values()]) if (c.b === b) c.konec(); if (PREVOD.on) b.znovu = setTimeout(() => prevodPripoj(b), 2500); }; w.onclose = konec; w.onerror = () => { try { w.close(); } catch (e) { /* nic */ } konec(); };
+}
+function prevodCti(b) {
+  for (;;) {
+    const d = b.buf; if (d.length < 2) return; let n = 0, m = 1, i = 1, x; do { if (i >= d.length) return; x = d[i++]; n += (x & 127) * m; m *= 128; } while (x & 128 && i < 5); if (n > 200000) { try { b.ws.close(); } catch (e) { /* nic */ } return; } if (d.length < i + n) return;
+    const typ = d[0] >> 4, t = d.subarray(i, i + n); b.buf = d.slice(i + n);
+    if (typ === 2) { if (t[1] === 0) b.ws.send(mqPaket(0x82, [new Uint8Array([0, 1]), mqStr(PREVOD.tema + PREVOD.ja), new Uint8Array([0])])); }
+    else if (typ === 9) { b.ok = true; prevodOnline(); }
+    else if (typ === 3) { const l = (t[0] << 8) | t[1]; let z; try { z = JSON.parse(mqCti.decode(t.subarray(2 + l))); } catch (e) { continue; } if (z && typeof z.f === 'string') prevodPrislo(b, z); }
+    if (!b.ws) return;
+  }
+}
+function prevodPosli(b, komu, k, m) { if (!b.ok || !b.ws || b.ws.readyState !== 1 || b.ws.bufferedAmount > 60000) return; b.ws.send(mqPaket(0x30, [mqStr(PREVOD.tema + komu), mqTxt.encode(JSON.stringify({ f: PREVOD.ja, k, m }))])); }
+// převodník je připojený: zakladatel má platný kód, i kdyby párovací server pro přímé spojení neodpovídal
+function prevodOnline() { if (PREVOD.host && !P2P.open && P2P.host) { P2P.open = true; P2P.status = `Kód hry: ${P2P.code} – řekni ho kamarádovi a nech tuhle obrazovku otevřenou`; P2P.dirty = true; netRender(); } }
+function prevodSpoj(b, kdo) {
+  const h = {}, c = { peer: 'r:' + kdo, prevod: true, open: false, b, t: performance.now(), on(e, f) { (h[e] = h[e] || []).push(f); }, dej(e, v) { for (const f of h[e] || []) f(v); }, posli: (k, m) => prevodPosli(c.b, kdo, k, m), send: (m) => c.posli('d', m), close() { if (c.open) c.posli('bye'); c.konec(); }, konec() { if (PREVOD.c.get(kdo) === c) PREVOD.c.delete(kdo); if (c.open) { c.open = false; c.dej('close'); } } };
+  PREVOD.c.set(kdo, c); p2pWire(c); c.open = true; return c;
+}
+const primoSpojeno = () => [...P2P.conns.values()].some((c) => !c.prevod && c.open);
+function prevodPrislo(b, z) {
+  let c = PREVOD.c.get(z.f); if (c) c.t = performance.now();
+  if (z.k === 'ahoj' && PREVOD.host) { if (c && c.b !== b) return; if (!c) { if (PREVOD.c.size > 11) return; c = prevodSpoj(b, z.f); c.posli('hi'); c.dej('open'); } else c.posli('hi'); }
+  else if (z.k === 'hi' && !PREVOD.host && z.f === 'h') { if (c || primoSpojeno()) return; if (P2P.peer) P2P.peer.joined = true; P2P.open = true; c = prevodSpoj(b, 'h'); c.dej('open'); }
+  else if (z.k === 'd' && c && c.b === b) c.dej('data', z.m);
+  else if (z.k === 'bye' && c && c.b === b) c.konec();
+}
+function prevodKrok() {
+  const t = performance.now();
+  for (const b of PREVOD.l) { if (b.ok && t - (b.pi || 0) > 12000) { b.pi = t; try { b.ws.send(new Uint8Array([0xc0, 0])); } catch (e) { /* nic */ } } if (b.ws && t - b.t > (b.ok ? 30000 : 12000)) { try { b.ws.close(); } catch (e) { /* nic */ } } }
+  for (const c of [...PREVOD.c.values()]) { if (t - c.t > 14000) c.konec(); else if (t - (c.z || 0) > 3000) { c.z = t; c.posli('zije'); } }
+  if (!PREVOD.host && !PREVOD.c.size && !primoSpojeno() && t - PREVOD.od > 4500) for (const b of PREVOD.l) prevodPosli(b, 'h', 'ahoj');   // hledá hru, i po výpadku se připojí zpátky sama
+}
 function p2pStop() {
+  prevodStop();
   for (const c of P2P.conns.values()) { try { c.close(); } catch (e) { /* nic */ } }
   if (P2P.peer) { try { P2P.peer.destroy(); } catch (e) { /* nic */ } }
   Object.assign(P2P, { peer: null, open: false, host: false, code: '', status: '' }); P2P.conns.clear(); P2P.peers.clear(); P2P.devOf.clear();
 }
 function p2pFail(e) {
   const t = e && e.type;
+  // přímá cesta nevyšla, ale převodník běží: hraje se (nebo dál hledá) přes něj
+  if (PREVOD.on && t !== 'browser-incompatible' && (prevodZivy() || (P2P.open && (P2P.host || (P2P.peer && P2P.peer.joined))) || performance.now() - PREVOD.od < 12000)) { if (P2P.peer) P2P.peer.gone = true; if (P2P.host) prevodOnline(); else if (!P2P.conns.size) { P2P.status = `Hledám hru ${P2P.code}… kamarád musí mít hru otevřenou na obrazovce „Proti sobě“`; netRender(); clearTimeout(p2pFail.t); const p = P2P.peer; p2pFail.t = setTimeout(() => { if (P2P.peer === p && !P2P.conns.size && P2P.code && !(p && p.joined)) { p2pStop(); P2P.status = 'Kamarádovu hru jsem nenašel. Zkontroluj kód a zkus to znovu.'; netRender(); } }, 45000); } return; }
   P2P.status = t === 'peer-unavailable' ? 'Hra s tímhle kódem neexistuje (zkontroluj kód, kamarád musí mít hru založenou).'
     : t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'signal-timeout' ? 'Nedaří se spojit se serverem, který telefony spáruje (0.peerjs.com). Zkontroluj internet a zkus to za chvíli znovu.'
     : t === 'ice-timeout' ? 'Telefony se našly, ale spojení mezi sítěmi se nepovedlo ani přes převodní servery. Zkus jinou síť (třeba mobilní data na jednom telefonu) a spojení znovu.' + (P2P.diag ? ` [${P2P.diag}]` : '')
@@ -29691,6 +29755,7 @@ function p2pHost(tries = 0, keep = '') {
   let code = keep; if (!code) for (let k = 0; k < 4; k++) code += P2P_ABC[(Math.random() * P2P_ABC.length) | 0];
   const peer = new window.Peer(p2pId(code), P2P_OPTS);
   Object.assign(P2P, { peer, host: true, code, status: keep ? 'Obnovuji hru…' : 'Zakládám hru…' });
+  prevodStart(true, code);
   peer.on('open', () => { P2P.open = true; P2P.status = `Kód hry: ${code} – řekni ho kamarádovi a nech tuhle obrazovku otevřenou`; P2P.dirty = true; netRender(); });
   setTimeout(() => { if (P2P.peer === peer && !P2P.open) p2pFail({ type: 'signal-timeout' }); }, 15000);
   peer.on('connection', (conn) => p2pWire(conn));
@@ -29703,7 +29768,7 @@ function p2pHost(tries = 0, keep = '') {
 // po návratu se hra znovu přihlásí pod stejným kódem
 function p2pResume() {
   if (!P2P.host || !P2P.peer || document.hidden) return;
-  const peer = P2P.peer;
+  const peer = P2P.peer; if (prevodZivy() && (PREVOD.c.size || peer.destroyed)) return;   // běží přes převodník, neshazovat
   if (peer.destroyed) p2pHost(0, P2P.code);
   else if (peer.disconnected) { try { peer.reconnect(); } catch (e) { p2pHost(0, P2P.code); } }
 }
@@ -29717,7 +29782,7 @@ function p2pJoin(code, relay = false) {
   p2pStop();
   const peer = new window.Peer(undefined, p2pOpts(relay));
   Object.assign(P2P, { peer, host: false, code, status: relay ? `Zkouším spojení přes převodní server (hra ${code})…` : `Připojuji ke hře ${code}…`, diag: '' });
-  peer.cand = { host: 0, srflx: 0, relay: 0 };
+  peer.cand = { host: 0, srflx: 0, relay: 0 }; prevodStart(false, code);
   setTimeout(() => { if (P2P.peer === peer && !P2P.open) p2pFail({ type: 'signal-timeout' }); }, 15000);
   // kamarád může mít hru chvíli mimo obrazovku (poslal kód): hledá se opakovaně, ~40 s
   const attempt = (n) => {
@@ -29732,7 +29797,7 @@ function p2pJoin(code, relay = false) {
     if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (!conn.open && P2P.peer === peer && !peer.gone) { P2P.status = `Spojuji se hrou ${code} (${pc.iceConnectionState})…`; netRender(); } });
     conn.on('open', () => { peer.joined = true; });
     setTimeout(() => {
-      if (P2P.peer !== peer || conn.open || peer.joined || peer.gone) return;
+      if (P2P.peer !== peer || conn.open || peer.joined || peer.gone) return; if (prevodZivy()) { p2pFail({ type: 'ice-timeout' }); return; }
       if (!relay) { const d = P2P.diag; p2pJoin(code, true); P2P.diag = d; } else p2pFail({ type: 'ice-timeout' }); // napoprvé přímo, pak jen přes převodní servery
     }, relay ? 30000 : 18000);
   };
@@ -29781,11 +29846,16 @@ async function p2pSelfTest() {
     if (!res) line(`✗ ${name}: prohlížeč spojení neumí`);
     else line(`${(relay ? res.relay : res.srflx) ? '✓' : '✗'} ${name}: ${relay ? 'převodní adresa ' + (res.relay ? 'získána' : 'nezískána') : 'veřejná adresa ' + (res.srflx ? 'zjištěna' : 'nezjištěna')}`);
   }
-  line('Hotovo. Pošli mi (nebo kamarádovi) tenhle výpis, ať vidíme, co v tvé síti nejde.');
+  for (const u of PREVOD_SRV) {
+    const ok = await new Promise((done) => { let w; const fin = (v) => { done(v); try { w.close(); } catch (e) { /* nic */ } }; try { w = new WebSocket(u, 'mqtt'); w.onopen = () => fin(true); w.onerror = () => fin(false); } catch (e) { done(false); } setTimeout(() => fin(false), 6000); });
+    line(`${ok ? '✓' : '✗'} převodník ${u.replace(/^wss?:\/\//, '').replace(/[:/].*$/, '')}`);
+  }
+  line('Hotovo (stačí, když jde aspoň jeden převodník). Pošli mi (nebo kamarádovi) tenhle výpis, ať vidíme, co v tvé síti nejde.');
 }
 $('bP2pTest').onclick = () => { p2pSelfTest().catch((e) => { $('p2pTestOut').textContent += 'Chyba testu: ' + e; }); };
 function p2pWire(conn) {
   conn.on('open', () => {
+    if (!conn.prevod && !P2P.host && [...P2P.conns.values()].some((c) => c.prevod && c.open)) { conn.close(); return; }   // už se hraje přes převodník
     P2P.conns.set(conn.peer, conn);
     if (!P2P.host) P2P.status = `Připojeno ke hře ${P2P.code}`;
     // nově připojenému pošle svůj stav a uzel i stav ostatních
@@ -29813,7 +29883,7 @@ const p2pMine = () => ({ ...NET.my, game: 'rally', dev: netDev(), tx: Math.round
 function p2pPump() {
   if (!P2P.open || !P2P.dirty || !P2P.conns.size) return;
   const now = performance.now();
-  if (now - P2P.last < 45) return;
+  if (now - P2P.last < (PREVOD.c.size ? 70 : 45)) return;
   P2P.last = now; P2P.dirty = false;
   const m = { t: 'p', dev: netDev(), p: p2pMine() };
   for (const c of P2P.conns.values()) if (c.open) { try { c.send(m); } catch (e) { /* nic */ } }
@@ -29990,9 +30060,10 @@ function partaPrimo(zaloz = true) {
   netConnect().then(() => { if (PARTA.je) { partaPosli(); netOnPeers(); } }); if (zaloz && !window.claude && !P2P.peer) p2pHost();
 }
 // panel pozvánky: můj kód, odkaz, nebo kód od kamaráda
-function partaZvi() { UIS.click('main'); $('partaZvu').hidden = false; $('zvJmeno').value = saved.netName || ''; if (!P2P.peer) p2pHost(); PARTA.klic = ''; partaRender(); }
+function partaZvi() { UIS.click('main'); $('partaZvu').hidden = false; $('zvJmeno').value = saved.netName || ''; if (!P2P.peer && !window.claude) p2pHost(); PARTA.klic = ''; partaRender(); }
 function partaZvuRender(n) {
-  if ($('partaZvu').hidden) return; const mam = P2P.host && P2P.open && P2P.code; $('zvKod').innerHTML = (mam ? [...P2P.code] : ['·', '·', '·', '·']).map((c) => `<span>${escH(c)}</span>`).join(''); $('zvKod').classList.toggle('ceka', !mam);
+  if ($('partaZvu').hidden) return; const vC = !!window.claude; $('partaZvu').classList.toggle('claude', vC); if (vC) { $('zvStav').textContent = `S kamarádem hrajte na webu: oba otevřete ${GAME_URL.replace('https://', '').replace(/\/$/, '')}, ťukněte na „Proti sobě“ a kamarád napíše tvůj kód. Claude k tomu nepotřebuje.`; $('zvPosli').disabled = false; $('zvPosli').textContent = 'Poslat odkaz kamarádovi'; $('zvNovy').hidden = true; return; }
+  const mam = P2P.host && P2P.open && P2P.code; $('zvKod').innerHTML = (mam ? [...P2P.code] : ['·', '·', '·', '·']).map((c) => `<span>${escH(c)}</span>`).join(''); $('zvKod').classList.toggle('ceka', !mam);
   $('zvStav').textContent = n ? `Připojeno: ${n}` : P2P.host && P2P.open ? 'Kamarád otevře hru, ťukne na „Proti sobě“ a napíše tenhle kód.' : P2P.status || (P2P.peer ? 'Vytvářím kód…' : 'Kód se nepodařilo vytvořit. Zkontroluj internet a zkus to znovu.'); $('zvNovy').hidden = P2P.host || !!n; $('zvPosli').disabled = !mam;
 }
 function partaOtevri() {
@@ -30170,7 +30241,7 @@ function partaInit() {
   $('partaKod').onclick = $('partaMisto').onclick = partaZvi; $('zvX').onclick = () => { UIS.click('back'); $('partaZvu').hidden = true; }; $('zvPosli').onclick = () => $('bP2pShare').click(); $('zvNovy').onclick = () => { UIS.click(); p2pHost(); };
   $('zvPripoj').onclick = () => { UIS.click('main'); NET.lobby = true; p2pJoin($('zvCizi').value); }; $('zvCizi').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('zvPripoj').click(); });
   // políčko vpravo nahoře: po čtvrtém znaku se hra připojí sama
-  $('partaCizi').addEventListener('input', () => { const e = $('partaCizi'), k = e.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (e.value !== k) e.value = k; if (k.length === 4) { e.blur(); UIS.click('main'); NET.lobby = true; p2pJoin(k); toast(`Připojuji se ke hře ${k}…`, 2.2); } });
+  $('partaCizi').addEventListener('input', () => { const e = $('partaCizi'), k = e.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (e.value !== k) e.value = k; if (k.length === 4 && window.claude) { e.value = ''; e.blur(); partaZvi(); } else if (k.length === 4) { e.blur(); UIS.click('main'); NET.lobby = true; p2pJoin(k); toast(`Připojuji se ke hře ${k}…`, 2.2); } });
   $('zvJmeno').addEventListener('input', () => { saved.netName = $('zvJmeno').value.slice(0, 12); persist(); netPresence({ name: netName() }); partaRender(); });
   $('zvPomoc').onclick = () => { UIS.click(); $('partaZvu').hidden = true; $('netModal').hidden = false; $('netName').value = saved.netName || ''; netSeriesRender($('netSeries')); NET.listKey = null; netRender(); };
   $('partaSalon').onclick = () => { const f = partaF1(); GAR.tab = f ? 'paint' : 'tune'; const id = f ? 'f1' : roadCarId(); PARTA.zKlic = ''; openGarage(id); partaSkryj(); overlay.menu.hidden = true; netPresence({ kde: 'salon' }); };
@@ -36142,7 +36213,7 @@ if (hot) { try { hot.snapshot(() => ({ stageIdx: G.sel })); } catch (e) { /* nic
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data || {} : {});
 
 // pro ladění
-window.__rally = { MONAKO, PARTA, VYHLED, P2P, partaPouzij, partaVol, LOBBY, get post() { return post; }, applyQuality, groundAt0, HW, gpQualiResults, gpResults, applyTod, okrVSterku, okrNebe, momenty, momentyStart, replayTick, hlediKrok, HLEDI, trisSouperu, PODIUM, podiumTick, MOTORY, f1Motor, KSAL, SALONY, salonNacti, paprsek: (o, n, s) => new T.Raycaster(o, n).intersectObjects(s, false).length, f1Vsichni, KAB, kabinaNacti, RADIO_TYM, ROZHLED, PAPR, nahledSpocti, lehkaSpocti, lehkeAuto, OBZOR, LES_SILA, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, LEHKA, DATA_FR, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
+window.__rally = { PREVOD, MONAKO, PARTA, VYHLED, P2P, partaPouzij, partaVol, LOBBY, get post() { return post; }, applyQuality, groundAt0, HW, gpQualiResults, gpResults, applyTod, okrVSterku, okrNebe, momenty, momentyStart, replayTick, hlediKrok, HLEDI, trisSouperu, PODIUM, podiumTick, MOTORY, f1Motor, KSAL, SALONY, salonNacti, paprsek: (o, n, s) => new T.Raycaster(o, n).intersectObjects(s, false).length, f1Vsichni, KAB, kabinaNacti, RADIO_TYM, ROZHLED, PAPR, nahledSpocti, lehkaSpocti, lehkeAuto, OBZOR, LES_SILA, LES_STIN, KZ, MESTO, TREX, trexBuild, trexPlay, WX, projectRoad, updateTreeLod, PAD, UDOLI, padTick, stromZlom, LEHKA, DATA_FR, get STAVBA() { return STAVBA; }, DOHRAT, POUZITO, CHYBI, dataTrati, stavbaKrok, stavbaNova, stavbaPlati, DAL_SET, dalVyber, openTeams, fx: { SC, scReset, fxDrs, drsZones, drsAt, fxAhead, fxSetup, fxRival, fxGrip, fxTop, fxBestPass, fxReplayPass, myTeamApply, TEAM_PERF, FX, F1_TEAMS, gpIntroEnd, DMG, debris, dmgHit, dmgReset }, LOBBY, BOOT, svetJe, lobbyVyber, rallyCestaMat, MOTORY, motorNacti, motorAuta, motorJadro, motorOt, COP_KAP, wantReset, isleCopPrekazky, wantTick, rxSegClosest, ISLE_CITY, isleInCity, isleCityS, isleNav, isleNavNear, isleNavPath, copNavDrive, tickUpdate, ostMuzStav, ostPocGrip, ostObdZmena, ostZivotTick, ostDalsiTick, ostTelefon, ostTelAkce, TEL, ostAutoZap, ostStylPlus, ostStylTick, OST_PERK, ostPerkBody, ostMa, ostPerkAuto, ostPerkGrip, OST_KRAL, ostZam, ostHvKraj, ostZavL, OST_TER, OST_TERG, isleTerD, ostMostY, ostNahrStart, ostNahrKonec, ostTrasaKod, ostTrasaZKodu, ostTrasaZav, OST_PRIB, ostPribStart, ostPribUdal, OST_TYDU, ostTyd, ostTydProg, OST_DOMY, OST_ZVER, ostNajem, ostPocStart, ostHeliStart, ostHeliKonec, ostRozbij, ostObdobi, ostTydenC, ostKartaKresli, ostZavodKonec, ostZem, ostYs, get ck() { return camera.position; }, get keys() { return keys; }, OST_EV, OST_ZAV, OST_VYZ, ostKarta, ostKartaZavri, ostSpust, ostZavod, ostTrasa, ostCil, ostPresun, ostUro, ostSoucet, ostHv, ostLinka, ostProj, ostMapaVyber, ostVyzHotovo, ostSkok, isleVysl, isleNavrat, arenaOf, OST, ISLE_VPADS, ISLE_ROADS, ISLE_KRAJE, krajXZ, silPos, isleTeleport, isleBiom, isleRoadsAt,  ISLE_HWY, ISLE_ISLET, ISLE_FERRY, ISLE_RIVER, ISLE_RAIL, ISLE_TUN, isleSpecY, RADIO, radioToggle, isleActsTick, isleDaily, ISLE_GOALS, ISLE_PADS, isleRampY, isleTeleport, WCACHE, wCacheMax, wCacheClear, BM, bigMapOpen, bigMapClose, bigMapPan, ISLE_MT, ISLE_SERP, ISLE_HILLS, isleMtH, netOfferMode, netModeRes, NET_MODES, lvlClaim, moonTaskInit, moonTaskFinish, megaWxApply, megaCompRank, derbyWreck, copHeat, heliBuild, persist, lvlInfo, xpAdd, taskProg, dailyTasks, ballMenu, leagueState, garArm, garPlaceAt, get GAR() { return GAR; }, isleBranches, isleNearBranch, jobRoute, copWasted, arenaOrbitCam, jobStart, jobTick, JOB_SITES, ISLE, isleH, isleWhere, freeGo, freeClear, freeTick, freeMenu, get free() { return G.free; }, MEGA, MEGA_PTS, megaY, megaDist, megaZofD, megaTables, megaGo, megaClear, megaFinish, megaTick, megaTouch, megaLip, megaMenu, megaScore, get mega() { return G.mega; }, PAINT_FIN, STICKERS, CUSTOM_LIV, paintDef, paintSan, paintLv, paintSet, paintRandom, paintSideTex, paintTopTex, carLocked, MOON, moonCraters, get gNow() { return gNow; }, QUAKE, QZ, quakeArm, quakeTick, quakeReset, quakeDy, get quake() { return G.quake; }, AVAL, avalArm, avalTick, avalReset, get aval() { return G.aval; }, UFO, ufoArm, ufoTick, ufoReset, ufoCover, get ufo() { return G.ufo; }, eventsArm, lapTick, get lap() { return W && W.lap; }, VOLC, volTick, volErupt, volReset, get vol() { return W && W.vol; }, get torn() { return G.torn; }, TORN, tornArm, tornTick, tornReset, tornBuild, startDemo, get cop() { return G.cop; }, COP, COP_DIFF, copGo, copClear, copFinish, copTick, copStage, copMenu, copDrive, copCollide, copPuncture, actStageIdx, get ball() { return G.ball; }, BALL, BALL_DIFF, ballGo, ballStep, ballHit, ballBound, ballAi, ballGoal, ballEnd, ballClear, ballKickoff, get derby() { return G.derby; }, DERBY, DERBY_DIFF, derbyGo, derbyCar, derbyStep, derbyCollide, derbyWall, derbyHurt, derbyAi, derbyClear, derbyFinish, actSel, actPick, rdDent, get drag() { return G.drag; }, renderMenu, garRender, useCar, decalOwned, DRAG, DRAG_DIFF, dragGo, dragSpec, dragCar, dragStep, dragShift, dragGrade, dragR, dragClear, VID, vidStart, vidStop, vidType, DAILY, dailyInfo, dailyPick, dailyGrant, dailySpin, openDaily, dayKey, TREX, trexArm, trexTick, trexReset, trexBuild, trexMirrorOn, GPU, gpuParse, gpuRender, gpuHelpHtml, gpuHelpOpen, DB, DRIFT, DTR, DW, DP, driftReadInput, driftWheelRead, driftWallHit, driftTick, driftInput, driftHub, driftRun, driftTrain, driftDuel, driftTour, driftBracket, driftQualDone, driftSpec, driftLv, driftClear, PERF, perfSet, rxAiPerf, edDelete, audioCtx, HUB, GAR, menuView, menuTab, openGarage, garBuy, hubRender, rxIntroStart, rxIntroEnd, rxDirtSetup, rxGlowSetup, RXG, RX_CUP, RX_CARS, rxCarId, rxCarStats, rxCupOpen, rxCupRes, rxCupResult, rxgClose, rxgPage, RXJ, rxJokerPath, rxJokerC, rxJokerW, RX_DIFF, rxSimLap, rxRacingLine, openRx, rxGo, get RX_LAPS() { return RX_LAPS; }, T, MIR, mirrorWanted, LENS, glassTick, stats, statsHtml, statsFlush, teleHtml, loadTele, TELE_DS, openTrophies, tutShow, crowdNearness, tunnelAt, ENGINE_CHAR, netChatSend, netChatRecv, netSeriesAdd, netSeriesHtml, netFromUrl, netInviteUrl, NET_CHAT, careerSponsorOffers, SPONSORS, TILT_SENS, TILT_DZ, rxStart, rxTick, rxLap, rxRows, inJoker, rxGravel, stuntDefs, stuntStart, stuntTick, stuntStars, openStunts, TY, tyReset, tyTick, tyHit, tyChange, tyGrip, tyApply, medalTimes, wallPenalty, WALL_PEN, ED, edProcess, edCheck, edStage, edRegister, edEncode, edDecode, edFromUrl, edGo, openEditor, LIVERIES_N: LIVERIES.length, get CAREER_N() { return CAREER_CAL.length; }, wkId, wkChallenge, wkStart, wkEnd, wkFinish, wkBoard, wkFromUrl, openWeekly, WK, ACH, achUnlock, achHas, achStage, achTick, openTrophies, helmPaint, helmPreview, HELMETS, helmetCur, liveryOwned, DECALS, rwPlan, rwForecast, rwStart, rwGrip, rwFogAt, RTYRE, RW_CHOICES, wxTick, wxEnd, cockpitUpdate, updateCarVisual, RD, rdHit, rdLand, rdApply, rdReset, openService, rdAny, gpStratPlan, tyreCol, SC, scIncident, scDeploy, scTick, trackLimits, flagShow, setupGet, setupSave, setupFx, setupAdvice, openSetup, Tilt, rumble, layoutEdit, layoutApply, replayStart, replayEnd, photoStart, photoEnd, photoSave, careerNew, careerAward, careerTable, openCareer, careerGo, careerMult, applyTod, ghostEncode, ghostDecode, duelLoad, duelSave, duelFromUrl, loadGhost, saveGhost, PODIUM, podiumShow, podiumHide, DMG, dmgHit, dmgGrip, cockpitBuild, buildModelCar, LIVERIES, renderCarShot, ensureCarModel, setLivery, setLiveryKlid, AUTO_C, LAK, lakAuta, DILNA, kolaBarva, cockpit, shopPrice, SHOP_FREE, shopPrev, get scene() { return scene; }, gpMateBusy: () => gpMateBusy(), gpPitMenu, WX, SHOP_ITEMS, shopLv, shopBuy, openShop, UIS, gpCanPit: () => gpCanPit(), gpWetGrip: () => gpWetGrip(), updateFauna, CAR_TYPES, carType, safeSpeedAhead, carDynamics, TIRE, resetPushables, readInput, Tilt, Sound, Voice, groundAtXZ, keys, touchKeys, finishRace, setPaused, loadStage, noteText, saved, consts: { HW, VMAX, NOS_TANK, NOS_VMAX }, G, car, tracks, updatePushables, get post() { return post; }, RXT, get postClean() { return post0Clean; }, camGuard, camBad, RS_CLEAN_GLSL, camera, get car3d() { return car3d; }, autoBrakeAssist, placeCar, camReset: () => { camS.init = false; }, buildTrackData, buildWorld, applyStage, STAGES, get W() { return W; }, startRace, resetToTrack, autopilot, physics, renderer, updateRacingLine, racingLine, lineLapTimeOpt, f1Acc, NET, REC, get resizeCount() { return resizeCount; }, gp: { wetGrip: () => gpWetGrip(), start: (o = {}) => gpStart({ noQuali: true, ...o }), startQuali: gpStart, qualiTime: (sk) => gpQualiTime(sk, Math.random), end: gpEnd, tick: gpTick, lap: gpLap, requestPit: gpRequestPit, pilot: gpPitPilot, LAPS: GP_LAPS, profile: gpProfile, AI: GP_AI, standings: gpStandings, openTeams, F1_TEAMS, PIT_STOP_T, crewUpdate: gpCrewUpdate } };
 })();
 
 </script>
