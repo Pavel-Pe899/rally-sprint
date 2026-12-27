@@ -70,6 +70,9 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   Cliff 02 (Dario Barresi, Rico Cilliers), Stones 01 (Greg Zaal, Jenelle van Heerden); Moon Rock 04–06 (Greg Zaal); Rock Moss Set 01 a 02 (Kless Gyzen);
   Dead Tree Trunk, Tree Stump 02, Calathea Orbifolia 01, Forest Ground 01, Snow 02, Sand 01, Rock 08 (Rob Tuytel); Leafy Grass, Withered Grass (Charlotte Baglioni); Gray Rocks (Dimitrios Savva).
   Zmenšují je `tools/polyhaven.mjs`, `tools/polyhaven-tex.py` a `tools/brutal.mjs`.
+- **Okruhy Velkých cen z [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** oblohy (Pure Sky) Sunflowers, Kloofendal 43d Clear, Kloppenheim 03, Kloofendal 48d Partly Cloudy, Farm Field, Pizzo Pernice, Kloofendal 38d Partly Cloudy,
+  Aristea Wreck, Autumn Field, Kloppenheim 06, Belfast Sunset, Industrial Sunset, Qwantani Night a Mud Road; povrchy Asphalt Track, Asphalt Pit Lane, Gravel Floor a Hangar Concrete Floor; modely Flood Lights, Street Lamp 01, Security Camera 01,
+  Concrete Road Barrier 01 a 02, Modular Chainlink Fence, Portable Generator, Drill Press 01, Fire Alarm, Projector Screen a Modular Electric Cables. Zmenšují je `tools/okruhy-textury.py` a `tools/okruhy-veci.mjs`.
 - **Rally Brutal, cesty z [Poly Haven](https://polyhaven.com) (CC0 1.0):** Asphalt 02, Worn Asphalt, Cobblestone Floor 08, Rocky Trail, Stony Dirt Path, Leaf Scattered Gravel, Red Laterite Soil Stones, Sandy Gravel 02, Snow 05; upravuje je `tools/cesty-tex.py`.
 - **Rally Brutal, stromy, které Poly Haven nemá (CC0 1.0, přes [3D Valley](https://3dvalley.com)):** cypřiš a deštníková akácie – Riley Brown.
 - **Rally Brutal, skeny Quixel Megascans** (© Epic Games, z obchodu [Fab](https://www.fab.com), podle licence Fab; ve hře jsou jen zmenšené a zapečené části): Stone Wall, Red Roof Tiles. Kůra sakury: HighPoly Tree (Next Spring, Fab).
