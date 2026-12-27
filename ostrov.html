@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my6881zr';
+window.__BUILD = 'my6aozis';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -5726,7 +5726,7 @@ const shineK = { value: 1 };
 const SCENE_SHINE = new Set(['wall', 'fence', 'rail', 'post', 'stand', 'pitwall', 'wire', 'pitrail']);
 const shineScene = { value: 1 };
 function addShine(mat, key, { gloss = 1 } = {}) {
-  const prev = mat.onBeforeCompile, karb = mat.userData.karbon ? mat.customProgramCacheKey : null;   // karbon pod odleskem má vlastní shader (jinak se vzor přenesl i na pneumatiky)
+  const prev = mat.onBeforeCompile, karb = mat.userData.karbon || mat.userData.syty ? mat.customProgramCacheKey : null;   // karbon pod odleskem má vlastní shader (jinak se vzor přenesl i na pneumatiky)
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     sh.uniforms.uShineK = shineK; sh.uniforms.uShineScene = shineScene;
@@ -5744,7 +5744,20 @@ function addShine(mat, key, { gloss = 1 } = {}) {
   return mat;
 }
 
-// Karbon na formulích: tmavá neutrální místa (podlaha, difuzor, křídla, halo, černý lak) dostanou tkaninu 2 × 2. Počítá se z polohy na voze, takže nepotřebuje
+// Lak formulí týmů: filmové tónování a odraz oblohy barvy vybělí, proto se předem prohloubí (bílá a černá zůstávají, jak jsou)
+function addSyty(mat) {
+  const prev = mat.onBeforeCompile, klic = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), s = mx > 0.0 ? (mx - mn) / mx : 0.0;
+        diffuseColor.rgb = max(mix(vec3(l), c, 1.0 + 0.22 * s), 0.0) * (1.0 - 0.28 * s); }`);
+  };
+  mat.customProgramCacheKey = () => 'syty' + (klic ? klic.call(mat) : '');
+  return mat;
+}
+
+// Karbon na formulích: tmavá neutrální místa (podlaha, difuzor, křídla, halo; u vozů bez vlastního modelu i černý lak) dostanou tkaninu 2 × 2. Počítá se z polohy na voze, takže nepotřebuje
 // textury ani UV; z dálky plynule přejde do jednolité barvy, aby se nemihotala.
 function addKarbon(mat, sila = 1) {
   const prev = mat.onBeforeCompile, klic = mat.customProgramCacheKey;
@@ -7634,7 +7647,7 @@ function dalVyber(cam) {
 
 // ---------------------------------------------------------------- lehká auta do salonu
 // Každé auto má asi 60 kB (tools/auta-lehka.mjs → assets/auta-lehka.json, na webu data/lehke-*.js): po kliknutí se lehké auto ukáže hned a plný model ho vystřídá, až je stažený a připravený.
-let LEHKA_SRC = {"hatch":"data/lehke-hatch.js?v=16efe9e0","hypercar":"data/lehke-hypercar.js?v=17e98ef6","saloon":"data/lehke-saloon.js?v=cef7f21b","v12":"data/lehke-v12.js?v=99b00156","buggy":"data/lehke-buggy.js?v=bf164a5a","dune":"data/lehke-dune.js?v=f4be85b4","trackday":"data/lehke-trackday.js?v=50b0e4c3","widebody":"data/lehke-widebody.js?v=6faa23fc","expedice":"data/lehke-expedice.js?v=076e4aac","f1":"data/lehke-f1.js?v=8f71361e"}, lehkaMat = null; const LEHKA = {};
+let LEHKA_SRC = {"hatch":"data/lehke-hatch.js?v=16efe9e0","hypercar":"data/lehke-hypercar.js?v=17e98ef6","saloon":"data/lehke-saloon.js?v=cef7f21b","v12":"data/lehke-v12.js?v=99b00156","buggy":"data/lehke-buggy.js?v=bf164a5a","dune":"data/lehke-dune.js?v=f4be85b4","trackday":"data/lehke-trackday.js?v=50b0e4c3","widebody":"data/lehke-widebody.js?v=6faa23fc","expedice":"data/lehke-expedice.js?v=076e4aac","f1":"data/lehke-f1.js?v=e1a77937"}, lehkaMat = null; const LEHKA = {};
 const lehkaNacti = (id) => { const u = LEHKA_SRC[id]; if (LEHKA[id] || !u) return Promise.resolve(LEHKA[id] || null); return dataNacti(u).then((d) => { if (jeSoubor(u)) DATA_CEKA.delete(u); return (LEHKA[id] = d); }); };
 // pro nástroj: podrobné sítě všech aut (zjednoduší a zabalí je tools/auta-lehka.mjs: poloha po 0,5 mm, směr a barva po bajtu, vše jako rozdíly)
 async function lehkaSpocti(id) {
@@ -11214,7 +11227,7 @@ function honeycombTexture() {
 const carModels = {};
 // Model auta jako čitelné JSON (tools/car-to-json.mjs): uzly, geometrie v celých číslech jako v glTF,
 // materiály a textury JPEG. Sestaví se stejná scéna, jakou by vrátil GLTFLoader.
-const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=8055375f","tym_aston":"data/auto-tym_aston.js?v=7e452e61","tym_ferrari":"data/auto-tym_ferrari.js?v=d1349560","tym_haas":"data/auto-tym_haas.js?v=9621bf88","tym_mclaren":"data/auto-tym_mclaren.js?v=32924534","tym_mercedes":"data/auto-tym_mercedes.js?v=223dd8b5","tym_rbulls":"data/auto-tym_rbulls.js?v=25e2ba6b","tym_redbull":"data/auto-tym_redbull.js?v=9dc0af96","tym_sauber":"data/auto-tym_sauber.js?v=98704062","tym_williams":"data/auto-tym_williams.js?v=35cb0415","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
+const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=6e5e0e43","tym_aston":"data/auto-tym_aston.js?v=c048ca67","tym_ferrari":"data/auto-tym_ferrari.js?v=4ddf598c","tym_haas":"data/auto-tym_haas.js?v=ddd62ab9","tym_mclaren":"data/auto-tym_mclaren.js?v=f8f86a4e","tym_mercedes":"data/auto-tym_mercedes.js?v=0beb81b5","tym_rbulls":"data/auto-tym_rbulls.js?v=c5ccf643","tym_redbull":"data/auto-tym_redbull.js?v=d7ec802d","tym_sauber":"data/auto-tym_sauber.js?v=66bb38a1","tym_williams":"data/auto-tym_williams.js?v=32c249c5","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
 // model se skládá až při prvním výběru auta, aby start hry nečekal na všechna auta
 
 // ================================================================ přídavná světla
@@ -12154,21 +12167,23 @@ function* stavAuto(lv, spec) {
       const pr = new T.Mesh(kolaRB ? new T.RingGeometry(R * 0.775, R * 0.915, 64) : new T.RingGeometry(R * 0.66, R * 0.78, 64), new T.MeshBasicMaterial({ map: pirelliTex(kolaRB), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide }));
       pr.rotation.y = sg * Math.PI / 2; pr.position.set(outer - w.pivot.position.x + sg * 0.007, (bbT.max.y + bbT.min.y) / 2 - w.pivot.position.y, 0);
       pr.userData.added = true; w.spin.add(pr); }
-      shopWheelLook(w, spec.shop || {}, { kryt: !kolaRB, prsten: kolaRB && !RB, sg, R, outer, cy: (bbT.max.y + bbT.min.y) / 2 - w.pivot.position.y, cx: (bbT.max.x + bbT.min.x) / 2 - w.pivot.position.x, tw: bbT.max.x - bbT.min.x, lv, tyreLooks, wetGroups, dryGroups, brakeMats }); if (TM) w.tire.material = guma;
+      shopWheelLook(w, spec.shop || {}, { kryt: !kolaRB, prsten: kolaRB && !RB, sg, R, outer, cy: (bbT.max.y + bbT.min.y) / 2 - w.pivot.position.y, cx: (bbT.max.x + bbT.min.x) / 2 - w.pivot.position.x, tw: bbT.max.x - bbT.min.x, lv, tyreLooks, wetGroups, dryGroups, brakeMats }); if (TM) { w.tire.material = guma; gumaF1(guma); }
     }
   }
 
   yield; paint = paint || new T.MeshPhysicalMaterial();
-  if (spec.formula && !paint.userData.shined) { addShine(paint, 'paint', { gloss: 1.15 }); paint.userData.shined = true; paint.needsUpdate = true; }
+  if (spec.formula && !paint.userData.shined) { addShine(paint, TM ? 'f1lak' : 'paint', { gloss: TM ? 0.3 : 1.15 }); paint.userData.shined = true; paint.needsUpdate = true; }
   if (RB) { paint.color.set('#ffffff'); if (lak && !TM && paint.map) paint.map = lakTex(lak, paint.map, lv.me, lv); } else { paint.color.set(lv.body); paint.map = null; } paint.metalness = spec.look ? spec.look.metal : 0.08; paint.roughness = spec.look ? spec.look.rough : 0.38;
   if (!spec.formula && lv.metal != null) { paint.metalness = lv.metal; paint.roughness = lv.rough; }   // zlatá, chromová… barva za úspěch
-  if ('clearcoat' in paint) { paint.clearcoat = spec.formula ? 0.3 : 0.85; paint.clearcoatRoughness = spec.formula ? 0.22 : 0.07; }   // formule: saténový lak (plný odlesk oblohy ji vybělil)
+  if ('clearcoat' in paint) { paint.clearcoat = spec.formula ? 0.3 : 0.85; paint.clearcoatRoughness = spec.formula ? 0.22 : 0.07; }
+  if (TM) { paint.specularIntensity = 0.45; paint.clearcoat = 0.12; paint.metalness = 0; paint.roughness = 0.42; }   // sytý lak jako na fotkách, slunce ho nebělí   // formule: saténový lak (plný odlesk oblohy ji vybělil)
   headMat = headMat || new T.MeshStandardMaterial();
   headMat.emissive = new T.Color('#fff4d8'); headMat.emissiveIntensity = 0.5;
   tailMat = tailMat || new T.MeshStandardMaterial();
   tailMat.emissive = new T.Color('#ff2010'); tailMat.emissiveIntensity = 0.4;
   for (const mt of clones.values()) {
-    if (spec.formula && /^RB_(Karbon|Lak)/.test(mt.name) && !mt.userData.karbon) { mt.userData.karbon = true; addKarbon(mt, mt === paint ? 0.85 : 1); if (mt !== paint) { mt.metalness = 0; mt.envMapIntensity = 0.55; } mt.needsUpdate = true; }
+    if (TM && /^RB_(Lak|Napis)/.test(mt.name) && !mt.userData.syty) { mt.userData.syty = true; addSyty(mt); mt.envMapIntensity = 0.5; mt.needsUpdate = true; }
+    if (spec.formula && (TM ? /^RB_Karbon/ : /^RB_(Karbon|Lak)/).test(mt.name) && !mt.userData.karbon) { mt.userData.karbon = true; addKarbon(mt, mt === paint ? 0.85 : 1); if (mt !== paint) { mt.metalness = 0; mt.envMapIntensity = 0.55; } mt.needsUpdate = true; }
     if (spec.formula && mt.isMeshStandardMaterial && !mt.userData.shined && mt !== paint) { addShine(mt, 'f1mat', { gloss: 0.5 }); mt.userData.shined = true; mt.needsUpdate = true; }   // odlesk slunce na všem lesklém na formuli
     if (P.rim.test(mt.name)) { mt.color.set(lv.rim); if (spec.formula && !mt.userData.shined) { addShine(mt, 'rim', { gloss: 1.1 }); mt.userData.shined = true; mt.needsUpdate = true; } }
     if (mt.name === 'karbon' && P === VIN_DILY) { mt.envMapIntensity = 0.35; mt.color.multiplyScalar(0.6); }   // spodní lišta nárazníku a prahy: tmavý karbon, ne světlý odlesk oblohy
@@ -16150,22 +16165,40 @@ const posHelmaMat = () => POS.mat.h || (POS.mat.h = posShader(new T.MeshStandard
 // hledí: tmavé zrcadlo, k okrajům přechází z modré do zlaté
 const posHlediMat = () => { if (POS.mat.v) return POS.mat.v; const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.06, metalness: 0.92, envMapIntensity: 1.7 }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float hv = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.rgb = mix(mix(vec3(0.03, 0.05, 0.09), vec3(0.08, 0.2, 0.5), smoothstep(0.1, 0.5, hv)), vec3(0.85, 0.42, 0.12), smoothstep(0.5, 0.92, hv)); }'); }; m.customProgramCacheKey = () => 'posHledi2'; m.userData.sdil = true; return (POS.mat.v = m); };
 
-// ostrý bok pneumatik formule: tmavý prstenec s nápisy PIRELLI a P ZERO těsně nad gumou, jedna textura pro všechna auta, barvu směsi dá materiál
+// bok pneumatik formule: logo PIRELLI s protaženým P, P ZERO, proužky rozpadlé do šikmých čárek a vystouplé popisky v gumě. Jedna textura pro všechna auta, barvu směsi dá materiál.
+// Obrysy písmen jsou z Archivo Black (OFL), aby byly stejné i na iPhonu, který to písmo nemá.
+const PNEU_P = 'M0 0H520Q560 0 560 0V22H232Q246 34 246 52Q246 92 196 92H64L56 128H22L40 62H188Q208 62 208 47Q208 34 188 34H0Z', PNEU_I = 'M12 100V0H44V100ZM147 58 169 100H133L115 64H103V100H71V0H132Q143 0 151 4Q159 8 162 15Q166 22 166 31Q166 40 161 47Q156 55 147 58ZM124 23H103V41H124Q128 41 131 39Q134 36 134 32Q134 28 131 25Q128 23 124 23ZM188 0H275V24H221V38H267V61H221V76H276V100H188ZM297 0H329V74H381V100H297ZM398 0H430V74H482V100H398ZM501 100V0H533V100Z', PNEU_Z = 'M117 33 117 35Q115 44 109 52Q103 59 95 63Q86 68 77 68H51L45 100H11L31 0H90Q100 0 107 4Q114 9 116 16Q119 24 117 33ZM56 44H70Q75 44 79 42Q82 39 83 35L83 33Q84 29 82 26Q80 24 74 24H60ZM208 76H258L254 100H152L154 90L216 24H171L175 0H272L270 10ZM295 0H385L381 24H324L321 38H370L365 61H316L313 76H371L366 100H275ZM478 58 493 100H455L443 64H431L424 100H390L410 0H474Q485 0 493 4Q500 8 502 15Q505 22 503 31Q502 40 495 47Q488 55 478 58ZM461 23H439L435 41H457Q461 41 465 39Q468 36 469 32Q470 28 467 25Q465 23 461 23ZM633 50Q627 75 610 89Q593 102 565 102Q538 102 526 89Q514 75 519 50Q524 25 542 11Q559 -2 586 -2Q613 -2 625 11Q638 25 633 50ZM555 45 553 55Q551 65 555 72Q559 78 570 78Q581 78 588 72Q595 65 597 55L599 45Q601 35 597 28Q592 22 581 22Q570 22 564 28Q557 35 555 45Z';
 function bokPneuTex() {
-  if (POS.pneu) return POS.pneu; const W2 = 4096, H2 = 256;
+  if (POS.pneu) return POS.pneu; const W2 = 4096, H2 = 256, SY = 121;
   const t = canvasTex(W2, H2, (g) => {
-    g.fillStyle = '#1c1c1e'; g.fillRect(0, 0, W2, H2); const v = g.createLinearGradient(0, 0, 0, H2); v.addColorStop(0, 'rgba(0,0,0,.35)'); v.addColorStop(0.12, 'rgba(255,255,255,.04)'); v.addColorStop(0.9, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W2, H2);
-    g.fillStyle = 'rgba(0,0,0,.35)'; for (const y of [22, 226]) g.fillRect(0, y, W2, 4);
-    g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-    const pis = (s, x, sir, px, styl) => { g.save(); g.font = `${styl} 900 ${px}px Arial Black, Arial, sans-serif`; const w = g.measureText(s).width; g.translate(x, 124); g.scale(sir / w, 1); g.textAlign = 'center'; g.fillText(s, 0, 4); g.restore(); };
-    // PIRELLI nahoře (střed 0 = šev), P ZERO dole, mezi nimi dva silné pruhy
-    for (const x of [0, W2]) pis('PIRELLI', x, 560, 132, 'normal'); pis('P ZERO', W2 / 2, 640, 138, 'italic');
-    for (const [a, b] of [[400, 1600], [2496, 3696]]) { g.beginPath(); g.moveTo(a + 26, 92); g.lineTo(b, 92); g.lineTo(b - 26, 156); g.lineTo(a, 156); g.closePath(); g.fill(); }
-    g.fillStyle = '#3a3a3d'; g.font = '700 26px Arial, sans-serif'; g.textAlign = 'center'; for (const x of [1000, 3096]) g.fillText('FORMULA 1  ·  18"  ·  TUBELESS', x, 200);
+    g.fillStyle = '#1b1b1d'; g.fillRect(0, 0, W2, H2); const v = g.createLinearGradient(0, 0, 0, H2); v.addColorStop(0, 'rgba(0,0,0,.4)'); v.addColorStop(0.1, 'rgba(255,255,255,.05)'); v.addColorStop(0.5, 'rgba(255,255,255,.02)'); v.addColorStop(0.86, 'rgba(255,255,255,.05)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = v; g.fillRect(0, 0, W2, H2);
+    for (const [y, h] of [[14, 3], [21, 3], [232, 3], [239, 3]]) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, y, W2, h); g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, y + h, W2, 1.5); }   // jemné žebrování u běhounu a u ráfku
+    // vystouplé popisky v barvě gumy
+    g.fillStyle = '#3b3b3f'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '700 21px Arial, Helvetica, sans-serif';
+    for (const [x, s] of [[W2 * 0.25, 'FORMULA 1   ·   TUBELESS   ·   RADIAL'], [W2 * 0.75, 'MADE FOR RACING ONLY   ·   18 INCH']]) { g.save(); g.translate(x, 206); g.scale(1.25, 1); g.fillText(s, 0, 0); g.restore(); }
+    for (const x of [W2 * 0.25, W2 * 0.75]) for (const q of [-520, 520]) { g.beginPath(); g.moveTo(x + q - 16, 214); g.lineTo(x + q, 196); g.lineTo(x + q + 16, 214); g.closePath(); g.fill(); }
+    g.fillStyle = '#ffffff'; const P = new Path2D(PNEU_P), I2 = new Path2D(PNEU_I), Z = new Path2D(PNEU_Z);
+    for (const x of [0, W2]) { g.save(); g.translate(x, SY); g.scale(1.06, 1.12); g.translate(-280, -64); g.fill(P); g.translate(256, 36); g.scale(300 / 549, 0.9); g.fill(I2); g.restore(); }
+    g.save(); g.translate(W2 / 2, SY); g.scale(0.94, 1.22); g.translate(-634 / 2, -50); g.fill(Z); g.restore();
+    // proužky směsi: plný oblouk, na koncích šikmé čárky, které se zužují
+    const sik = (a, b, h, k = 20) => { const s = k * h / 52; g.beginPath(); g.moveTo(a + s, SY - h / 2); g.lineTo(b + s, SY - h / 2); g.lineTo(b - s, SY + h / 2); g.lineTo(a - s, SY + h / 2); g.closePath(); g.fill(); };
+    for (const x of [W2 * 0.25, W2 * 0.75]) { sik(x - 400, x + 400, 54); for (let q = 0; q < 7; q++) { const o = 422 + q * 33, w = 21 - q * 2.2; sik(x + o, x + o + w, 54); sik(x - o - w, x - o, 54); } }
   });
   t.wrapS = T.RepeatWrapping; t.anisotropy = Math.min(8, MAX_ANISO); return (POS.pneu = t);
 }
-const bokPneuMat = () => { const t = bokPneuTex(), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, color: '#e8102a', emissive: '#e8102a', emissiveIntensity: 0.22, roughness: 0.62 }); m.name = 'BOK_PNEU'; m.userData.sdil = true; return m; };
+const bokPneuMat = () => { const t = bokPneuTex(), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, bumpMap: t, bumpScale: 0.9, color: '#e8102a', emissive: '#e8102a', emissiveIntensity: 0.16, roughness: 0.55 }); m.name = 'BOK_PNEU'; m.userData.sdil = true; return m; };
+// běhoun: matná guma, uprostřed ojetá do šeda s jemnými obvodovými rýhami, na hranách nabalené kousky; počítá se z polohy na kole, žádná další textura
+function gumaF1(m) {
+  if (m.userData.behoun) return; m.userData.behoun = true; const prev = m.onBeforeCompile, klic = m.customProgramCacheKey; m.roughness = 0.82; m.metalness = 0; m.envMapIntensity = 0.7;
+  m.onBeforeCompile = (s, r) => { if (prev) prev(s, r);
+    s.vertexShader = 'varying vec3 vGu; varying vec3 vGn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGu = position; vGn = normal;');
+    s.fragmentShader = 'varying vec3 vGu; varying vec3 vGn;\nfloat guH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }\nfloat guN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(guH(i), guH(i + vec2(1.0, 0.0)), f.x), mix(guH(i + vec2(0.0, 1.0)), guH(i + 1.0), f.x), f.y); }\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float be = smoothstep(0.75, 0.97, length(vGn.yz) / max(length(vGn), 1e-4)) * step(0.93, length(vGu.yz)), a = atan(vGu.z, vGu.y), dal = 1.0 - smoothstep(0.004, 0.02, fwidth(vGu.x));
+        float ry = guN(vec2(vGu.x * 170.0, a * 5.0)) * 0.6 + guN(vec2(vGu.x * 60.0, a * 14.0)) * 0.4, zr = guN(vec2(vGu.x * 95.0, a * 90.0));
+        vec3 oj = vec3(0.034, 0.033, 0.032) * mix(1.0, 0.72 + 0.56 * ry, dal); oj = mix(oj, vec3(0.012), smoothstep(0.7, 0.86, zr) * 0.3 * dal);
+        diffuseColor.rgb = mix(diffuseColor.rgb, oj, be); }`); };
+  m.customProgramCacheKey = () => 'guma2' + (klic ? klic.call(m) : ''); m.needsUpdate = true;
+}
 // prstenec kopíruje bok konkrétní pneumatiky (nejširší místo pro každý poloměr); střed c, osa x
 const bokPneuG = new Map();
 function bokPneuGeo(tire, inv, klic) {
