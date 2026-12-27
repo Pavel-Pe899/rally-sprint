@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my6bm09s';
+window.__BUILD = 'my6chkfv';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -5776,9 +5776,12 @@ function addKarbon(mat, sila = 1, vzor = 1, oko = 0.011) {
           float fw = max(length(dFdx(p)), length(dFdy(p))), jemne = 1.0 - smoothstep(${(oko * 0.36).toFixed(5)}, ${(oko * 1.1).toFixed(5)}, fw); vec2 k = karbon(p); jemne *= ${vzor.toFixed(2)}; float v = mix(0.5, k.x, jemne);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0065, 0.0070, 0.0078) + vec3(0.040, 0.0425, 0.046) * v * v, kM); karG = kM * mix(0.5, k.x, jemne); } }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      roughnessFactor = mix(roughnessFactor, 0.66 - 0.22 * karG, step(0.01, karG));`)
+      roughnessFactor = mix(roughnessFactor, 0.66 - 0.22 * karG, smoothstep(0.0, 0.25, karG));`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      reflectedLight.directSpecular *= 1.0 - 0.92 * smoothstep(0.0, 0.3, karG);`);   // pod reflektory salonu by jinak podlaha vozu svítila bíle
+      reflectedLight.directSpecular *= 1.0 - 0.92 * smoothstep(0.0, 0.3, karG);
+      #ifdef USE_CLEARCOAT
+      { float kc = 1.0 - smoothstep(0.0, 0.3, karG); clearcoatSpecularDirect *= kc; clearcoatSpecularIndirect *= kc; }
+      #endif`);   // pod reflektory salonu by jinak podlaha vozu svítila bíle
   };
   mat.customProgramCacheKey = () => 'karbon' + sila.toFixed(2) + vzor + oko + (klic ? klic.call(mat) : '');
   return mat;
@@ -11280,7 +11283,7 @@ function honeycombTexture() {
 const carModels = {};
 // Model auta jako čitelné JSON (tools/car-to-json.mjs): uzly, geometrie v celých číslech jako v glTF,
 // materiály a textury JPEG. Sestaví se stejná scéna, jakou by vrátil GLTFLoader.
-const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=7ba00b59","tym_aston":"data/auto-tym_aston.js?v=a942086c","tym_ferrari":"data/auto-tym_ferrari.js?v=903cfdc9","tym_haas":"data/auto-tym_haas.js?v=39470d66","tym_mclaren":"data/auto-tym_mclaren.js?v=019ee4ec","tym_mercedes":"data/auto-tym_mercedes.js?v=63f16c7a","tym_rbulls":"data/auto-tym_rbulls.js?v=b70dbaea","tym_redbull":"data/auto-tym_redbull.js?v=e3bec72d","tym_sauber":"data/auto-tym_sauber.js?v=145a2742","tym_williams":"data/auto-tym_williams.js?v=fadfaab2","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
+const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=4991f2e5","tym_aston":"data/auto-tym_aston.js?v=fd2c90a3","tym_ferrari":"data/auto-tym_ferrari.js?v=b2292f2f","tym_haas":"data/auto-tym_haas.js?v=4f171017","tym_mclaren":"data/auto-tym_mclaren.js?v=bd45da9e","tym_mercedes":"data/auto-tym_mercedes.js?v=642a2348","tym_rbulls":"data/auto-tym_rbulls.js?v=77cb4cc4","tym_redbull":"data/auto-tym_redbull.js?v=f2c11635","tym_sauber":"data/auto-tym_sauber.js?v=e246e3ef","tym_williams":"data/auto-tym_williams.js?v=6e2ee1b4","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
 // model se skládá až při prvním výběru auta, aby start hry nečekal na všechna auta
 
 // ================================================================ přídavná světla
@@ -12237,7 +12240,7 @@ function* stavAuto(lv, spec) {
   // jemná tkanina karbonu je vidět jen na ochranném oblouku (halo); podlaha, křídla, zavěšení a lopatky jsou matně černé
   if (TM && haloRB) haloRB.traverse((o) => { if (!o.isMesh || o.material.name !== 'RB_Karbon') return; const h = o.material.clone(); h.userData = { karbon: true }; h.metalness = 0; h.envMapIntensity = 0.55; addKarbon(h, 1, 0.5, 0.005); clones.set(h, h); o.material = h; });
   for (const mt of clones.values()) {
-    if (TM && /^RB_(Lak|Napis)/.test(mt.name) && !mt.userData.syty) { mt.userData.syty = true; addSyty(mt); mt.envMapIntensity = 0.5; mt.needsUpdate = true; }
+    if (TM && /^RB_(Lak|Napis)/.test(mt.name) && !mt.userData.syty) { mt.userData.syty = true; addSyty(mt); if (/^RB_Lak/.test(mt.name)) addKarbon(mt, 1, 0);   /* černá místa laku mají stejný povrch jako karbonové díly vedle: přechod není vidět */ mt.envMapIntensity = 0.5; mt.needsUpdate = true; }
     if (spec.formula && (TM ? /^RB_Karbon/ : /^RB_(Karbon|Lak)/).test(mt.name) && !mt.userData.karbon) { mt.userData.karbon = true; addKarbon(mt, mt === paint ? 0.85 : 1, TM ? 0 : 1); if (mt !== paint) { mt.metalness = 0; mt.envMapIntensity = 0.55; } mt.needsUpdate = true; }
     if (spec.formula && mt.isMeshStandardMaterial && !mt.userData.shined && mt !== paint) { addShine(mt, 'f1mat', { gloss: 0.5 }); mt.userData.shined = true; mt.needsUpdate = true; }   // odlesk slunce na všem lesklém na formuli
     if (P.rim.test(mt.name)) { mt.color.set(lv.rim); if (spec.formula && !mt.userData.shined) { addShine(mt, 'rim', { gloss: 1.1 }); mt.userData.shined = true; mt.needsUpdate = true; } }
