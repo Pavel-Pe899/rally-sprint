@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my6cmyez';
+window.__BUILD = 'my6dbj1h';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -12232,7 +12232,7 @@ function* stavAuto(lv, spec) {
   if (RB) { paint.color.set('#ffffff'); if (lak && !TM && paint.map) paint.map = lakTex(lak, paint.map, lv.me, lv); } else { paint.color.set(lv.body); paint.map = null; } paint.metalness = spec.look ? spec.look.metal : 0.08; paint.roughness = spec.look ? spec.look.rough : 0.38;
   if (!spec.formula && lv.metal != null) { paint.metalness = lv.metal; paint.roughness = lv.rough; }   // zlatá, chromová… barva za úspěch
   if ('clearcoat' in paint) { paint.clearcoat = spec.formula ? 0.3 : 0.85; paint.clearcoatRoughness = spec.formula ? 0.22 : 0.07; }
-  if (TM) { paint.specularIntensity = 0.45; paint.clearcoat = 0.12; paint.metalness = 0; paint.roughness = 0.42; }   // sytý lak jako na fotkách, slunce ho nebělí   // formule: saténový lak (plný odlesk oblohy ji vybělil)
+  if (TM) { paint.specularIntensity = 0.45; paint.clearcoat = 0.12; paint.metalness = 0; paint.roughness = 0.42; if (/mclaren/.test(lak)) { paint.clearcoat = 0.75; paint.clearcoatRoughness = 0.05; paint.roughness = 0.42; paint.specularIntensity = 0.06; } }   /* McLaren má černou lesklou (přání hráče), karbonové díly zůstávají matné */   // sytý lak jako na fotkách, slunce ho nebělí   // formule: saténový lak (plný odlesk oblohy ji vybělil)
   headMat = headMat || new T.MeshStandardMaterial();
   headMat.emissive = new T.Color('#fff4d8'); headMat.emissiveIntensity = 0.5;
   tailMat = tailMat || new T.MeshStandardMaterial();
@@ -12240,7 +12240,7 @@ function* stavAuto(lv, spec) {
   // jemná tkanina karbonu je vidět jen na ochranném oblouku (halo); podlaha, křídla, zavěšení a lopatky jsou matně černé
   if (TM && haloRB) haloRB.traverse((o) => { if (!o.isMesh || o.material.name !== 'RB_Karbon') return; const h = o.material.clone(); h.userData = { karbon: true }; h.metalness = 0; h.envMapIntensity = 0.55; addKarbon(h, 1, 0.5, 0.005); clones.set(h, h); o.material = h; });
   for (const mt of clones.values()) {
-    if (TM && /^RB_(Lak|Napis)/.test(mt.name) && !mt.userData.syty) { mt.userData.syty = true; addSyty(mt); if (/^RB_Lak/.test(mt.name)) addKarbon(mt, 1, 0);   /* černá místa laku mají stejný povrch jako karbonové díly vedle: přechod není vidět */ mt.envMapIntensity = 0.5; mt.needsUpdate = true; }
+    if (TM && /^RB_(Lak|Napis)/.test(mt.name) && !mt.userData.syty) { mt.userData.syty = true; addSyty(mt); if (/^RB_Lak/.test(mt.name) && !/mclaren/.test(lak)) addKarbon(mt, 1, 0);   /* černá místa laku mají stejný povrch jako karbonové díly vedle: přechod není vidět */ mt.envMapIntensity = /mclaren/.test(lak) ? 0.6 : 0.5; mt.needsUpdate = true; }
     if (spec.formula && (TM ? /^RB_Karbon/ : /^RB_(Karbon|Lak)/).test(mt.name) && !mt.userData.karbon) { mt.userData.karbon = true; addKarbon(mt, mt === paint ? 0.85 : 1, TM ? 0 : 1); if (mt !== paint) { mt.metalness = 0; mt.envMapIntensity = 0.55; } mt.needsUpdate = true; }
     if (spec.formula && mt.isMeshStandardMaterial && !mt.userData.shined && mt !== paint) { addShine(mt, 'f1mat', { gloss: 0.5 }); mt.userData.shined = true; mt.needsUpdate = true; }   // odlesk slunce na všem lesklém na formuli
     if (P.rim.test(mt.name)) { mt.color.set(lv.rim); if (spec.formula && !mt.userData.shined) { addShine(mt, 'rim', { gloss: 1.1 }); mt.userData.shined = true; mt.needsUpdate = true; } }
