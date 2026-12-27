@@ -14,6 +14,9 @@ Hra je v `index.html`, modely aut, textury a mapy se stahují ze složky `data/`
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 
 ## Autoři použitých děl
+- **Zvuk formulí (skutečné nahrávky z okruhů, [Freesound](https://freesound.org)):** [Formula F1 Racing.wav](https://freesound.org/people/monkeyman535/sounds/400130/) – monkeyman535 (Montreal),
+  [F1 Single Car Pass.wav](https://freesound.org/people/WebbFilmsUK/sounds/200810/) – WebbFilmsUK (Silverstone 2012), [BCR F1 Car 17.wav](https://freesound.org/people/LG/sounds/77917/) – LG (Alonsův Renault v Rotterdamu 2009),
+  vše [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené (`tools/zvuk-formule.py`): krátké výřezy srovnané na stálou výšku, odšuměné a spojené do smyček.
 - **Rally Hatchback, Hypercar, Super Saloon, V12 Grand Coupe a Desert Buggy:** modely od [vinish.dev](https://vinish.dev/free-3d-models/),
   licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Úpravy (`tools/vinish-auta.mjs`): zjednodušeno ze 130–145 tisíc na 56–66 tisíc
   trojúhelníků, 60 materiálů sloučeno do 12 a barevné palety, bez skrytých dílů podvozku, lak se dá přebarvit.
