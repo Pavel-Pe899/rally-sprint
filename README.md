@@ -107,6 +107,12 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
     formule týmu Red Bull a kola s pneumatikami všech formulí. Úpravy: zmenšeno z 2,9 milionu na asi 76 tisíc trojúhelníků, lak a nápisy převedené do jedné textury,
     pneumatiky postavené znovu (`tools/rb22-blender.py`, `tools/rb22-glb.mjs`). Neoficiální model; názvy a loga patří svým majitelům,
     hra s nimi není nijak spojená
+  - Polepy formulí obkreslené z předloh (podrobně `tools/formule-fotky/README.md`):
+    Aston Martin z fotky „FIA F1 Austria 2026 Nr. 14 Alonso (1)“ od Lukase Raicha
+    (<https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2026_Nr._14_Alonso_(1).jpg>, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)),
+    Alpine z fotky „2026 Chinese GP - Alpine - Franco Colapinto - Qualifying“ od Liauzh
+    (<https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Alpine_-_Franco_Colapinto_-_Qualifying.jpg>, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/));
+    upraveno: vyříznutá loga, vyrovnaná a přebarvená. Výřezy Astonu zůstávají pod CC BY-SA 4.0. Red Bull, McLaren a Ferrari z modelů uvedených zde
   - Formule týmů (CC BY 4.0, <http://creativecommons.org/licenses/by/4.0/>; staženo z <https://github.com/AarushShetty346/motorsport-viz>):
     „2025 McLaren MCL39“ od Abu Saif (<https://sketchfab.com/3d-models/2025-mclaren-mcl39-710fc591067848d0b3068ae3fb160ede>),
     „Ferrari SF-25“ od Abu Saif (<https://sketchfab.com/3d-models/ferrari-sf-25-11b53fd8dc324ab7b7fed6b43c62e398>),
