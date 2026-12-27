@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my528atp';
+window.__BUILD = 'my5oqagj';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -746,6 +746,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   .pit-cas svg { width: 34px; height: 52px; } .pit-cas path { fill: var(--tc, #ff8000); } .pit-cas rect { fill: #4a5362; transition: fill .15s; } .pit-cas rect.ok { fill: #2fdc6b; }
   .pit-cas small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #a8b4c6; } .pit-cas b { font-size: 34px; font-weight: 900; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; } .pit-cas.hotovo b { color: #2fdc6b; }
   .kab-f1 .hud-tacho { opacity: 0; }
+  .helma-ram { position: fixed; inset: 0; pointer-events: none; display: none; } .kab-f1 .helma-ram { display: block; } .helma-ram svg { width: 100%; height: 100%; display: block; }
   .radio { position: absolute; left: 50%; top: calc(88px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) translateY(-6px); max-width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 0; background: linear-gradient(100deg, rgba(14, 16, 22, .94), rgba(22, 25, 33, .9)); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: 0 6px 18px rgba(0, 0, 0, .4); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-family: var(--display); }
   .radio.show { opacity: 1; transform: translateX(-50%); }
   .radio .rbar { align-self: stretch; width: 7px; background: var(--tc, #ff8000); }
@@ -6780,10 +6781,55 @@ function boxyVybaveni() {
   const P = [], N = [], U = [], I = [], M = {}, D = 17; for (const k in BOXY_SRC) { const o = BOXY_SRC[k]; M[k] = { p: new Int16Array(bajty(o.p)), n: new Int8Array(bajty(o.n)), u: new Uint16Array(bajty(o.u)), i: new Uint16Array(bajty(o.i)) }; }
   const dej = (k, x, y, z, r = 0, s = 1) => { const m = M[k], b = P.length / 3, c = Math.cos(r), q = Math.sin(r); for (let i = 0; i < m.p.length; i += 3) { const a = m.p[i] / 1000 * s, e = m.p[i + 2] / 1000 * s; P.push(x + a * c + e * q, y + m.p[i + 1] / 1000 * s, z - a * q + e * c); const d = m.n[i] / 127, f = m.n[i + 2] / 127; N.push(d * c + f * q, m.n[i + 1] / 127, -d * q + f * c); } for (const u of m.u) U.push(u / 65535); for (const i of m.i) I.push(b + i); };
   const F = 0.13;
-  dej('vozik', -4.4, F, 5.2, 1.9, 1.05); dej('vozik', 3.9, F, D - 1.6, 0.1, 1.05); dej('bedna', -3.4, F, D - 1.3, Math.PI, 1.5); dej('naradi', -3.4, F + 0.98, D - 1.3, 0.3); dej('naradi', 5.4, F, 6.4, 1.2);
-  dej('regal', -5.9, F, 7.4, Math.PI / 2, 1.1); dej('regal', 5.9, F, 8.2, -Math.PI / 2, 1.1); dej('skladak', 4.7, F, 10.6, 1.4, 0.9); dej('hasicak', -6.3, F, 2.2, 0.4); dej('hasicak', 6.3, F, 2.2, -0.4);
-  for (const [x, z, r] of [[5.5, 4.4, 0.4], [5.55, 5, -0.3], [-5.5, 9.4, 0.8]]) dej('kanystr', x, F, z, r, 1.3); for (const [x, y, z, r] of [[-5.6, 0, 10.4, 0.1], [-5.6, 0.25, 10.4, 0.2], [-5.6, 0.5, 10.4, 0.05], [-5.55, 0, 11, 0.4]]) dej('prepravka', x, F + y, z, r, 1.05);
+  dej('vozik', -5.7, F, 4.6, 1.6, 1.05); dej('vozik', 5.7, F, 4.9, -1.5, 1.05); dej('skladak', 4.7, F, 12.4, 1.4, 0.9); dej('hasicak', -6.3, F, 1.9, 0.4); dej('hasicak', 6.3, F, 1.9, -0.4);
+  for (const [x, z, r] of [[6.1, 7.2, 0.4], [6.12, 7.7, -0.3], [-6.1, 7.4, 0.8]]) dej('kanystr', x, F, z, r, 1.3); for (const [x, y, z, r] of [[-4.6, 0, 12.4, 0.1], [-4.6, 0.25, 12.4, 0.2], [-4.6, 0.5, 12.4, 0.05]]) dej('prepravka', x, F + y, z, r, 1.05);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeBoundingSphere(); return g;
+}
+// spojí čtverce i s uv (obrazovky)
+function slozUv(l) {
+  const P = [], N = [], U = [], I = []; for (const { geo: g } of l) { const o = P.length / 3; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); U.push(...g.attributes.uv.array); for (const i of g.index.array) I.push(o + i); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}
+// vnitřek garáže podle skutečných boxů F1: modulové podsvícené stěny, světelné rampy nad auty, ostrůvek inženýrů, řada skříní, stojan s křídly
+// lb = obyčejný kvádr do společné sítě, sv = svítící kvádry, ob = obrazovky [šířka, výška, x, y, z, natočení]
+function boxVnitrek(local, lb, tm, Wb, D, sv, ob) {
+  const s = (w, h, d, x, y, z) => sv.push({ geo: new T.BoxGeometry(w, h, d).translate(x, y, z) }), tma = '#1b1e23', sed = '#2f343b', sve = '#eceff2', lum = new T.Color(tm.body).getHSL({}).l, akc = lum < 0.12 || lum > 0.75 ? tm.a1 : tm.body;
+  // boční stěny z panelů: světlý, týmový, tmavý; mezi nimi svítící spáry, nahoře lišta
+  for (const sx of [-1, 1]) {
+    const x = sx * 6.62, z0 = 1.6, n = 6, w = (D - 2.2) / n;
+    for (let i = 0; i < n; i++) { const z = z0 + (i + 0.5) * w; lb(0.14, 3.3, w - 0.09, x, 1.95, z, [sve, tm.body, sve, tma, sve, tm.body][i]); if (i) s(0.03, 3.1, 0.035, x - sx * 0.03, 1.95, z0 + i * w); lb(0.17, 0.07, w - 0.09, x, 2.62, z, i % 2 ? sve : akc); lb(0.17, 0.025, w - 0.09, x, 2.52, z, i % 2 ? sve : akc); }
+    lb(0.2, 0.3, D - 2.2, x, 0.27, z0 + n * w / 2, tma); lb(0.24, 0.16, D - 2.2, x, 3.68, z0 + n * w / 2, tma); s(0.05, 0.05, D - 2.4, x - sx * 0.14, 3.62, z0 + n * w / 2);
+    // sluchátka na háčcích a hadice se stlačeným vzduchem
+    for (let k = 0; k < 6; k++) { const z = 3 + k * 0.32; local.push({ geo: new T.TorusGeometry(0.09, 0.018, 5, 10, Math.PI).rotateY(Math.PI / 2).translate(x - sx * 0.12, 1.75, z), color: tma }); for (const q of [-1, 1]) lb(0.07, 0.1, 0.05, x - sx * 0.12, 1.72, z + q * 0.09, k % 2 ? akc : tma); }
+    local.push({ geo: new T.TorusGeometry(0.24, 0.045, 7, 18).rotateY(Math.PI / 2).translate(x - sx * 0.14, 1.4, 6.1), color: '#d9342b' }); lb(0.1, 0.16, 0.16, x - sx * 0.12, 1.4, 6.1, '#c9ced4');
+  }
+  // světelná rampa nad každým stáním: rám z profilů, svítící pásy, závěsy, monitory a přívody
+  for (const sx of [-1, 1]) {
+    const x = sx * 3.35, y = 3.3, z0 = 2.2, z1 = 8.2, zc = (z0 + z1) / 2, l = z1 - z0;
+    for (const q of [-1, 1]) { lb(0.14, 0.2, l, x + q * 1.9, y, zc, tma); s(0.3, 0.03, l - 0.5, x + q * 1.62, y - 0.02, zc); lb(0.36, 0.05, l - 0.4, x + q * 1.62, y + 0.03, zc, sed); }
+    for (const z of [z0, zc, z1]) lb(3.94, 0.2, 0.14, x, y, z, tma); lb(3.94, 0.07, 0.16, x, y + 0.02, z0 - 0.01, akc);
+    for (const q of [-1, 1]) for (const z of [z0 + 0.3, z1 - 0.3]) lb(0.05, 1.1, 0.05, x + q * 1.9, y + 0.6, z, '#9aa1a9');
+    for (const q of [-0.62, 0.62]) { lb(1.02, 0.62, 0.05, x + q, y - 0.48, z1 - 0.1, '#0c0e12'); ob.push([0.96, 0.55, x + q, y - 0.48, z1 - 0.13, Math.PI]); lb(0.05, 0.3, 0.05, x + q, y - 0.12, z1 - 0.06, tma); }
+    for (const q of [-1, 1]) { local.push({ geo: new T.CylinderGeometry(0.022, 0.022, 1.1, 6).translate(x + q * 1.9, y - 0.65, zc), color: akc }); local.push({ geo: new T.CylinderGeometry(0.05, 0.05, 0.2, 8).translate(x + q * 1.9, y - 1.2, zc), color: '#c9ced4' }); }
+    // podlaha: vyznačené stání, otočná deska a podpěry auta
+    for (const q of [-1, 1]) lb(0.07, 0.012, 6.1, x + q * 1.35, 0.137, zc - 0.1, akc); lb(2.77, 0.012, 0.07, x, 0.137, z1 - 0.2, akc); for (const z of [3.4, 6.6]) { lb(0.9, 0.05, 0.3, x, 0.36, z, akc); for (const q of [-1, 1]) lb(0.06, 0.24, 0.26, x + q * 0.38, 0.24, z, sed); }
+  }
+  // ostrůvek inženýrů uprostřed: pult, monitory na obě strany, židličky
+  lb(1.25, 0.86, 5.4, 0, 0.55, 11.1, tma); lb(1.45, 0.05, 5.6, 0, 1.01, 11.1, sve); for (const sx of [-1, 1]) { lb(0.02, 0.6, 5.2, sx * 0.635, 0.56, 11.1, tm.body); s(0.015, 0.025, 5.2, sx * 0.65, 0.9, 11.1); }
+  lb(0.12, 1.35, 5.2, 0, 1.7, 11.1, sed); for (const sx of [-1, 1]) for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) { const z = 9.1 + k; lb(0.05, 0.54, 0.9, sx * 0.13, 1.42 + r * 0.6, z, '#0c0e12'); ob.push([0.84, 0.48, sx * 0.162, 1.42 + r * 0.6, z, sx * Math.PI / 2]); if (!r) lb(0.16, 0.02, 0.42, sx * 0.48, 1.05, z, '#15181d'); }
+  lb(0.2, 0.09, 5.4, 0, 2.42, 11.1, akc); lb(1.25, 1.5, 0.1, 0, 1.7, 8.36, tm.body); lb(1.05, 0.1, 0.12, 0, 2.2, 8.34, akc); lb(1.05, 0.035, 0.12, 0, 2.05, 8.34, sve);
+  for (const sx of [-1, 1]) for (const z of [9.8, 11.3, 12.7]) { local.push({ geo: new T.CylinderGeometry(0.19, 0.17, 0.08, 12).translate(sx * 1.15, 0.78, z), color: akc }); local.push({ geo: new T.CylinderGeometry(0.03, 0.03, 0.6, 6).translate(sx * 1.15, 0.45, z), color: '#aab1b8' }); local.push({ geo: new T.CylinderGeometry(0.2, 0.22, 0.03, 10).translate(sx * 1.15, 0.15, z), color: sed }); }
+  // zadní řada skříní na nářadí: šuplíky s úchyty, nerezová deska, svítící lišta, nářadí a kufry
+  for (let k = 0; k < 14; k++) { const x = -5.6 + k * 0.862, z = D - 0.95; if (Math.abs(x) < 0.3) continue; lb(0.82, 0.86, 0.62, x, 0.6, z, tma); for (let q = 0; q < 5; q++) { const h = q < 3 ? 0.12 : 0.18, y = q < 3 ? 0.94 - q * 0.14 : 0.52 - (q - 3) * 0.21; lb(0.76, h, 0.02, x, y, z - 0.315, k % 3 === 1 ? sve : tm.body); lb(0.7, 0.018, 0.03, x, y + h / 2 - 0.02, z - 0.33, '#c9ced4'); } }
+  lb(12.2, 0.05, 0.7, 0, 1.06, D - 0.95, '#c3c9cf'); s(12, 0.03, 0.03, 0, 1.6, D - 0.42);
+  for (const [x, w, h, c] of [[-5.2, 0.5, 0.26, '#d9342b'], [-4.4, 0.34, 0.18, sed], [-3.2, 0.6, 0.3, sed], [-2.2, 0.3, 0.36, sve], [2, 0.42, 0.22, '#e3b52c'], [3.1, 0.56, 0.28, sed], [4.1, 0.3, 0.4, sve], [5, 0.5, 0.24, '#d9342b']]) { lb(w, h, 0.32, x, 1.09 + h / 2, D - 0.95, c); lb(w * 0.4, 0.03, 0.05, x, 1.1 + h, D - 0.95, tma); }
+  // stojan s náhradními předními křídly a nosy
+  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) {
+    const x = sx * 5.55, z = 9.9, y = 0.95 + k * 0.85, kr = (w, h, d, a, b, c, col) => local.push({ geo: new T.BoxGeometry(w, h, d).rotateZ(sx * 0.12).translate(x + a, y + b, z + c), color: col });
+    kr(0.5, 0.03, 1.9, 0, 0, 0, akc); kr(0.2, 0.025, 1.86, sx * -0.12, 0.09, 0, sve); kr(0.16, 0.025, 1.86, sx * -0.2, 0.17, 0, tm.body); for (const q of [-1, 1]) kr(0.62, 0.26, 0.03, -sx * 0.02, 0.08, q * 0.95, tm.body);
+    local.push({ geo: new T.CylinderGeometry(0.06, 0.17, 0.95, 10).scale(1, 1, 1.25).rotateZ(sx * 1.45).translate(x - sx * 0.35, y + 0.17, z), color: tm.body, smoothNormals: true });
+    if (!k) for (const q of [-0.6, 0.6]) { lb(0.05, 1.9, 0.05, sx * 5.95, 1.05, z + q, '#9aa1a9'); lb(0.9, 0.04, 0.05, sx * 5.6, 0.86, z + q, '#9aa1a9'); lb(0.9, 0.04, 0.05, sx * 5.6, 1.71, z + q, '#9aa1a9'); }
+  }
 }
 function boxyPatro(local, lb, Wb, D, tm, k, sk, vyb) {
   lb(Wb, 3.3, D - 2.4, 0, 6.75, D / 2 + 1.2, '#dfe3e7');                       // hmota patra (průčelí kryje sklo)
@@ -6802,46 +6848,6 @@ function boxyPatro(local, lb, Wb, D, tm, k, sk, vyb) {
   for (const x of [-2.6, 2.6]) lb(0.16, 0.16, D - 5, x, 4.05, D / 2 + 0.6, '#2b2f35');
   if (!vyb) for (const x of [-4.6, 4.6]) { lb(1.5, 2.6, 0.5, x, 1.4, D - 0.75, '#30353c'); for (let q = 0; q < 4; q++) { lb(1.4, 0.05, 0.56, x, 0.5 + q * 0.62, D - 0.8, '#aab1b8'); for (let s = 0; s < 3; s++) lb(0.32, 0.32, 0.36, x - 0.45 + s * 0.45, 0.72 + q * 0.62, D - 0.85, [tm.body, '#e3e6e9', tm.a1, '#d9b02c'][(q + s) % 4]); } }
 }
-// helma mechanika: skořepina, bradový oblouk, hřeben a sluchátka s mikrofonem
-// tvar závodní helmy z koule: protažená dozadu, plná brada dopředu, rovný spodní okraj
-function helmaTvar(g, k = 1) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const pred = Math.max(0, z), dol = clamp((0.15 - y) / 0.7, 0, 1);
-    z = z * 0.152 + pred * dol * 0.026 - 0.004; x *= 0.121 * (1 + 0.05 * dol) * (1 - 0.13 * pred * dol); y = Math.max(y * 0.142, -0.112 - pred * 0.014);
-    p.setXYZ(i, x * k, y * k, z * k);
-  }
-  g.computeVertexNormals(); return g;
-}
-function helmaGeo(hx, hy, hz) {
-  const t = (g) => g.translate(hx, hy, hz);
-  return mergeColored([
-    { geo: t(helmaTvar(new T.SphereGeometry(1, 28, 20))), smoothNormals: true, colorFn: (c, x, y, z) => { const a = x - hx, b = y - hy, d = z - hz; c.set(b < -0.098 ? '#1b1e24' : Math.abs(a) < 0.016 && b > 0.03 ? '#262a32' : d > 0.03 && b < -0.035 && b > -0.085 ? '#c9ced6' : '#ffffff'); } },
-    { geo: t(new T.BoxGeometry(0.075, 0.012, 0.012).translate(0, -0.066, 0.158)), color: '#15181d' },
-    ...[-1, 1].map((s) => ({ geo: t(new T.CylinderGeometry(0.03, 0.034, 0.018, 14).rotateZ(Math.PI / 2).translate(s * 0.123, 0.004, 0.012)), color: '#23262c' })),
-  ]);
-}
-// kombinéza: zip, límec, nášivky sponzorů na prsou a zádech, lampasy s bílým lemem, kapsy (kreslí shader podle bodu v základní póze)
-// lem = druhá barva týmu: stejná síť, kreslí jen pruhy (rukávy, manžety, lampasy, boky); základ kreslí zbytek, takže hrany jsou hladké
-function kombinezaMat(lem) {
-  const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.72 });
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'attribute vec3 aB; varying vec3 vB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = aB;');
-    sh.fragmentShader = 'varying vec3 vB;\nfloat okB(vec2 p, vec2 a, vec2 b) { vec2 s = step(a, p) * step(p, b); return s.x * s.y; }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  { float ax = abs(vB.x), f = step(0.0, vB.z), tr = step(ax, 0.2), zr = abs(vB.z - 0.012);
-    bool lm = (ax > 0.13 && vB.y > 1.3 && (abs(vB.z + 0.045) < 0.02 && vB.y > 1.4 || ax > 0.6 && ax < 0.64)) || (vB.y < 0.96 && ax - 0.085 > 1.5 * zr + 0.012) || (vB.y > 1.0 && vB.y < 1.3 && ax > 0.02 + 3.2 * zr && ax < 0.2) || (vB.y > 0.15 && vB.y < 0.185);
-    if (lm != LEM) discard; vec3 wh = vec3(0.92), dk = diffuseColor.rgb * 0.35;
-    diffuseColor.rgb = mix(diffuseColor.rgb, dk, tr * f * step(ax, 0.007) * step(0.95, vB.y));
-    diffuseColor.rgb = mix(diffuseColor.rgb, wh, f * max(okB(vec2(ax, vB.y), vec2(0.035, 1.27), vec2(0.13, 1.315)), okB(vec2(ax, vB.y), vec2(0.035, 1.2), vec2(0.1, 1.225))));
-    diffuseColor.rgb = mix(diffuseColor.rgb, wh, (1.0 - f) * max(okB(vec2(ax, vB.y), vec2(0.0, 1.3), vec2(0.14, 1.36)), okB(vec2(ax, vB.y), vec2(0.0, 1.13), vec2(0.09, 1.16))));
-    diffuseColor.rgb = mix(diffuseColor.rgb, dk, tr * step(1.47, vB.y));
-    diffuseColor.rgb = mix(diffuseColor.rgb, dk, f * okB(vec2(ax, vB.y), vec2(0.05, 0.6), vec2(0.13, 0.61)));
-    diffuseColor.rgb *= 0.93 + 0.07 * sin(vB.y * 70.0 + sin(vB.x * 40.0) * 2.0); }`);
-  };
-  m.defines = { ...m.defines, LEM: lem ? 'true' : 'false' }; m.customProgramCacheKey = () => 'kombineza' + (lem ? 1 : 0);
-  return bounceLight(m, 'kombineza' + (lem ? 1 : 0), 0.2);
-}
-
 // ---- diváci: vlasy, kšiltovky, klobouky; obličej z barev ve vrcholech
 function divakVlasy() {
   const kr = { geo: new T.SphereGeometry(0.142, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.66, -0.012), smoothNormals: true };
@@ -9659,7 +9665,6 @@ function* stavbaSveta(td) {
         lb(Wb, 0.9, 0.6, 0, 4.35, 0.3, '#e4e7ea');
         for (const sx of [-1, 1]) { const cx = sx * (7 + (Wb - 14) / 4); lb(2.7, 3.5, 0.08, cx, 2.15, -0.02, tm.body); lb(2.7, 0.12, 0.1, cx, 0.95, -0.04, tm.a1); lb(0.35, 3.5, 0.1, cx + sx * 0.9, 2.15, -0.04, tm.a1); lb(1.5, 0.1, 0.1, cx - sx * 0.35, 3.3, -0.04, '#ffffff'); lb(1.1, 0.1, 0.1, cx - sx * 0.35, 3.1, -0.04, '#ffffff'); }   // panely týmu vedle vrat
         lb(Wb - 1, 4.4, 0.3, 0, 2.2, D - 0.2, tm.a2);                        // zadní stěna
-        for (const sx of [-1, 1]) lb(0.12, 3.6, D - 3, sx * 6.6, 1.8, D / 2 + 0.8, tm.body); // boční panely
         for (const sx of [-1, 1]) lb(0.16, 4.8, 0.64, sx * 7.08, 2.4, 0.3, tm.body);        // pruhy týmu na rámu vrat
         lb(14, 0.7, 0.08, 0, 3.55, 0.7, '#b9bfc6');                           // vytažená rolovací vrata
         for (let q = 0; q < 4; q++) lb(14, 0.03, 0.1, 0, 3.27 + q * 0.18, 0.66, '#9aa1a9');
@@ -9667,7 +9672,7 @@ function* stavbaSveta(td) {
         const comp = ['#e8102a', '#ffd200', '#f2f2f2'];
         // první sada na každé straně je zabalená v elektrických dekách v barvě týmu (ohřívají pneumatiky)
         for (const sx of [-1, 1]) for (let t = 0; t < 3; t++) for (let lv = 0; lv < 4; lv++) {
-          const cx = sx * 5.6, cz = D - 2.2 - t * 1.5, cy = 0.17 + lv * 0.36;
+          const cx = sx * 5.7, cz = D - 2.2 - t * 1.1, cy = 0.3 + lv * 0.36;
           if (t === 0) {
             local.push({ geo: new T.CylinderGeometry(0.37, 0.37, 0.35, 16).translate(cx, cy, cz), color: tm.body, smoothNormals: true });
             local.push({ geo: new T.CylinderGeometry(0.375, 0.375, 0.06, 16).translate(cx, cy + 0.06, cz), color: tm.a1, smoothNormals: true });
@@ -9681,12 +9686,10 @@ function* stavbaSveta(td) {
         lb(14, 0.012, 0.3, 0, 0.135, 1.2, '#f2c200');                         // žlutá čára u vrat
         // nářaďové vozíky se šuplíky, pracovní stůl s počítači, zvedák auta
         if (vybG) { const v = new T.Mesh(vybG, vybM); v.castShadow = false; v.receiveShadow = true; bay.add(v); garaze.push({ x: gx, z: gz, nx: -NX[i] * sd, nz: -NZ[i] * sd, v }); }
-        else for (const x of [-3.2, 3.2]) { lb(1.3, 1.05, 0.6, x, 0.55, D - 1.2, '#c41e1e'); for (let q = 0; q < 4; q++) lb(1.22, 0.02, 0.62, x, 0.3 + q * 0.22, D - 1.2, '#2a2c30'); }
-        lb(3.4, 0.08, 1.0, 0, 0.92, D - 1.4, '#d0d5db'); lb(3.4, 0.9, 0.08, 0, 0.45, D - 1.85, '#5c636b');
-        for (const x of [-1, 0, 1]) { lb(0.8, 0.5, 0.05, x, 1.35, D - 1.6, '#0a0d12'); lb(0.06, 0.4, 0.06, x, 1.05, D - 1.6, '#3a3f46'); }
-        lb(2.2, 0.12, 0.5, 0, 0.12, 4.2, '#d9b02c'); lb(0.12, 0.12, 1.6, 0, 0.12, 5.2, '#d9b02c');
+        const svit = [], obr = []; boxVnitrek(local, lb, tm, Wb, D, svit, obr);
         { const sk = []; boxyPatro(local, lb, Wb, D, tm, k, sk, !!vybG); bay.add(new T.Mesh(mergeColored(sk), zabrM)); }                                   // prosklené patro, balkon, střecha a terasa
         const gm = new T.Mesh(mergeColored(local), standMat); gm.castShadow = gm.receiveShadow = true; bay.add(gm);
+        bay.add(new T.Mesh(mergeColored(svit), lightMat)); { const o = obr.map(([w, h, x, y, z, r], i) => { const g = new T.PlaneGeometry(w, h).rotateY(r).translate(x, y, z), u = g.attributes.uv; for (let e = 0; e < 4; e++) u.setXY(e, ((i % 3) + u.getX(e)) / 3, u.getY(e)); return { geo: g }; }); bay.add(new T.Mesh(slozUv(o), monitorMat)); }
         const patro = new T.Mesh(new T.PlaneGeometry(Wb, 3.1), patroMat); patro.position.set(0, 6.72, 1.18); patro.rotation.y = Math.PI; bay.add(patro);
         const sign = new T.Mesh(new T.PlaneGeometry(10, 1.25), new T.MeshBasicMaterial({ map: signTex(tm) }));
         sign.position.set(0, 4.35, -0.02); sign.rotation.y = Math.PI; bay.add(sign);
@@ -9741,7 +9744,7 @@ function* stavbaSveta(td) {
         // poloha stání (auto stojí čelem po směru jízdy) a domov mechaniků před garáží
         const [bx, , bz] = at(i, p.box);
         pitW.boxes.push({ i, x: bx, z: bz, y: Y[i] + 0.04, h: HD[i], rel: b, team: teams[k % teams.length] });
-        for (let c = 0; c < CREW_SLOT.length; c++) { const [hx, hy, hz] = at(clamp(i + Math.round((c - 5) * 0.7), 0, n - 1), p.edge + 1.0 + (c % 3) * 0.7, 0); crewHome.push({ box: k, x: hx, y: hy, z: hz, color: tm.body, helm: tm.a1 }); }
+        for (let c = 0; c < CREW_SLOT.length; c++) { const [hx, hy, hz] = at(clamp(i + Math.round((c - 5) * 0.7), 0, n - 1), p.edge + 1.0 + (c % 3) * 0.7, 0); crewHome.push({ box: k, x: hx, y: hy, z: hz, tym: teams[k % teams.length] }); }
         // hosté na terase nad garáží
         for (let x = -Wb / 2 + 1; x < Wb / 2 - 1; x += 1.6) {
           if (rnd() < 0.45) continue;
@@ -9772,25 +9775,14 @@ function* stavbaSveta(td) {
       const kneelTool = poses.kneel.hand.clone().sub(poses.stand.hand); // utahovák u klečícího níž a dál
       const N = crewHome.length, role = (c) => (c.slot < 4 ? 0 : c.slot < 6 ? 1 : c.slot < 7 ? 2 : 3);
       crewHome.forEach((c, k) => { c.slot = k % CREW_SLOT.length; });
-      const suitMat = kombinezaMat(false), trimMat = kombinezaMat(true), darkMat = new T.MeshStandardMaterial({ color: '#1b1d22', roughness: 0.7 });
-      const helmMat = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.22, metalness: 0.15 }), visorMat = new T.MeshStandardMaterial({ color: '#0b0e14', roughness: 0.05, metalness: 0.7 });
-      const set = (ps) => {
-        const hx = ps.head.x, hy = ps.head.y, hz = ps.head.z;
-        return {
-          suit: new T.InstancedMesh(ps.suit, suitMat, N), trim: new T.InstancedMesh(ps.trim, trimMat, N), dark: new T.InstancedMesh(ps.dark, darkMat, N),
-          helm: new T.InstancedMesh(helmaGeo(hx, hy, hz), helmMat, N),
-          visor: new T.InstancedMesh(helmaTvar(new T.SphereGeometry(1, 20, 6, Math.PI / 2 - 1.2, 2.4, 1.2, 0.5), 1.025).translate(hx, hy, hz), visorMat, N),
-        };
-      };
+      const suitMat = posKombMat(), darkMat = posTmavaMat(), helmMat = posHelmaMat(), visorMat = posHlediMat();
+      const set = (ps) => ({ suit: new T.InstancedMesh(ps.suit, suitMat, N), dark: new T.InstancedMesh(ps.dark, darkMat, N), helm: new T.InstancedMesh(helmaGeo(ps.head.x, ps.head.y, ps.head.z), helmMat, N), visor: new T.InstancedMesh(helmaHledi().translate(ps.head.x, ps.head.y, ps.head.z), visorMat, N) });
       const sets = { stand: set(poses.stand), kneel: set(poses.kneel) };
       const toolMats = [new T.MeshStandardMaterial({ color: '#2a2d33', roughness: 0.4, metalness: 0.6 }), new T.MeshStandardMaterial({ color: '#c9ced4', roughness: 0.35, metalness: 0.7 }), new T.MeshLambertMaterial({ color: '#d81f26' }), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 })];
       const tools = toolGeo.map((g, r) => new T.InstancedMesh(g, toolMats[r], crewHome.filter((c) => role(c) === r).length));
       const tIdx = [0, 0, 0, 0], zeroM = new T.Matrix4().makeScale(0, 0, 0);
       crewHome.forEach((c, k) => {
-        // helma: tmavá barva týmu by s hledím splynula v černou kouli → světlá helma (bílá nebo barva týmu), tmavé hledí
-        const lum = (h) => { const k2 = new T.Color(h); return 0.2126 * k2.r + 0.7152 * k2.g + 0.0722 * k2.b; };
-        const helmC = lum(c.helm) > 0.3 ? c.helm : lum(c.color) > 0.3 ? '#eef1f5' : '#d9dde3';
-        for (const st of Object.values(sets)) { st.suit.setColorAt(k, tmpC.set(c.color)); st.trim.setColorAt(k, tmpC.set(c.helm)); st.helm.setColorAt(k, tmpC.set(helmC)); }
+        for (const st of Object.values(sets)) for (const m of [st.suit, st.dark, st.helm]) m.setColorAt(k, posBarva(tmpC, c.tym));
         const b = pitW.boxes[c.box], face = Math.atan2(b.x - c.x, b.z - c.z);
         m4.compose(vP.set(c.x, c.y, c.z), q.setFromEuler(e.set(0, face, 0)), vS.set(1, 1, 1));
         c.tool = tools[role(c)]; c.toolIdx = tIdx[role(c)]++;
@@ -9801,7 +9793,6 @@ function* stavbaSveta(td) {
       });
       const crewMeshes = [...Object.values(sets.stand), ...Object.values(sets.kneel)];
       for (const m of [...crewMeshes, ...tools]) { m.castShadow = m.material === suitMat || m.material === helmMat; m.frustumCulled = false; group.add(m); }   // stín hází kombinéza a helma (prsty a nářadí v něm poznat nejsou)
-      for (const ps of Object.values(sets)) ps.trim.castShadow = false;
       // střed boxů: mechanici se kreslí jen z blízka (dřív 110 postav i se stíny v každém snímku přes celý okruh)
       let ccx = 0, ccz = 0; for (const c of crewHome) { ccx += c.x; ccz += c.z; } ccx /= Math.max(1, N); ccz /= Math.max(1, N);
       let crad = 0; for (const c of crewHome) crad = Math.max(crad, Math.hypot(c.x - ccx, c.z - ccz));
@@ -10684,7 +10675,7 @@ function honeycombTexture() {
 const carModels = {};
 // Model auta jako čitelné JSON (tools/car-to-json.mjs): uzly, geometrie v celých číslech jako v glTF,
 // materiály a textury JPEG. Sestaví se stejná scéna, jakou by vrátil GLTFLoader.
-const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=495d4b17","tym_aston":"data/auto-tym_aston.js?v=7c4c350a","tym_ferrari":"data/auto-tym_ferrari.js?v=5e4ecc97","tym_mclaren":"data/auto-tym_mclaren.js?v=4d29d6ed","tym_rbulls":"data/auto-tym_rbulls.js?v=97b4a7b9","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
+const CAR_SRC = {"buggy":"data/auto-buggy.js?v=ad1eac1e","f1":"data/auto-f1.js?v=6346330f","hatch":"data/auto-hatch.js?v=34ca9239","hypercar":"data/auto-hypercar.js?v=0bcacadc","rb22":"data/auto-rb22.js?v=dbd1aa24","ruce":"data/auto-ruce.js?v=b7961a37","salon_concept":"data/auto-salon_concept.js?v=a2f78c54","salon_ferrari":"data/auto-salon_ferrari.js?v=a6b87870","saloon":"data/auto-saloon.js?v=823ad3b7","tym_alpine":"data/auto-tym_alpine.js?v=495d4b17","tym_aston":"data/auto-tym_aston.js?v=7c4c350a","tym_ferrari":"data/auto-tym_ferrari.js?v=5e4ecc97","tym_haas":"data/auto-tym_haas.js?v=d9fb5000","tym_mclaren":"data/auto-tym_mclaren.js?v=4d29d6ed","tym_mercedes":"data/auto-tym_mercedes.js?v=9cad4be6","tym_rbulls":"data/auto-tym_rbulls.js?v=96da91fe","tym_sauber":"data/auto-tym_sauber.js?v=28f94210","tym_williams":"data/auto-tym_williams.js?v=e509c749","v12":"data/auto-v12.js?v=59ee47c2","volant_alpine":"data/auto-volant_alpine.js?v=fd315269","volant_aston":"data/auto-volant_aston.js?v=d5cbeec9","volant_ferrari":"data/auto-volant_ferrari.js?v=55bb2a5b","volant_mclaren":"data/auto-volant_mclaren.js?v=2164c66f","volant_redbull":"data/auto-volant_redbull.js?v=68d61d5f","volant_sauber":"data/auto-volant_sauber.js?v=7e25f6eb"};
 // model se skládá až při prvním výběru auta, aby start hry nečekal na všechna auta
 
 // ================================================================ přídavná světla
@@ -11122,7 +11113,10 @@ function snowModel(id) {
   const g = new T.Group(), mats = {};
   const mat = (k, e) => mats[k] || (mats[k] = Object.assign(new T.MeshStandardMaterial({ vertexColors: !!e.c && !/^light/.test(k), color: k === 'light_tail' ? '#a01414' : k === 'light_head' ? '#fff6e0' : '#ffffff', roughness: clamp(e.rm[0], 0.06, 1), metalness: e.rm[1], side: k === 'sklo' ? T.FrontSide : T.DoubleSide, ...(k === 'sklo' ? { transparent: true, opacity: 0.6, depthWrite: false } : {}) }), { name: SNOW_JMENA[k] }));
   const add = (k, e, geo, jm, x, y, z) => { const m = new T.Mesh(geo, mat(k, e)); m.name = m.userData.path = jm; m.position.set(x, y, z); g.add(m); };
-  for (const [k, e] of Object.entries(A.d)) add(k, e, snowGeo(e), k, 0, 0, 0);
+  // sedadla a obložení mají zvenku stejnou barvu kůže jako kabina zevnitř (SALONY)
+  const S = SALONY[{ track: 'trackday', wide: 'widebody', exp: 'expedice' }[id]], kuze = S && new T.Color(S.kuze), hsl = {}, q = new T.Color();
+  const kabina = (geo) => { const c = geo.attributes.color, p = geo.attributes.position; if (S && c) for (let i = 0; i < c.count; i++) { if (p.getY(i) < 0.25 || Math.abs(p.getX(i)) > 0.8 || p.getZ(i) < -1.3 || p.getZ(i) > 0.95) continue; q.setRGB(c.getX(i), c.getY(i), c.getZ(i)); q.getHSL(hsl); if (hsl.s < 0.22 || hsl.l < 0.02 || hsl.h > 0.16 && hsl.h < 0.95) continue; const k = clamp((0.2126 * q.r + 0.7152 * q.g + 0.0722 * q.b) / 0.11, 0.35, 1.5); c.setXYZ(i, Math.min(1, kuze.r * k), Math.min(1, kuze.g * k), Math.min(1, kuze.b * k)); } return geo; };
+  for (const [k, e] of Object.entries(A.d)) add(k, e, k === 'mat' || k === 'leskle' ? kabina(snowGeo(e)) : snowGeo(e), k, 0, 0, 0);
   for (const zad of [0, 1]) { const K = (zad && A.kR) || A.k, x = (zad && A.trR) || A.tr, y = (zad && A.wrR) || A.wr;
     for (const s of [1, -1]) for (const [k, e] of Object.entries(K)) add(k, e, snowGeo(e, s < 0), 'wheel-' + (zad ? 'R' : 'F') + (s > 0 ? 'L' : 'R') + ' ' + k, s * x, y, zad ? -A.wb : A.wb); }
   return g;
@@ -11131,7 +11125,7 @@ const SNOW_DILY = { wheel: /^wheel-/, caliper: null, tire: / guma/, paint: /^lak
 
 let rb22Slib = null;
 // laky ostatních týmů na stejné karoserii 2026 (tools/formule-laky.py): obrázek se nakreslí do textury podle potřeby
-let LAKY_SRC = {"haas":"data/lak-haas.js?v=abc852b8","mercedes":"data/lak-mercedes.js?v=c4f39fb0","sauber":"data/lak-sauber.js?v=1cb489d3","vlastni":"data/lak-vlastni.js?v=c2234607","vlastni_t":"data/lak-vlastni_t.js?v=60ee0e08","williams":"data/lak-williams.js?v=ce9ecfce"}; const LAKY = {}, LAKY_TEX = {};
+let LAKY_SRC = {"vlastni":"data/lak-vlastni.js?v=c2234607","vlastni_t":"data/lak-vlastni_t.js?v=60ee0e08"}; const LAKY = {}, LAKY_TEX = {};
 // týmy s vlastním modelem (tools/formule-tymy.mjs, soubor tym_<tým>): místo laku se stáhne celá formule i s koly
 if (typeof CAR_SRC === 'object' && typeof LAKY_SRC === 'object') for (const k in CAR_SRC) if (k.startsWith('tym_')) LAKY_SRC[k.slice(4)] = 'model';
 const TYM_LAK = {}, tymModel = (k) => (k && carModels['tym_' + k]) || null;
@@ -11384,7 +11378,7 @@ function geoMemo(key, make) {
 function geoHash(g) {
   let h = 2166136261 | 0;
   const mix = (arr) => { if (!arr) { h = Math.imul(h ^ 7, 16777619); return; } h = Math.imul(h ^ arr.length, 16777619); const st = arr.length > 2e6 ? Math.floor(arr.length / 2e6) + 1 : 1; for (let i = 0; i < arr.length; i += st) h = Math.imul(h ^ Math.round(arr[i] * 1e5), 16777619); };
-  mix(g.attributes.position && g.attributes.position.array); mix(g.attributes.normal && g.attributes.normal.array); mix(g.attributes.uv && g.attributes.uv.array); mix(g.index && g.index.array);
+  mix(g.attributes.position && g.attributes.position.array); mix(g.attributes.normal && g.attributes.normal.array); mix(g.attributes.uv && g.attributes.uv.array); mix(g.index && g.index.array); if (g.attributes.color) mix(g.attributes.color.array);
   return (h >>> 0).toString(36) + ':' + (g.attributes.position ? g.attributes.position.count : 0) + ':' + Object.keys(g.attributes).join() + ':' + g.groups.length;
 }
 function geoDedupe(root) {
@@ -11438,7 +11432,7 @@ function mergeMeshes(list, parent) {
   return out;
 }
 // Red Bull RB22 (LonlySteve/RB22-blender, CC BY 4.0; tools/rb22-blender.py): lak i loga jsou v jedné textuře, křídla jsou z modelu
-const TYM_KOKPIT = { mclaren: 0.1, ferrari: 0.1, aston: 0.1, alpine: 0.1, rbulls: 0.1 };   // o kolik je sedačka vepředu
+const TYM_KOKPIT = { mclaren: 0.1, ferrari: 0.1, aston: 0.1, alpine: 0.1, rbulls: 0.1, mercedes: 0.1, williams: 0.1, haas: 0.1, sauber: 0.1 };   // o kolik je sedačka vepředu
 const RB22_DILY = { wheel: /KOLO_/, caliper: null, tire: /TYRE/, paint: /^RB_Lak/, head: /^$/, tail: /^$/, rim: /^$/, noShadow: /RB_(Kov|Zrcatko|Cervena|Lem|Zlato|Bila)|KOLO_\w+_Karbon/ };
 let rb22KolaC = null;
 function rb22Kola() {   // čtyři kola z modelu RB22: díly a střed pneumatiky
@@ -11583,7 +11577,7 @@ function* stavAuto(lv, spec) {
   const tyreLooks = [], wetGroups = [], dryGroups = [], brakeMats = [];
   let kersMatRef = null;
   if (spec.formula) {
-    tyreMat = new T.MeshStandardMaterial({ color: '#e8102a', roughness: 0.5, emissive: '#e8102a', emissiveIntensity: 0.15 });
+    tyreMat = TM ? bokPneuMat() : new T.MeshStandardMaterial({ color: '#e8102a', roughness: 0.5, emissive: '#e8102a', emissiveIntensity: 0.15 });
     const bbT = new T.Box3();
     for (const w of wheels) {
       yield; if (!w.tire) continue;
@@ -11591,7 +11585,8 @@ function* stavAuto(lv, spec) {
       bbT.setFromObject(w.tire, true);
       const sg = Math.sign(w.pivot.position.x) || 1, R = (bbT.max.y - bbT.min.y) / 2;
       const outer = sg > 0 ? bbT.max.x : bbT.min.x;
-      if (TM) ; else if (kolaRB) w.spin.traverse((o) => { if (o.isMesh && o.material.name === 'RB_Bila') { o.material = tyreMat; o.userData.added = true; } });   // oblouky na boku mají barvu směsi
+      if (TM) { w.spin.updateWorldMatrix(true, false); const q = new T.Mesh(bokPneuGeo(w.tire, w.spin.matrixWorld.clone().invert(), w.tire.geometry.uuid), tyreMat); q.userData.sdil = q.userData.added = true; q.receiveShadow = true; w.spin.add(q); }   // ostré nápisy, barva podle směsi
+      else if (kolaRB) w.spin.traverse((o) => { if (o.isMesh && o.material.name === 'RB_Bila') { o.material = tyreMat; o.userData.added = true; } });   // oblouky na boku mají barvu směsi
       else for (const [rr, tt] of [[0.8, 0.045], [0.62, 0.02]]) {
         const ring = new T.Mesh(new T.TorusGeometry(R * rr, R * tt, 6, 36), tyreMat); ring.userData.added = rr > 0.75;   // proužek směsi zůstane i s novým ráfkem
         ring.rotation.y = Math.PI / 2; ring.position.set(outer - w.pivot.position.x + sg * 0.004, (bbT.max.y + bbT.min.y) / 2 - w.pivot.position.y, 0);
@@ -11830,22 +11825,22 @@ function* stavAuto(lv, spec) {
       g.fillStyle = gl; g.fillRect(0, 0, w, h);
     });
     const helm = new T.Group();
-    helm.add(new T.Mesh(new T.SphereGeometry(0.13, 28, 18), new T.MeshPhysicalMaterial({ map: helmTex, roughness: 0.2, metalness: lv.me && HELMETS[helmetCur()].metal ? 0.55 : 0.1, clearcoat: 1, clearcoatRoughness: 0.08 })));
-    const visor = new T.Mesh(new T.SphereGeometry(0.134, 22, 8, Math.PI / 2 - 0.85, 1.7, 1.2, 0.42), new T.MeshPhysicalMaterial({ color: '#0b0d12', roughness: 0.04, metalness: 0.8, clearcoat: 1, iridescence: 0.6, iridescenceIOR: 1.6 }));
+    helm.add(new T.Mesh(helmaTvar(new T.SphereGeometry(1, 60, 44)), new T.MeshPhysicalMaterial({ map: helmTex, roughness: 0.2, metalness: lv.me && HELMETS[helmetCur()].metal ? 0.55 : 0.1, clearcoat: 1, clearcoatRoughness: 0.08 })));
+    const visor = new T.Mesh(helmaHledi(), posHlediMat());
     helm.add(visor);
     // vzduchový vstup na temeni
-    const scoop = new T.Mesh(new T.BoxGeometry(0.04, 0.025, 0.08), new T.MeshStandardMaterial({ color: '#16181b', roughness: 0.5 }));
-    scoop.position.set(0, 0.128, 0.02); helm.add(scoop);
+    const scoop = new T.Mesh(mergeColored(helmaDily(true).map(([geo, k]) => ({ geo, color: k === 1 ? '#101115' : k === 4 ? '#9aa0a7' : lv.a1, smoothNormals: k !== 4 }))), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.1 })); helm.add(scoop);   // těsnění hledí, dolní lem, vstup vzduchu, úchyty
     helm.position.set(0, 0.8, -0.1); helm.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     body.add(helm);
-    const suitMat = new T.MeshStandardMaterial({ color: lv.body, roughness: 0.75 });
-    const hans = new T.Mesh(new T.TorusGeometry(0.1, 0.03, 6, 16).rotateX(Math.PI / 2).scale(1.15, 1, 1.1), new T.MeshStandardMaterial({ color: '#15161a', roughness: 0.35, metalness: 0.3 }));
+    // ramena a ruce v kombinéze týmu, krční límec HANS, popruhy pásů
+    const KO = kombTymu(lv.desc === 'vlastní tým' ? 'vlastni' : Object.keys(F1_TEAMS).find((k) => F1_TEAMS[k].code === lv.code) || lv.team, lv), suitMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }), dl = [];
+    const kus = (ax, ay, az, bx, by, bz, r0, r1, color) => { const a = new T.Vector3(ax, ay, az), b = new T.Vector3(bx, by, bz), d = b.clone().sub(a), g = new T.CylinderGeometry(r1, r0, d.length(), 14, 1); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())).translate((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); dl.push({ geo: g, color, smoothNormals: true }); };
+    dl.push({ geo: new T.CapsuleGeometry(0.1, 0.24, 6, 18).rotateZ(Math.PI / 2).scale(1, 0.85, 0.95).translate(0, 0.625, -0.16), color: KO[0], smoothNormals: true });
+    for (const s of [-1, 1]) { kus(s * 0.075, 0.70, -0.12, s * 0.2, 0.655, -0.13, 0.045, 0.062, KO[1]); kus(s * 0.19, 0.63, -0.14, s * 0.205, 0.5, 0.08, 0.062, 0.05, KO[0]); kus(s * 0.205, 0.5, 0.08, s * 0.115, 0.5, 0.29, 0.05, 0.036, KO[1]); dl.push({ geo: new T.SphereGeometry(0.045, 12, 9).translate(s * 0.11, 0.5, 0.31), color: '#17181c', smoothNormals: true }); dl.push({ geo: softBox(0.05, 0.012, 0.2, 0.5, 5).rotateX(0.5).translate(s * 0.075, 0.69, -0.05), color: KO[2] }); }
+    const sh = new T.Mesh(mergeColored(dl), suitMat); body.add(sh);
+    const hans = new T.Mesh(new T.TorusGeometry(0.1, 0.03, 8, 22).rotateX(Math.PI / 2).scale(1.15, 1, 1.1), new T.MeshStandardMaterial({ color: '#15161a', roughness: 0.35, metalness: 0.3 }));
     hans.position.set(0, 0.68, -0.13); body.add(hans);
-    const sh = new T.Mesh(new T.CapsuleGeometry(0.1, 0.24, 3, 10).rotateZ(Math.PI / 2).scale(1, 0.8, 0.9), suitMat);
-    sh.position.set(0, 0.63, -0.16); body.add(sh);
-    const trimS = new T.Mesh(new T.CapsuleGeometry(0.102, 0.24, 3, 10).rotateZ(Math.PI / 2).scale(1, 0.25, 0.92), new T.MeshStandardMaterial({ color: lv.a1, roughness: 0.7 }));
-    trimS.position.set(0, 0.66, -0.16); body.add(trimS);
-    driver.push(helm, hans, sh, trimS); if (RB) { for (const o of driver) o.position.z += TM ? TYM_KOKPIT[lak] || 0.1 : 0.4; if (haloRB) driver.push(haloRB); }   // kokpit RB22 je víc vpředu; halo se v pohledu z kabiny skryje
+    driver.push(helm, hans, sh); if (RB) { for (const o of driver) o.position.z += TM ? TYM_KOKPIT[lak] || 0.1 : 0.4; if (haloRB) driver.push(haloRB); }   // kokpit RB22 je víc vpředu; halo se v pohledu z kabiny skryje
   }
   yield; body.userData.paintMeshes = paintMeshes; body.userData.bb0 = bb.clone();
   if (!spec.formula && lv.custom && ((lv.num && lv.num.on) || (lv.st && lv.st.length))) applyDecal('custom', { body, bb, lv, paintMeshes, texSide: (asp) => paintSideTex(spec.decal, lv, asp, false), texSideR: (asp) => paintSideTex(spec.decal, lv, asp, true), texTop: paintTopTex(spec.decal, lv) });   // vlastní lak: číslo a nálepky
@@ -15350,16 +15345,46 @@ function kabNavrch(group, ds) {
   }
 }
 const kabRukaMat = (c1, c2, tm) => { const t = rukaviceTex(c1, c2, tm); return new T.MeshStandardMaterial({ map: t.map, bumpMap: t.bm, bumpScale: 1.6, roughness: 0.78, metalness: 0 }); };
+// kombinézy týmů: [látka, pruhy, lem, manžeta, nápisy podél rukávu, barva nápisů]
+const KOMB = {
+  mclaren: ['#ff7a00', '#111214', '#ffffff', '#111214', ['McLAREN', 'Google'], '#111214'], ferrari: ['#d40a12', '#ffffff', '#f2c200', '#8f0509', ['HP', 'Shell', 'Ferrari'], '#ffffff'],
+  mercedes: ['#17191c', '#00c8b4', '#c4c9cf', '#0b0c0e', ['PETRONAS', 'INEOS'], '#ffffff'], redbull: ['#17255c', '#e10a24', '#ffc800', '#0c1434', ['ORACLE', 'Red Bull'], '#ffffff'],
+  aston: ['#035c50', '#cedc00', '#ffffff', '#02352f', ['aramco', 'Cognizant'], '#ffffff'], alpine: ['#0a4fd0', '#ff6fc4', '#ffffff', '#0a1a3c', ['BWT', 'ALPINE'], '#ffffff'],
+  williams: ['#0b2a9c', '#35b4ff', '#ffffff', '#07133f', ['ATLASSIAN', 'KOMATSU'], '#ffffff'], haas: ['#eceef0', '#e10f1f', '#111214', '#17181b', ['MoneyGram', 'HAAS'], '#111214'],
+  sauber: ['#b9bdc1', '#f21d14', '#111214', '#111214', ['Audi', 'Revolut'], '#111214'], rbulls: ['#f2f3f6', '#1637d6', '#e10a24', '#122a9c', ['VISA', 'Cash App'], '#1637d6'],
+};
+const kombTymu = (tym, lv) => KOMB[tym] || [lv.body || '#cc2222', lv.a1 || '#ffffff', '#ffffff', '#15161a', [lv.wing || ''], new T.Color(lv.body || '#cc2222').getHSL({}).l > 0.55 ? '#111214' : '#ffffff'];
+// rukáv: látka se švy a sklady, dva pruhy týmu po celé délce, mezi nimi sponzoři, u zápěstí lem a pletená manžeta (dole v obrázku)
+function rukavTex(k) {
+  const N = 1024, bump = document.createElement('canvas'); bump.width = bump.height = N; const b = bump.getContext('2d');
+  const map = canvasTex(N, N, (g) => {
+    const rn = mulberry32(5); g.fillStyle = k[0]; g.fillRect(0, 0, N, N); b.fillStyle = '#808080'; b.fillRect(0, 0, N, N);
+    for (const u of [0, 0.5]) {   // vzor je na obvodu dvakrát, ať je vidět z obou stran
+      const x = u * N; g.fillStyle = k[1]; g.fillRect(x + 28, 0, 62, N); g.fillRect(x + 392, 0, 62, N); g.fillStyle = k[2]; g.fillRect(x + 98, 0, 9, N); g.fillRect(x + 375, 0, 9, N);
+      g.save(); g.translate(x + 241, 0); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = k[5];
+      const t = k[4]; for (let q = 0; q < 3; q++) { let px = 150; g.font = `italic 900 ${px}px Arial, sans-serif`; const w = g.measureText(t[q % t.length]).width; if (w > 270) px *= 270 / w; g.font = `italic 900 ${px}px Arial, sans-serif`; g.fillText(t[q % t.length], 150 + q * 300, 0); } g.restore();
+      b.fillStyle = '#4c4c4c'; for (const e of [24, 94, 388, 458]) b.fillRect(x + e, 0, 4, N); g.fillStyle = 'rgba(0,0,0,.28)'; for (const e of [24, 94, 388, 458]) for (let y = 0; y < N; y += 14) g.fillRect(x + e, y, 3, 8);
+    }
+    // sklady látky: šikmé měkké vlny, hustší u zápěstí
+    for (let q = 0; q < 46; q++) {
+      const y = N * (1 - rn() ** 1.5 * 0.95) - 60, x = rn() * N, w = 150 + rn() * 260, h = 12 + rn() * 20, a = (rn() - 0.5) * 0.7;
+      for (const xo of [-N, 0, N]) for (const [c, dx, d] of [[g, 0, 0.17], [b, 0, 0.5]]) { c.save(); c.translate(x + xo, y); c.rotate(a); const gr = c.createLinearGradient(0, -h, 0, h); gr.addColorStop(0, `rgba(255,255,255,${d * 0.7})`); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, `rgba(0,0,0,${d})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.beginPath(); c.ellipse(dx, 0, w / 2, h, 0, 0, 7); c.fill(); c.restore(); }
+    }
+    g.fillStyle = 'rgba(0,0,0,.06)'; for (let y = 0; y < N; y += 4) g.fillRect(0, y, N, 1); g.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < N; x += 4) g.fillRect(x, 0, 1, N);
+    g.fillStyle = k[1]; g.fillRect(0, N - 128, N, 26); g.fillStyle = k[3]; g.fillRect(0, N - 102, N, 102); for (let x = 0; x < N; x += 12) { g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(x, N - 102, 5, 102); b.fillStyle = '#4a4a4a'; b.fillRect(x + 5, N - 102, 7, 102); }
+  });
+  map.anisotropy = 4; return { map, bm: new T.CanvasTexture(bump) };
+}
 // rukáv: předloktí s nařasenou látkou (délka 1 v ose y, konec y = -0.5 je u zápěstí)
 function rukavGeo(r0, r1) {
-  const g = new T.CylinderGeometry(1, 1, 1, 28, 40, true), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), t = y + 0.5, r = r0 + (r1 - r0) * Math.min(1, t * 1.6) + 0.0022 * Math.sin(t * 46 + Math.sin(a * 2 + 1) * 1.7) * (1 - t * 0.5) + 0.0016 * Math.sin(a * 3 + t * 19); p.setX(i, Math.cos(a) * r); p.setZ(i, Math.sin(a) * r); }
+  const g = new T.CylinderGeometry(1, 1, 1, 36, 56, true), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), t = y + 0.5, r = r0 + (r1 - r0) * Math.min(1, t * 1.6) + 0.0012 * Math.sin(t * 46 + Math.sin(a * 2 + 1) * 1.7) * (1 - t * 0.5) + 0.0018 * Math.sin(a * 3 + t * 13) + 0.0026 * Math.sin(t * 17 + a * 1.0) * t - (t < 0.1 ? 0.004 * (1 - t / 0.1) : 0); p.setX(i, Math.cos(a) * r); p.setZ(i, Math.sin(a) * r); }
   g.computeVertexNormals(); return g;
 }
 function kabinaStav(c3, lv) {
   const k = volantKlic(lv.team || f1Team()), V = k && KAB.v[k]; if (!V || !KAB.ruce) return false;
   const group = new T.Group(), pivot = new T.Group(), wheel = new T.Group(), R = KAB.ruce; group.visible = false; group.add(pivot); pivot.add(wheel);
-  pivot.position.set(0, -0.246, -0.72); pivot.rotation.x = -0.34; pivot.scale.setScalar(1.36);
+  pivot.position.set(0, -0.25, -0.72); pivot.rotation.x = -0.42; pivot.scale.setScalar(1.2);   // volant nízko: přes horní hranu je vidět na trať
   // volant: síť i textury jsou společné s knihovnou (při úklidu se nemažou)
   const m = V.m.clone(true); m.traverse((o) => { if (!o.isMesh) return; o.userData.sdil = true; for (const q of [].concat(o.material)) { q.userData.sdil = true; q.envMapIntensity = 1.5; if (q.transparent) Object.assign(q, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); } }); wheel.add(m);
   // displej
@@ -15369,14 +15394,22 @@ function kabinaStav(c3, lv) {
   // 15 světel otáček
   const L = new T.InstancedMesh(new T.CircleGeometry(0.0024, 14), new T.MeshBasicMaterial(), 15), M4 = new T.Matrix4(), C = new T.Color('#0a0b0d'), lz = Math.max(zz, led ? led[1][2] + 0.0008 : zz), sp = (x1 - x0) * 0.93 / 14; for (let i = 0; i < 15; i++) { L.setMatrixAt(i, M4.makeTranslation((x0 + x1) / 2 + (i - 7) * sp, ly, lz)); L.setColorAt(i, C); } wheel.add(L);
   // ruce, manžety, rukávy
-  const sv = (c) => new T.Color(c).getHSL({}).l, c1 = lv.body || '#cc2222', c2 = lv.a1 && lv.a1 !== c1 ? lv.a1 : '#ffffff', rm = kabRukaMat(c1, sv(c2) < 0.12 ? '#e8eaee' : c2, '#17181c');
+  const tymK = lv.team || f1Team(), KO = kombTymu(tymK, lv), sv = (c) => new T.Color(c).getHSL({}).l, c1 = KO[0], c2 = KO[1], rm = kabRukaMat(c1, sv(c2) < 0.12 ? '#e8eaee' : c2, '#17181c');
   const hands = [[R.L, -0.133], [R.R, 0.133]].map(([g, x]) => { const h = new T.Mesh(g, rm); h.userData.sdil = true; h.position.set(x, -0.02, -0.008); wheel.add(h); return h; });
-  const sm = new T.MeshStandardMaterial({ map: suitTex('#' + new T.Color(c1).multiplyScalar(0.8).getHexString(), sv(c2) < 0.12 ? '#e8eaee' : c2), roughness: 0.88 }), rg = rukavGeo(0.043, 0.07);
+  const rt = rukavTex(KO), sm = new T.MeshStandardMaterial({ map: rt.map, bumpMap: rt.bm, bumpScale: 2.2, roughness: 0.86 }), rg = rukavGeo(0.043, 0.064); helmaRam(KO);
   const arms = [0, 1].map(() => { const q = new T.Mesh(rg, sm); group.add(q); return q; });
   kabNavrch(group, ds);
   camera.add(group);
   Object.assign(cockpit, { group, wheel, forCar: c3, kind: 'f1', kab: { ctx: cv.getContext('2d'), cv, tex, L, t: 0, k, hands, arms, gear: car.gear, pal: [0, 0], pad: [0, 0], lit: -1 }, hands: [], arms: [], cuffs: [], leds: [], disp: null, clu: null, wheelSign: 1 });
   return true;
+}
+// pohled zevnitř helmy: tmavý polstrovaný okraj hledí a nahoře pásek v barvách týmu (vrstva pod ukazateli, nic nestojí)
+function helmaRam(k) {
+  let el = $('helmaRam'); if (!el) { el = document.createElement('div'); el.id = 'helmaRam'; el.className = 'helma-ram'; el.setAttribute('aria-hidden', 'true'); document.body.insertBefore(el, $('hud')); }
+  el.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="hrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient></defs>
+<path fill="#0b0c0f" d="M0 0H1000V170C985 66 900 30 500 24C100 30 15 66 0 170Z"/><path fill="none" stroke="#2a2d33" stroke-width="3" d="M0 168C15 66 100 31 500 25C900 31 985 66 1000 168"/>
+<path fill="${k[1]}" d="M90 0H910C860 14 700 17 500 17C300 17 140 14 90 0Z"/><path fill="url(#hrG)" d="M90 0H910C860 14 700 17 500 17C300 17 140 14 90 0Z"/>
+<path fill="#0b0c0f" d="M0 470C6 540 24 580 60 600H0ZM1000 470C994 540 976 580 940 600H1000Z"/></svg>`;
 }
 const _ka = new T.Vector3(), _kb = new T.Vector3(), _kc = new T.Color();
 function kabinaKrok(dt) {
@@ -15388,7 +15421,7 @@ function kabinaKrok(dt) {
     K.pad[i] = Math.max(0, K.pad[i] - dt * 6); K.pal[i] += (chci[i] - K.pal[i]) * Math.min(1, dt * 16);
     h.morphTargetInfluences[0] = K.pal[i]; h.morphTargetInfluences[1] = Math.sin(Math.min(1, K.pad[i]) * Math.PI);
     _ka.set(zap[0] * (i ? -1 : 1), zap[1], zap[2]); h.localToWorld(_ka); cockpit.group.worldToLocal(_ka);
-    _kb.set(i ? 0.46 : -0.46, -0.7, 0.02).sub(_ka); const l = _kb.length(), arm = K.arms[i]; _kb.divideScalar(l);
+    _kb.set(i ? 0.56 : -0.56, -0.31, -0.62).sub(_ka); const l = _kb.length(), arm = K.arms[i]; _kb.divideScalar(l);
     arm.position.copy(_ka).addScaledVector(_kb, l * 0.5 - 0.02); arm.scale.set(1, l, 1); arm.quaternion.setFromUnitVectors(_cy, _kb);
   });
   // světla otáček: zelená, červená, modrá, u řazení všechna blikají
@@ -15439,6 +15472,153 @@ function pitCas(t, cel) {
   const tm = F1_TEAMS[f1Team()] || F1_TEAMS.mclaren, hot = t >= cel - 0.001; el.style.setProperty('--tc', tm.tw || tm.body); el.hidden = false; el.classList.toggle('hotovo', hot);
   el.querySelector('small').textContent = hot ? 'ZASTÁVKA' : 'VÝMĚNA KOL'; el.querySelector('b').textContent = t.toFixed(1).replace('.', ',') + ' s';
   el.querySelectorAll('rect').forEach((q, i) => q.classList.toggle('ok', t > cel * [0.6, 0.66, 0.7, 0.63][i])); clearTimeout(pitCasT); pitCasT = setTimeout(() => { el.hidden = true; }, hot ? 2600 : 6000);
+}
+
+// ---- posádka boxů a jezdci: lidské tělo (MakeHuman, CC0) v kombinéze svého týmu, závodní helmy
+// Barvy a nápisy všech týmů jsou v jednom obrázku; barva instance nese jen číslo týmu, takže celou posádku kreslí pár dávek.
+const POS = { mat: {}, tex: null, tymy: null };
+const posTymy = () => POS.tymy || (POS.tymy = Object.keys(F1_TEAMS));
+const posIdx = (tym) => { const i = posTymy().indexOf(tym); return (i < 0 ? 0 : i) / 32; };
+const posBarva = (c, tym) => c.setRGB(posIdx(tym), 0, 0, T.LinearSRGBColorSpace);
+const posKomb = (tym) => { const t = F1_TEAMS[tym]; return kombTymu(tym, { body: t.body, a1: t.a1, wing: t.wing }); };
+// řádek týmu: hruď | záda | rameno | helma (bílá = nápis, barvu dodá shader)
+function posNapisy() {
+  if (POS.tex) return POS.tex;
+  const L = posTymy(), H = 64, t = canvasTex(1024, 1024, (g, W2, H2) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W2, H2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    L.forEach((k, i) => { const n = posKomb(k)[4], pis = (s, x, w, px) => { g.font = `italic 900 ${px}px Arial, sans-serif`; const m = g.measureText(s).width; if (m > w) g.font = `italic 900 ${px * w / m | 0}px Arial, sans-serif`; g.fillText(s, x, i * H + H / 2 + 2); }; pis(n[0], 160, 300, 58); pis(n[1] || n[0], 480, 300, 58); pis(n[2] || n[0], 736, 180, 50); pis(F1_TEAMS[k].code, 928, 170, 60); });
+  });
+  t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 4; return (POS.tex = t);
+}
+const posUni = () => {
+  const bar = [[], [], [], [], []], s = (c) => { const q = new T.Color(c); return new T.Vector3(q.r, q.g, q.b); };
+  for (const k of posTymy()) { const K = posKomb(k); [K[0], K[1], K[2], K[3], K[5]].forEach((c, i) => bar[i].push(s(c))); }
+  for (const b of bar) while (b.length < 12) b.push(new T.Vector3(0.5, 0.5, 0.5));
+  return bar;
+};
+const POS_HLAVA = `varying vec3 vB; varying vec3 vBn; flat varying int vTy; uniform vec3 uTy[60]; uniform sampler2D uNap;
+  vec3 tymC(int k) { return uTy[k * 12 + vTy]; }
+  float hrB(float d) { return smoothstep(-0.5, 0.5, d / max(fwidth(d), 1e-5)); }
+  float napis(vec2 p, vec2 s, float u0, float du) { vec2 q = p / s + 0.5; float m = step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5); return m * texture2D(uNap, vec2(u0 + q.x * du, 1.0 - (float(vTy) + 1.0 - clamp(q.y, 0.03, 0.97)) / 16.0)).r; }
+  float n1B(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(i + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(i + 1.0, vec2(12.99, 78.23)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }`;
+function posShader(m, klic, barva, relief) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uTy = { value: posUni().flat() }; s.uniforms.uNap = { value: posNapisy() };
+    s.vertexShader = 'attribute vec3 aB; attribute vec3 aBn; varying vec3 vB; varying vec3 vBn; flat varying int vTy;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = aB; vBn = aBn;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vTy = int(instanceColor.r * 32.0 + 0.5);\n#else\n vTy = 0;\n#endif');
+    s.fragmentShader = POS_HLAVA + '\n' + s.fragmentShader.replace('#include <color_fragment>', barva).replace('#include <normal_fragment_maps>', relief ? `#include <normal_fragment_maps>\n { float hB; ${relief}\n vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec3 gr = sign(dt) * (dFdx(hB) * r1 + dFdy(hB) * r2); normal = normalize(abs(dt) * normal - gr); }` : '#include <normal_fragment_maps>');
+  };
+  m.userData.sdil = true; m.customProgramCacheKey = () => klic; return m;
+}
+// kombinéza: tělo v barvě týmu, boky, vnější strana rukávů a nohavic v druhé barvě s tenkým lemem, zip, opasek, nášivky, chrániče kolen, sklady
+const posKombMat = () => POS.mat.k || (POS.mat.k = bounceLight(posShader(new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 }), 'posKomb', `
+  { vec3 n = normalize(vBn), c = tymC(0); float ax = abs(vB.x), ruk = step(0.235, ax) * step(1.2, vB.y), noh = step(vB.y, 0.93) * (1.0 - ruk), tr = (1.0 - ruk) * (1.0 - noh);
+    float pr = ruk * n.y + noh * n.x * sign(vB.x) + tr * abs(n.x) * step(vB.y, 1.36), a = 0.62 + tr * 0.16;
+    c = mix(c, tymC(2), hrB(pr - a + 0.13)); c = mix(c, tymC(0), hrB(pr - a + 0.05)); c = mix(c, tymC(1), hrB(pr - a));
+    c = mix(c, tymC(1), tr * hrB(vB.y - 1.425 + ax * 0.12) * step(ax, 0.24)); c = mix(c, tymC(2), tr * hrB(0.004 - abs(vB.y - 1.42 + ax * 0.12)));
+    float zad = step(n.z, 0.0), pred = 1.0 - zad, sx = vB.x * (zad > 0.5 ? -1.0 : 1.0);
+    c = mix(c, tymC(4), tr * pred * napis(vec2(sx, vB.y - 1.33), vec2(0.27, 0.075), 0.01, 0.293));
+    c = mix(c, tymC(4), tr * zad * napis(vec2(sx, vB.y - 1.33), vec2(0.30, 0.085), 0.322, 0.293));
+    c = mix(c, tymC(4), tr * pred * napis(vec2(sx - 0.075, vB.y - 1.225), vec2(0.105, 0.034), 0.63, 0.18)); c = mix(c, tymC(4), tr * pred * napis(vec2(sx + 0.075, vB.y - 1.225), vec2(0.105, 0.034), 0.322, 0.293));
+    c = mix(c, tymC(4), ruk * step(0.35, n.y) * napis(vec2((ax - 0.345) * sign(vB.x), (vB.z - 0.02) * -1.0), vec2(0.13, 0.05), 0.63, 0.18));
+    c = mix(c, tymC(4), noh * step(0.35, n.z) * napis(vec2((ax - 0.13) * sign(vB.x), vB.y - 0.72), vec2(0.12, 0.04), 0.322, 0.293));
+    c = mix(c, c * 0.35, tr * pred * hrB(0.0035 - ax)); c = mix(c, tymC(3), hrB(0.02 - abs(vB.y - 0.99)) * (1.0 - ruk)); c = mix(c, vec3(0.75), hrB(0.02 - abs(vB.y - 0.99)) * pred * hrB(0.024 - ax) * (1.0 - ruk));
+    c = mix(c, tymC(3), ruk * hrB(ax - 0.672)); c = mix(c, tymC(3), noh * hrB(0.135 - vB.y)); c = mix(c, tymC(3), hrB(vB.y - 1.485) * (1.0 - ruk));
+    float kol = noh * step(0.2, n.z) * hrB(0.075 - length(vec2((ax - 0.152) * 1.25, (vB.y - 0.52) * 0.75))); c = mix(c, tymC(3), kol);
+    c *= 0.9 + 0.1 * n1B(vec2(vB.x * 60.0, vB.y * 60.0 + vB.z * 50.0)); diffuseColor.rgb = c; }`,
+  `float ax = abs(vB.x), ruk = step(0.235, ax) * step(1.2, vB.y), noh = step(vB.y, 0.93) * (1.0 - ruk); vec2 p = ruk > 0.5 ? vec2(ax * 34.0, vB.z * 13.0 + vB.y * 9.0) : vec2(vB.y * 30.0 + vB.x * 9.0, vB.x * 9.0 + vB.z * 11.0);
+   float kl = ruk > 0.5 ? exp(-pow((ax - 0.44) / 0.07, 2.0)) + 0.8 * smoothstep(0.55, 0.68, ax) : noh > 0.5 ? exp(-pow((vB.y - 0.5) / 0.08, 2.0)) + smoothstep(0.32, 0.14, vB.y) + 0.8 * smoothstep(0.8, 0.92, vB.y) : 0.55 * smoothstep(1.2, 1.0, vB.y) + 0.35;
+   float r = n1B(p) * 0.65 + n1B(p * 2.1 + 7.0) * 0.35; hB = (1.0 - abs(r * 2.0 - 1.0)) * 0.009 * clamp(kl, 0.12, 1.0);`), 'posKomb', 0.2));
+// rukavice, boty, kukla a opasek
+const posTmavaMat = () => POS.mat.t || (POS.mat.t = posShader(new T.MeshStandardMaterial({ color: '#17181b', roughness: 0.66 }), 'posTma', `
+  { vec3 c = vec3(0.022); float ax = abs(vB.x); vec3 n = normalize(vBn); if (vB.y < 0.3) { c = mix(c, tymC(1), hrB(0.012 - abs(vB.y - 0.062)) * 0.9); c = mix(c, vec3(0.3), hrB(0.018 - vB.y)); } else if (ax > 0.6) { c = mix(c, tymC(1), hrB(n.y - 0.6) * hrB(0.79 - ax)); c = mix(c, vec3(0.02), hrB(0.004 - abs(ax - 0.735))); } diffuseColor.rgb = c; }`, null));
+// závodní helma podle skutečných tvarů (Bell / Schuberth): bočním profilem jsou poloměry po 15° od nosu přes temeno k týlu a zpět přes bradu
+const HELMA_R = [0.1465, 0.1485, 0.1475, 0.1445, 0.1405, 0.1385, 0.1385, 0.1405, 0.1445, 0.1495, 0.1535, 0.1555, 0.1555, 0.153, 0.149, 0.146, 0.147, 0.15, 0.152, 0.156, 0.163, 0.1705, 0.1665, 0.1535];
+const HELMA_W = [0.1235, 0.1235, 0.1225, 0.1205, 0.119, 0.1185, 0.1185, 0.119, 0.1205, 0.122, 0.1235, 0.1235, 0.1225, 0.12, 0.1165, 0.115, 0.115, 0.1155, 0.116, 0.1165, 0.1175, 0.1185, 0.12, 0.1225];
+const _hp = new T.Vector3(), hSm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function helmaBod(x, y, z, od = 0) {   // směr ze středu → bod na skořepině posunutý o od
+  const th = (Math.atan2(y, z) / Math.PI * 12 + 24) % 24, k = th | 0, f = th - k, cr = (A) => { const a = A[(k + 23) % 24], b = A[k], c = A[(k + 1) % 24], d = A[(k + 2) % 24]; return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); };
+  const l = Math.hypot(x, y, z) || 1, sg = Math.hypot(y, z) / l, sx = Math.abs(x) / l, n = 2.25, R = cr(HELMA_R), W = cr(HELMA_W); let r = ((sg / R) ** n + (sx / W) ** n) ** (-1 / n);
+  const st = th * 15, bx = sx * r;
+  r += 0.0045 * hSm(50, 80, st) * (1 - hSm(140, 160, st)) * Math.exp(-(((bx - 0.043) / 0.011) ** 2));                              // dva hřebeny přes temeno
+  r += 0.015 * hSm(118, 146, st) * (1 - hSm(149, 156, st)) * (1 - hSm(0.074, 0.092, bx));                                        // zadní spoiler
+  r += 0.004 * hSm(318, 326, st) * (1 - hSm(338, 346, st)) * (1 - hSm(0.05, 0.1, bx));                                         // hrana brady
+  r -= 0.0035 * hSm(196, 204, st) * (1 - hSm(212, 222, st));                                                                         // zářez nad krkem
+  r += od; const q = r / l; return _hp.set(x * q, Math.max(y * q, -0.132 - Math.max(0, z * q) * 0.05), z * q);
+}
+function helmaTvar(g, od = 0) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = helmaBod(p.getX(i), p.getY(i), p.getZ(i), od); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
+// kus povrchu helmy: azimut a0…a1, výška e0(t)…e1(t) ve stupních (t = -1…1 napříč), nadzvednutý o od, okraj se svažuje ke skořepině
+function helmaKus(a0, a1, e0, e1, od, na = 24, ne = 6, okraj = 0) {
+  const P = [], I = [], U = []; for (let j = 0; j <= ne; j++) for (let i = 0; i <= na; i++) { const t = i / na * 2 - 1, a = (a0 + (a1 - a0) * i / na) * Math.PI / 180, lo = e0(t), hi = e1(t), e = (lo + (hi - lo) * j / ne) * Math.PI / 180, v = helmaBod(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a), okraj && (!i || !j || i === na || j === ne) ? okraj : od); P.push(v.x, v.y, v.z); U.push(i / na, j / ne); if (i < na && j < ne) { const o = j * (na + 1) + i; I.push(o, o + 1, o + na + 1, o + 1, o + na + 2, o + na + 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+const HLED = { d: (t) => -17 + 13 * Math.abs(t) ** 2.4, h: (t) => 31 - 15 * Math.abs(t) ** 2.6 };   // spodní a horní hrana hledí se k čepu sbíhají
+const helmaHledi = () => helmaKus(-86, 86, HLED.d, (t) => HLED.h(t) - 8, 0.0052, 28, 7, 0.0032);
+// díly helmy: [geometrie, druh] – 1 černá, 2 barva týmu, 3 pásek na hledí s nápisem, 4 kov
+function helmaDily(jemne) {
+  const L = [[helmaKus(-91, 91, (t) => HLED.d(t) - 2.6, (t) => HLED.h(t) + 2.2, 0.0024, jemne ? 40 : 26, jemne ? 8 : 5, 0.0004), 1], [helmaKus(-80, 80, (t) => HLED.h(t) - 9, HLED.h, 0.0058, 24, 2, 0.0036), 3]];
+  const c = (v) => () => v; for (const s of [-1, 1]) {
+    const k = (a, b, e0, e1, od, dr, na = 4, ne = 2) => L.push([s > 0 ? helmaKus(a, b, c(e0), c(e1), od, na, ne, od - 0.0014) : helmaKus(-b, -a, c(e0), c(e1), od, na, ne, od - 0.0014), dr]);
+    k(3, 19, -34, -28, 0.0062, 1); k(26, 44, -33, -27, 0.0022, 1); k(9, 21, 47, 53, 0.0048, 1); k(148, 166, 14, 20, 0.0022, 1);   // vstupy na bradě, na čele a výdechy vzadu
+    const v = helmaBod(s, 0.075, 0.02, 0); L.push([new T.CylinderGeometry(0.0155, 0.018, 0.0085, 18).rotateZ(-s * Math.PI / 2).translate(v.x + s * 0.0035, v.y, v.z), 4], [new T.CylinderGeometry(0.0065, 0.0065, 0.0105, 6).rotateZ(-s * Math.PI / 2).translate(v.x + s * 0.0042, v.y, v.z), 1]);
+  }
+  const P = [], I = [], N2 = jemne ? 44 : 30, M = 6; for (let i = 0; i <= N2; i++) { const a = i / N2 * Math.PI * 2, v = helmaBod(Math.sin(a), -1.02, Math.cos(a) * 1.12, 0).clone(), rr = Math.hypot(v.x, v.z) || 1; for (let j = 0; j <= M; j++) { const b = j / M * Math.PI * 2, q = 1 + Math.cos(b) * 0.0085 / rr; P.push(v.x * q, v.y + Math.sin(b) * 0.0085, v.z * q); if (i < N2 && j < M) { const o = i * (M + 1) + j; I.push(o, o + M + 1, o + 1, o + 1, o + M + 1, o + M + 2); } } }
+  const lem = new T.BufferGeometry(); lem.setAttribute('position', new T.Float32BufferAttribute(P, 3)); lem.setIndex(I); lem.computeVertexNormals(); L.push([lem, 1]); return L;
+}
+function helmaGeo(hx, hy, hz) {
+  const L = [[helmaTvar(new T.SphereGeometry(1, 44, 34)), 0], ...helmaDily()];
+  const P = [], N = [], B = [], K = [], I = []; for (const [g, k] of L) { const p = g.attributes.position, n = g.attributes.normal, o = P.length / 3; for (let i = 0; i < p.count; i++) { P.push(p.getX(i) + hx, p.getY(i) + hy, p.getZ(i) + hz); N.push(n.getX(i), n.getY(i), n.getZ(i)); B.push(p.getX(i), p.getY(i), p.getZ(i)); K.push(k, 0, 0); } for (const i of g.index.array) I.push(o + i); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aB', new T.Float32BufferAttribute(B, 3)); g.setAttribute('aBn', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeBoundingSphere(); return g;
+}
+// kresba helmy: barva týmu, přes temeno klín v druhé barvě, od hledí dozadu šikmé pruhy rozpadlé do puntíků, tenké linky, nápisy
+const posHelmaMat = () => POS.mat.h || (POS.mat.h = posShader(new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.16, metalness: 0.12, envMapIntensity: 1.35 }), 'posHelma', `
+  { vec3 c = tymC(0); float ax = abs(vB.x), dr = vBn.x;
+    if (dr > 0.5) { c = dr < 1.5 ? vec3(0.014) : dr < 2.5 ? tymC(1) : dr < 3.5 ? tymC(1) : vec3(0.42);
+      if (dr > 2.5 && dr < 3.5) { float l = dot(tymC(1), vec3(0.3, 0.6, 0.1)); c = mix(c, l > 0.3 ? vec3(0.01) : vec3(0.95), step(0.0, vB.z) * napis(vec2(vB.x, vB.y - 0.0645), vec2(0.105, 0.017), 0.01, 0.293)); } }
+    else { float th = atan(vB.y, vB.z), zad = -vB.z;   // th: 0 vpředu, 1.57 temeno, 3.14 týl
+      float kl = 0.012 * step(th, 2.9) - 0.01 * step(2.9, th) + 0.05 * smoothstep(0.7, 2.2, th) * step(0.0, th) * step(th, 2.9); float tem = hrB(kl - ax) * step(0.5, th);
+      c = mix(c, tymC(2), hrB(kl + 0.0035 - ax) * step(0.5, th)); c = mix(c, tymC(1), tem); c = mix(c, tymC(0), hrB(kl - 0.011 - ax) * hrB(ax - kl + 0.0145) * step(0.5, th));
+      float s = vB.y * 0.93 + zad * 0.36, u = zad + 0.03, bok = 1.0 - tem;   // šikmé pruhy od čepu hledí dozadu
+      vec2 pq = vec2(zad, s) / 0.0072; pq.x += 0.5 * mod(floor(pq.y), 2.0); float pt = length(fract(pq) - 0.5), roz = smoothstep(0.02, 0.135, u);
+      float p1 = hrB(0.013 - abs(s - 0.052)) * step(0.0, u), p2 = hrB(0.0045 - abs(s - 0.030)) * step(0.0, u); c = mix(c, tymC(1), bok * p1 * hrB(0.78 - roz * 0.6 - pt)); c = mix(c, tymC(2), bok * p2);
+      float d = -0.066 + zad * 0.22 + 0.02 * smoothstep(0.05, 0.16, vB.z); c = mix(c, tymC(1), hrB(d - vB.y)); c = mix(c, tymC(2), hrB(0.0022 - abs(vB.y - d - 0.0045)));
+      c = mix(c, tymC(4), step(0.07, ax) * napis(vec2((zad - 0.062) * sign(vB.x), vB.y + 0.012), vec2(0.082, 0.034), 0.82, 0.17));
+      c = mix(c, tymC(4), step(0.05, zad) * napis(vec2(-vB.x, vB.y + 0.018), vec2(0.135, 0.032), 0.01, 0.293));
+    }
+    diffuseColor.rgb = c; }`, null));
+// hledí: tmavé zrcadlo, k okrajům přechází z modré do zlaté
+const posHlediMat = () => { if (POS.mat.v) return POS.mat.v; const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.06, metalness: 0.92, envMapIntensity: 1.7 }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float hv = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.rgb = mix(mix(vec3(0.03, 0.05, 0.09), vec3(0.08, 0.2, 0.5), smoothstep(0.1, 0.5, hv)), vec3(0.85, 0.42, 0.12), smoothstep(0.5, 0.92, hv)); }'); }; m.customProgramCacheKey = () => 'posHledi2'; m.userData.sdil = true; return (POS.mat.v = m); };
+
+// ostrý bok pneumatik formule: tmavý prstenec s nápisy PIRELLI a P ZERO těsně nad gumou, jedna textura pro všechna auta, barvu směsi dá materiál
+function bokPneuTex() {
+  if (POS.pneu) return POS.pneu; const W2 = 4096, H2 = 256;
+  const t = canvasTex(W2, H2, (g) => {
+    g.fillStyle = '#1c1c1e'; g.fillRect(0, 0, W2, H2); const v = g.createLinearGradient(0, 0, 0, H2); v.addColorStop(0, 'rgba(0,0,0,.35)'); v.addColorStop(0.12, 'rgba(255,255,255,.04)'); v.addColorStop(0.9, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W2, H2);
+    g.fillStyle = 'rgba(0,0,0,.35)'; for (const y of [22, 226]) g.fillRect(0, y, W2, 4);
+    g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+    const pis = (s, x, sir, px, styl) => { g.save(); g.font = `${styl} 900 ${px}px Arial Black, Arial, sans-serif`; const w = g.measureText(s).width; g.translate(x, 124); g.scale(sir / w, 1); g.textAlign = 'center'; g.fillText(s, 0, 4); g.restore(); };
+    // PIRELLI nahoře (střed 0 = šev), P ZERO dole, mezi nimi dva silné pruhy
+    for (const x of [0, W2]) pis('PIRELLI', x, 560, 132, 'normal'); pis('P ZERO', W2 / 2, 640, 138, 'italic');
+    for (const [a, b] of [[400, 1600], [2496, 3696]]) { g.beginPath(); g.moveTo(a + 26, 92); g.lineTo(b, 92); g.lineTo(b - 26, 156); g.lineTo(a, 156); g.closePath(); g.fill(); }
+    g.fillStyle = '#3a3a3d'; g.font = '700 26px Arial, sans-serif'; g.textAlign = 'center'; for (const x of [1000, 3096]) g.fillText('FORMULA 1  ·  18"  ·  TUBELESS', x, 200);
+  });
+  t.wrapS = T.RepeatWrapping; t.anisotropy = Math.min(8, MAX_ANISO); return (POS.pneu = t);
+}
+const bokPneuMat = () => { const t = bokPneuTex(), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, color: '#e8102a', emissive: '#e8102a', emissiveIntensity: 0.22, roughness: 0.62 }); m.name = 'BOK_PNEU'; m.userData.sdil = true; return m; };
+// prstenec kopíruje bok konkrétní pneumatiky (nejširší místo pro každý poloměr); střed c, osa x
+const bokPneuG = new Map();
+function bokPneuGeo(tire, inv, klic) {
+  if (bokPneuG.has(klic)) return bokPneuG.get(klic);
+  tire.updateWorldMatrix(true, false); const M = new T.Matrix4().multiplyMatrices(inv, tire.matrixWorld), p = tire.geometry.attributes.position, ix = tire.geometry.index, v = new T.Vector3(), b = new T.Box3(), Q = [];
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); Q.push(v.x, v.y, v.z); b.expandByPoint(v); }
+  const c = b.getCenter(new T.Vector3()), R = (b.max.y - b.min.y) / 2, r0 = R * 0.69, r1 = R * 0.935, K = 6, ob = [1, -1].map(() => new Float32Array(K + 1));
+  const n = ix ? ix.count : p.count; for (let t = 0; t < n; t += 3) for (let e = 0; e < 3; e++) { const a = (ix ? ix.getX(t + e) : t + e) * 3, d = (ix ? ix.getX(t + (e + 1) % 3) : t + (e + 1) % 3) * 3; for (let q = 0; q <= 6; q++) { const f = q / 6, x = Q[a] + (Q[d] - Q[a]) * f - c.x, r = Math.hypot(Q[a + 1] + (Q[d + 1] - Q[a + 1]) * f - c.y, Q[a + 2] + (Q[d + 2] - Q[a + 2]) * f - c.z), k = Math.round((r - r0) / (r1 - r0) * K); if (k < 0 || k > K) continue; const s = x > 0 ? 0 : 1; if (Math.abs(x) > ob[s][k]) ob[s][k] = Math.abs(x); } }
+  const P = [], N = [], U = [], I = [], S = 60; for (const s of [0, 1]) { const sg = s ? -1 : 1, o0 = P.length / 3, X = ob[s]; for (let k = 1; k <= K; k++) if (!X[k]) X[k] = X[k - 1]; for (let k = K; k--;) if (!X[k]) X[k] = X[k + 1];
+    for (let k = 0; k <= K; k++) { const r = r0 + (r1 - r0) * k / K, x = X[k] + (k === 0 || k === K ? 0.0004 : 0.0032), sk = (X[Math.max(0, k - 1)] - X[Math.min(K, k + 1)]) / ((r1 - r0) / K * 2), l = Math.hypot(1, sk);
+      for (let i = 0; i <= S; i++) { const a = i / S * Math.PI * 2, y = Math.cos(a), z = -Math.sin(a) * sg; P.push(c.x + sg * x, c.y + y * r, c.z + z * r); N.push(sg / l, y * sk / l, z * sk / l); U.push(i / S, k / K); if (i < S && k < K) { const o = o0 + k * (S + 1) + i, w = o + S + 1; I.push(o, o + 1, w, o + 1, w + 1, w); } } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeBoundingSphere();
+  // strana trojúhelníků podle normály
+  { const A = new T.Vector3().fromArray(P, I[0] * 3), B = new T.Vector3().fromArray(P, I[1] * 3).sub(A), C = new T.Vector3().fromArray(P, I[2] * 3).sub(A); if (B.cross(C).x * N[0] < 0) for (let i = 0; i < I.length; i += 3) { const q = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = q; } g.setIndex(I); }
+  bokPneuG.set(klic, g); return g;
 }
 
 // ---- skutečné kabiny rallyových aut (assets/cars/salon_*.json z tools/interiery.mjs): palubní deska, sedadla, dveře, strop i volant
@@ -15506,8 +15686,9 @@ function salonBuild(c3, group, S, M, oko, lv, add) {
   const sw = new T.Group(), wheel = new T.Group(); sw.rotation.order = 'YXZ'; sw.rotation.set(-u.sklon, Math.PI, 0); sw.position.fromArray(u.vol); sw.add(wheel); G2.add(sw);
   for (const { v, c, g } of M.l) { const m = new T.Mesh(g, mats[c] = mats[c] || salonMat(c, S, lv)); m.userData.sdil = true; (v ? wheel : G2).add(m); }
   // živé budíky: otáčkoměr s ručičkou, vlevo rychlost, vpravo převod (u CarConceptu jeden displej)
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = F ? 176 : 128; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-  const pl = add(new T.PlaneGeometry(F ? 0.335 : 0.33, F ? 0.115 : 0.082), new T.MeshBasicMaterial({ map: tex, transparent: true }), ...(F ? [0.343, 0.8, 0.652] : [0.001, 0.772, 1.045]), G2); pl.rotation.order = 'YXZ'; pl.rotation.set(F ? -0.2 : -0.32, Math.PI, 0); pl.renderOrder = 2;
+  // rozměry podle modelu (změřeno z místa očí): Ferrari kruh Ø 11 cm a dvě okna, CarConcept lichoběžník
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = F ? 406 : 250; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const pl = add(new T.PlaneGeometry(F ? 0.346 : 0.4, F ? 0.137 : 0.0977), new T.MeshBasicMaterial({ map: tex, transparent: true }), ...(F ? [0.344, 0.8135, 0.652] : [-0.011, 0.758, 1.0445]), G2); pl.rotation.order = 'YXZ'; pl.rotation.set(F ? 0 : -0.32, Math.PI, 0); pl.renderOrder = 2;
   cockpit.clu = { ctx: cv.getContext('2d'), tex, t: 0, salon: S };
   const zrM = addShine(new T.MeshStandardMaterial({ color: '#9fb2c6', roughness: 0.08, metalness: 1 }), 'int-mirror', { gloss: 1.5 });
   // strop nad hlavou a zadní stěna (Ferrari je kabriolet, CarConcept má jen sklo)
@@ -15535,19 +15716,27 @@ function salonSkryj(c3, on) {
   const jdi = (o) => { if (ne.has(o)) return; if (o.isMesh && o.material !== SKRYTE) { KSAL.skryte.push([o, o.material]); o.material = SKRYTE; } for (const c of o.children) jdi(c); }; jdi(c3.root);
 }
 function salonBudiky(K) {
-  const g = K.ctx, W2 = 512, H2 = g.canvas.height, S = K.salon, v = Math.round(Math.abs(car.vf) * 3.6), ot = clamp(car.rpm / 8000, 0, 1), st = car.gear < 0 ? 'R' : car.vf < 1 && car.gear <= 1 ? 'N' : String(car.gear);
+  const g = K.ctx, W2 = 1024, H2 = g.canvas.height, S = K.salon, v = Math.round(Math.abs(car.vf) * 3.6), ot = clamp(car.rpm / 8000, 0, 1), st = car.gear < 0 ? 'R' : car.vf < 1 && car.gear <= 1 ? 'N' : String(car.gear);
+  const t = (s, x, y, px, c, w = 800) => { g.fillStyle = c; g.font = `${w} ${px}px Arial, sans-serif`; g.fillText(s, x, y); };
   g.clearRect(0, 0, W2, H2); g.textAlign = 'center'; g.textBaseline = 'middle';
   if (S.k === 'ferrari') {
-    for (const [x, a, b] of [[74, String(v), 'km/h'], [438, st, 'převod']]) { g.fillStyle = '#07090c'; g.beginPath(); g.roundRect(x - 70, 26, 140, 118, 14); g.fill(); g.strokeStyle = '#30363f'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#f4f7fb'; g.font = '800 58px Arial, sans-serif'; g.fillText(a, x, 80); g.fillStyle = '#8d99a8'; g.font = '700 18px Arial, sans-serif'; g.fillText(b, x, 124); }
-    const cx = 256, cy = 88, R = 84, tm = new T.Color(S.hod).getHSL({}).l > 0.6 || S.hod === '#f0c21c' ? '#15161a' : '#ffffff';
-    g.fillStyle = '#0a0b0d'; g.beginPath(); g.arc(cx, cy, R + 3, 0, 7); g.fill(); g.fillStyle = S.hod; g.beginPath(); g.arc(cx, cy, R - 3, 0, 7); g.fill();
-    for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.75 + i / 16 * 1.5), r0 = i % 2 ? R - 14 : R - 20; g.strokeStyle = i > 13 ? '#d01414' : tm; g.lineWidth = i % 2 ? 2 : 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * (R - 7), cy + Math.sin(a) * (R - 7)); g.stroke(); if (!(i % 2)) { g.fillStyle = tm; g.font = '800 17px Arial, sans-serif'; g.fillText(String(i / 2), cx + Math.cos(a) * (R - 32), cy + Math.sin(a) * (R - 32)); } }
-    g.fillStyle = tm; g.font = '900 30px Arial, sans-serif'; g.fillText(st, cx, cy + 40);
-    const a = Math.PI * (0.75 + ot * 1.5); g.strokeStyle = '#e01818'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - Math.cos(a) * 14, cy - Math.sin(a) * 14); g.lineTo(cx + Math.cos(a) * (R - 16), cy + Math.sin(a) * (R - 16)); g.stroke(); g.fillStyle = '#17181b'; g.beginPath(); g.arc(cx, cy, 11, 0, 7); g.fill();
+    // dvě obrazovky přesně v oknech desky
+    for (const [x, a, b, h] of [[136, String(v), 'km/h', clamp(v / 240, 0, 1)], [888, st, 'převod', ot]]) {
+      const gr = g.createLinearGradient(0, 166, 0, 398); gr.addColorStop(0, '#10151d'); gr.addColorStop(1, '#05070a'); g.fillStyle = gr; g.beginPath(); g.roundRect(x - 132, 166, 264, 232, 12); g.fill(); g.strokeStyle = '#2b323c'; g.lineWidth = 3; g.stroke();
+      const xt = x + (x < 512 ? 52 : -52); t(a, xt, 262, a.length > 2 ? 88 : 116, '#f4f7fb'); t(b, xt, 340, 32, '#8d99a8', 700); g.fillStyle = '#232932'; g.fillRect(x - 100, 370, 200, 10); g.fillStyle = h > 0.88 ? '#ff3a28' : S.hod === '#f2f2f5' || S.hod === '#e9ecef' ? '#8fc0ff' : S.hod; g.fillRect(x - 100, 370, 200 * h, 10);
+    }
+    const cx = 512, cy = 184, R = 168, tm = new T.Color(S.hod).getHSL({}).l > 0.6 || S.hod === '#f0c21c' ? '#15161a' : '#ffffff';
+    g.fillStyle = '#0a0b0d'; g.beginPath(); g.arc(cx, cy, 183, 0, 7); g.fill(); g.fillStyle = S.hod; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    const gr = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    g.strokeStyle = '#d01414'; g.lineWidth = 9; g.beginPath(); g.arc(cx, cy, R - 9, Math.PI * (0.75 + 13.5 / 16 * 1.5), Math.PI * 2.25); g.stroke();
+    for (let i = 0; i <= 32; i++) { const a = Math.PI * (0.75 + i / 32 * 1.5), h = i % 4 === 0, r0 = R - (h ? 34 : i % 2 ? 18 : 25), q = [Math.cos(a), Math.sin(a)]; g.strokeStyle = i > 27 ? '#d01414' : tm; g.lineWidth = h ? 7 : 3; g.beginPath(); g.moveTo(cx + q[0] * r0, cy + q[1] * r0); g.lineTo(cx + q[0] * (R - 7), cy + q[1] * (R - 7)); g.stroke(); if (h) t(String(i / 4), cx + q[0] * (R - 56), cy + q[1] * (R - 56), 34, tm); }
+    t('×1000 ot/min', cx, cy - 46, 17, tm, 700); t(st, cx, cy + 74, 58, tm, 900);
+    const a = Math.PI * (0.75 + ot * 1.5); g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.strokeStyle = '#e01818'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - Math.cos(a) * 28, cy - Math.sin(a) * 28); g.lineTo(cx + Math.cos(a) * (R - 26), cy + Math.sin(a) * (R - 26)); g.stroke(); g.restore(); g.fillStyle = '#17181b'; g.beginPath(); g.arc(cx, cy, 21, 0, 7); g.fill(); g.fillStyle = '#3a3d43'; g.beginPath(); g.arc(cx, cy, 12, 0, 7); g.fill();
   } else {
-    g.fillStyle = '#07080b'; g.beginPath(); g.roundRect(2, 2, W2 - 4, H2 - 4, 16); g.fill();
-    for (let i = 0; i < 30; i++) { g.fillStyle = i / 30 < ot ? (i > 24 ? '#ff3324' : S.hod) : '#22262d'; g.fillRect(20 + i * 16, 14, 11, 18 + i * 0.6); }
-    g.fillStyle = S.hod; g.font = '900 72px Arial, sans-serif'; g.fillText(st, W2 / 2, 88); g.fillStyle = '#ffffff'; g.font = '800 46px Arial, sans-serif'; g.fillText(String(v), 110, 82); g.fillStyle = '#8d99a8'; g.font = '700 17px Arial, sans-serif'; g.fillText('km/h', 110, 113); g.fillText('ot/min', 402, 113); g.fillStyle = '#ffffff'; g.font = '800 38px Arial, sans-serif'; g.fillText(String(Math.round(car.rpm / 50) * 50), 402, 82);
+    // obrazovka má tvar rámečku: nahoře užší, dole širší
+    g.fillStyle = '#06080b'; g.beginPath(); g.moveTo(186, 0); g.lineTo(838, 0); g.lineTo(1006, 236); g.lineTo(996, 250); g.lineTo(28, 250); g.lineTo(18, 236); g.closePath(); g.fill();
+    for (let i = 0; i < 30; i++) { g.fillStyle = i / 30 < ot ? (i > 24 ? '#ff3324' : S.hod) : '#22262d'; g.beginPath(); g.roundRect(214 + i * 20, 18, 14, 34, 3); g.fill(); }
+    t(st, 512, 150, 150, S.hod, 900); t(String(v), 262, 146, 92, '#ffffff'); t('km/h', 262, 212, 28, '#8d99a8', 700); t(String(Math.round(car.rpm / 50) * 50), 768, 146, 76, '#ffffff'); t('ot/min', 768, 212, 28, '#8d99a8', 700);
   }
   K.tex.needsUpdate = true;
 }
@@ -15808,8 +15997,10 @@ function interiorBuild(c3) {
   }
   // lidské ruce: kůže, hřbet s klouby, čtyři prsty se třemi články kolem věnce, palec; rukáv bundy
   const skin = new T.MeshPhysicalMaterial({ color: '#d29a7c', roughness: 0.58, sheen: 0.6, sheenColor: new T.Color('#ffc2a8'), sheenRoughness: 0.5 });
-  const sleeve = new T.MeshStandardMaterial({ color: '#273041', roughness: 0.85 });
-  const cuffM = new T.MeshStandardMaterial({ color: '#1a2130', roughness: 0.8 });
+  // rukávy závodní kombinézy: tmavá látka se sklady, pruhy v barvě auta a nápisy
+  const rkB = new T.Color(lv.body || '#c33').getHSL({}).l < 0.1 ? lv.a1 || '#c8ccd2' : lv.body || '#cc3333', rt = rukavTex(['#1d2330', rkB, '#f2f4f7', '#101319', ['RALLY', 'SPRINT'], '#ffffff']);
+  const sleeve = new T.MeshStandardMaterial({ map: rt.map, bumpMap: rt.bm, bumpScale: 2, roughness: 0.86 });
+  const cuffM = new T.MeshStandardMaterial({ color: '#12151b', roughness: 0.8 });
   const tube = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 20, r, 12, false);
   cockpit.hands = [];
   // skutečné ruce v rukavicích (stejné jako ve formuli), sevřené „za deset dvě“
@@ -16152,7 +16343,7 @@ const AX = { X: new T.Vector3(1, 0, 0), Y: new T.Vector3(0, 1, 0), Z: new T.Vect
 // částí těla; každá kost se natočí tak, aby mířila do svého směru (dětské kosti se s ní otočí). Vrcholy se pak
 // přepočítají podle vah kostí (jako SkinnedMesh, ale jednou) a postava se rozdělí na kombinézu, pruhy v druhé
 // barvě týmu (ramena, lampasy) a tmavé rukavice, boty a pásek; hlava zmizí pod helmou.
-let CREW_SRC = "data/mechanici.js?v=bfaff39b", BOXY_SRC = "data/boxy.js?v=02786b58";
+let CREW_SRC = "data/mechanici.js?v=b6c08ac3", BOXY_SRC = "data/boxy.js?v=02786b58";
 const CREW_SCALE = 0.98;
 const CREW_POSES = {
   // stojí, ruce před sebou (nářadí, pneumatika, zvedák)
@@ -16210,17 +16401,18 @@ function crewPose(name) {
     else if (/^(Left|Right)UpLeg$/.test(bn) && Math.abs(v.x) - Math.abs(legX[bn[0]]) > 0.05) z = 1;  // lampas na boku stehen
     else if (/^(Left|Right)ForeArm$/.test(bn) && Math.abs(v.x) > Math.abs(bind[J.joints.findIndex((j) => j.name === bn)].x) + 0.2) z = 1; // manžeta
     else if ((bn === 'Hips' || bn === 'Spine') && Math.abs(v.y - (hipY + 0.075)) < 0.024) z = 2;     // pásek v pase
-    zone[i] = z;
+    zone[i] = m.zona ? m.zona[i] : z;
   }
-  const g = new T.BufferGeometry(), zakl = new Float32Array(nv * 3);
-  for (let i = 0; i < nv * 3; i++) zakl[i] = m.pos[i] * m.q * S;   // poloha v základní póze (nášivky kombinézy)
+  const g = new T.BufferGeometry(), zakl = new Float32Array(nv * 3), zk = m.zak || m.pos;
+  for (let i = 0; i < nv * 3; i++) zakl[i] = zk[i] * m.q;   // poloha v základní póze (nášivky kombinézy)
   const aB = new T.BufferAttribute(zakl, 3);
   g.setAttribute('position', new T.BufferAttribute(pos, 3));
   g.setIndex(m.index); g.computeVertexNormals();
   // kombinéza je volnější než štíhlá postava modelu: vrcholy oblečení o kousek ven po normále (ruce a boty ne)
   const nn = g.attributes.normal.array;
-  for (let i = 0; i < nv; i++) if (zone[i] < 2) for (let c = 0; c < 3; c++) pos[i * 3 + c] += nn[i * 3 + c] * 0.018;
+  if (!m.zak) for (let i = 0; i < nv; i++) if (zone[i] < 2) for (let c = 0; c < 3; c++) pos[i * 3 + c] += nn[i * 3 + c] * 0.018;
   g.computeVertexNormals();
+  const zg = new T.BufferGeometry(); zg.setAttribute('position', aB); zg.setIndex(m.index); zg.computeVertexNormals(); const aBn = zg.attributes.normal;
   // trojúhelníky podle části (většina vrcholů), hlava se vynechá
   const parts = [[], [], []];
   for (let f = 0; f < m.index.length; f += 3) {
@@ -16228,11 +16420,11 @@ function crewPose(name) {
     const z = a === b || a === c ? a : b === c ? b : a;
     if (z < 3) parts[z === 1 ? 0 : z].push(m.index[f], m.index[f + 1], m.index[f + 2]);
   }
-  const geos = parts.map((ix) => { const q = new T.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setAttribute('aB', aB); q.setIndex(ix); q.computeBoundingSphere(); return q; });
+  const geos = parts.map((ix) => { const q = new T.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setAttribute('aB', aB); q.setAttribute('aBn', aBn); q.setIndex(ix); q.computeBoundingSphere(); return q; });
   const at = (nm) => wp[J.joints.findIndex((j) => j.name === nm)];
   const hand = at('LeftHand').clone().add(at('RightHand')).multiplyScalar(0.5);
   const head = at('Head').clone().add(new T.Vector3(0, 0.075, 0.015));
-  return { suit: geos[0], trim: geos[0].clone(), dark: geos[2], head, hand };
+  return { suit: geos[0], dark: geos[2], head, hand };
 }
 // ---------------------------------------------------------------- vizuální stav auta
 const tmpV = new T.Vector3(), dustCol = new T.Color();
@@ -27921,11 +28113,11 @@ function trofejGeo() {
 }
 function podiumJezdci(sc, top, X, H, me) {
   const vit = crewPose('cheer'), lah = crewPose('lahev'); if (!vit || !lah) return null;
-  const J = { l: [], cas: 1.6 }, mat = [kombinezaMat(false), kombinezaMat(true), new T.MeshStandardMaterial({ color: '#1b1d22', roughness: 0.7 }), new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.18, metalness: 0.15 }), new T.MeshStandardMaterial({ color: '#0b0e14', roughness: 0.05, metalness: 0.75 })], P = new T.Matrix4(), col = new T.Color();
+  const J = { l: [], cas: 1.6 }, mat = [posKombMat(), posTmavaMat(), posHelmaMat(), posHlediMat()], P = new T.Matrix4(), col = new T.Color();
   top.forEach((r, k) => {
     const ps = k ? lah : vit, t = F1_TEAMS[r.team] || F1_TEAMS[me], g = new T.Group(), hd = ps.head; g.position.set(X[k] + (k === 1 ? 0.85 : k === 2 ? -0.85 : 0), H[k], 3.0); g.rotation.y = k === 1 ? 0.75 : k === 2 ? -0.75 : 0; g.scale.setScalar(1.05);
-    const dil = (geo, i, c) => { const m = new T.InstancedMesh(geo, mat[i], 1); m.setMatrixAt(0, P); if (c) m.setColorAt(0, col.set(c)); m.frustumCulled = false; g.add(m); };
-    dil(ps.suit, 0, t.body); dil(ps.trim, 1, t.a1 || '#ffffff'); dil(ps.dark, 2); dil(helmaGeo(hd.x, hd.y, hd.z), 3, t.a1 && t.a1 !== t.body ? t.a1 : '#f2f4f7'); dil(helmaTvar(new T.SphereGeometry(1, 20, 6, Math.PI / 2 - 1.2, 2.4, 1.2, 0.5), 1.025).translate(hd.x, hd.y, hd.z), 4);
+    const dil = (geo, i) => { const m = new T.InstancedMesh(geo, mat[i], 1); m.setMatrixAt(0, P); m.setColorAt(0, posBarva(col, F1_TEAMS[r.team] ? r.team : me)); if (i === 3) m.instanceColor = null; m.frustumCulled = false; g.add(m); };
+    dil(ps.suit, 0); dil(ps.dark, 1); dil(helmaGeo(hd.x, hd.y, hd.z), 2); dil(helmaHledi().translate(hd.x, hd.y, hd.z), 3);
     if (!k) { const cup = new T.Mesh(trofejGeo(), addShine(new T.MeshStandardMaterial({ color: '#f2c14e', metalness: 1, roughness: 0.16 }), 'trophy', { gloss: 1.6 })); cup.position.set(ps.hand.x, ps.hand.y - 0.04, ps.hand.z); g.add(cup); }
     else {
       const b = new T.Group(), sklo = new T.MeshStandardMaterial({ color: '#12351f', roughness: 0.12, metalness: 0.2 }), tv = [[0, 0], [0.05, 0], [0.052, 0.02], [0.052, 0.17], [0.045, 0.21], [0.02, 0.26], [0.017, 0.33], [0.02, 0.335], [0, 0.335]].map(([x, y]) => new T.Vector2(x, y));
