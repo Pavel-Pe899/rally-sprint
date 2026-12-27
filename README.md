@@ -118,7 +118,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
     a „c45“ od MattDoesBlender (<https://sketchfab.com/3d-models/c45-60526d0d43fe4551b35ac7c6c6dd3087>; karoserie pro Audi a Haas); kola těchto pěti vozů jsou z modelu Ferrari SF-25 uvedeného výš).
     Teď mají všechny týmy karoserii FW47 s novým lakem (`tools/formule-malba.mjs`); z ostatních modelů zůstaly kola a volanty.
   - **loga sponzorů** (`tools/loga.json`): [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0), [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0),
-    Custom Brand Icons a Web3 Icons Branded (MIT, z balíčků `@iconify-json`); ostatní značky jsou složené z písem Google Fonts (OFL). Názvy a loga patří svým majitelům, hra s nimi není nijak spojená.
+    Custom Brand Icons a Web3 Icons Branded (MIT, z balíčků `@iconify-json`), `kapow-stickers` (MIT, KA-POW! contributors: býci a štít) a `car-brand-logos` (MIT); ostatní značky jsou složené z písem Google Fonts (OFL). Názvy a loga patří svým majitelům, hra s nimi není nijak spojená.
     Upraveno: zjednodušená síť, jedna společná textura, nápravy posunuté na místa ve hře (`tools/formule-tymy.mjs`);
     volanty v kabině jsou ze stejných modelů a navíc z „F1-2025 Redbull RB21“ od Abu Saif (<https://sketchfab.com/3d-models/f1-2025-redbull-rb21-418c3b3cdf9d41ea8beb15076d875a86>) a „c45“ od MattDoesBlender (<https://sketchfab.com/3d-models/c45-60526d0d43fe4551b35ac7c6c6dd3087>), obojí CC BY 4.0, narovnané a s živým displejem (`tools/volanty.mjs`). Neoficiální modely; názvy a loga patří svým majitelům.
   - **kabiny rallyových aut**: „Ferrari 458 Italia“ od vicent091036 (<https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6>, z ukázek three.js)
