@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'my6chkfv';
+window.__BUILD = 'my6cmyez';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -7652,7 +7652,7 @@ function dalVyber(cam) {
 
 // ---------------------------------------------------------------- lehká auta do salonu
 // Každé auto má asi 60 kB (tools/auta-lehka.mjs → assets/auta-lehka.json, na webu data/lehke-*.js): po kliknutí se lehké auto ukáže hned a plný model ho vystřídá, až je stažený a připravený.
-let LEHKA_SRC = {"hatch":"data/lehke-hatch.js?v=16efe9e0","hypercar":"data/lehke-hypercar.js?v=17e98ef6","saloon":"data/lehke-saloon.js?v=cef7f21b","v12":"data/lehke-v12.js?v=99b00156","buggy":"data/lehke-buggy.js?v=bf164a5a","dune":"data/lehke-dune.js?v=f4be85b4","trackday":"data/lehke-trackday.js?v=50b0e4c3","widebody":"data/lehke-widebody.js?v=6faa23fc","expedice":"data/lehke-expedice.js?v=076e4aac","f1":"data/lehke-f1.js?v=2119499d"}, lehkaMat = null; const LEHKA = {};
+let LEHKA_SRC = {"hatch":"data/lehke-hatch.js?v=16efe9e0","hypercar":"data/lehke-hypercar.js?v=17e98ef6","saloon":"data/lehke-saloon.js?v=cef7f21b","v12":"data/lehke-v12.js?v=99b00156","buggy":"data/lehke-buggy.js?v=bf164a5a","dune":"data/lehke-dune.js?v=f4be85b4","trackday":"data/lehke-trackday.js?v=50b0e4c3","widebody":"data/lehke-widebody.js?v=6faa23fc","expedice":"data/lehke-expedice.js?v=076e4aac","f1":"data/lehke-f1.js?v=969cda90"}, lehkaMat = null; const LEHKA = {};
 const lehkaNacti = (id) => { const u = LEHKA_SRC[id]; if (LEHKA[id] || !u) return Promise.resolve(LEHKA[id] || null); return dataNacti(u).then((d) => { if (jeSoubor(u)) DATA_CEKA.delete(u); return (LEHKA[id] = d); }); };
 // pro nástroj: podrobné sítě všech aut (zjednoduší a zabalí je tools/auta-lehka.mjs: poloha po 0,5 mm, směr a barva po bajtu, vše jako rozdíly)
 async function lehkaSpocti(id) {
