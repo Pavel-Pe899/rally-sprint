@@ -2,10 +2,6 @@
 
 3D rallye a F1 hra v prohlížeči. **Hraj na https://pavel-pe899.github.io/rally-sprint/**
 
-**Rally Brutal** (stejná hra, jen s nejhezčími stromy, kameny a zemí): https://pavel-pe899.github.io/rally-sprint/brutal.html
-
-Další hra **Velký Ostrov** (volná jízda, drift, derby, autofotbal, drag, megarampa, honička): https://pavel-pe899.github.io/rally-sprint/ostrov.html
-
 Na iPhonu: otevři odkaz v Safari, otoč telefon na šířku a přes Sdílet → Přidat na plochu si hru dej jako ikonu.
 Hra pro dva: v menu „Proti sobě“ → jeden ťukne na „Založit hru“ a řekne kód, druhý ho napíše a ťukne na „Připojit“
 (telefony se spojí napřímo přes WebRTC, k nalezení se používá bezplatný server PeerJS).
