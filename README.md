@@ -129,6 +129,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   - Subaru Impreza OffRoad z <https://downloadfree3d.com> (licenci stránka neuvádí). Úpravy (`tools/auto-impreza.py`): cigaretová reklama nahrazená nápisem IMPREZA, zjednodušené drobné díly, kola ze hry.
   - „Subaru Impreza" (modrá Impreza WRC) od Mateusze Wolińského (<https://sketchfab.com/jeandiz>), <https://sketchfab.com/3d-models/subaru-impreza-7fb4298d5d8f4185b25bb2c43d7f3787>, CC BY-NC 4.0. Úpravy (`tools/auto-impreza98.py`): průhledná skla, závodní kabina, kola ze hry, spojené textury.
   - „OZ Rim - Rally Car" od tomkart (<https://sketchfab.com/tomkart>), <https://sketchfab.com/3d-models/oz-rim-rally-car-7f01c0ed691d4b93abb10a5e6d8982ee>, CC BY 4.0. Úpravy (`tools/kolo-oz.py`): jen ráfek, zmenšená textura.
+  - „Hoonicorn- A tribute to Ken Block (Updated)" od Chaser-fan (<https://sketchfab.com/Chaserfan>), <https://sketchfab.com/3d-models/hoonicorn-a-tribute-to-ken-block-updated-e645466636304e5c86e91103608aed38>, CC BY-NC 4.0. Úpravy (`tools/auto-hoonicorn.py`): bez nálepek Forza Horizon, průhledná skla, závodní kabina, kola ze hry, zjednodušené drobné díly.
   - Formule 2026 od Dave Love ([@Tyler_Dave](https://sketchfab.com/Tyler_Dave)), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), staženo z <https://github.com/BreyeFoka/pitwall>:
     „Red Bull RB22“ (<https://sketchfab.com/3d-models/0a3d24a58e0549d591a5a48c22eec383>),
     „Ferrari SF-26“ (<https://sketchfab.com/3d-models/e5ca6cecdc42449283f4bed27360f2a7>),
