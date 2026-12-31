@@ -125,7 +125,16 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
     „2025 Racing-bulls F1 car.“ od Abu Saif (<https://sketchfab.com/3d-models/2025-racing-bulls-f1-car-39cedcf2f8d845c09f2a72d0a873622f>),
     „williams fw47 2025“ od MattDoesBlender (<https://sketchfab.com/3d-models/williams-fw47-2025-7bddd35e8e0e4aa49d80881a5306ef10>)
     a „c45“ od MattDoesBlender (<https://sketchfab.com/3d-models/c45-60526d0d43fe4551b35ac7c6c6dd3087>; karoserie pro Audi a Haas); kola těchto pěti vozů jsou z modelu Ferrari SF-25 uvedeného výš).
-    Teď mají všechny týmy karoserii FW47 s novým lakem (`tools/formule-malba.mjs`); z ostatních modelů zůstaly kola a volanty.
+    Karoserii FW47 s vlastním lakem (`tools/formule-malba.mjs`) mají Alpine, Williams, Racing Bulls a Haas; z ostatních modelů zůstaly kola a volanty.
+  - Formule 2026 od Dave Love ([@Tyler_Dave](https://sketchfab.com/Tyler_Dave)), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), staženo z <https://github.com/BreyeFoka/pitwall>:
+    „Red Bull RB22“ (<https://sketchfab.com/3d-models/0a3d24a58e0549d591a5a48c22eec383>),
+    „Ferrari SF-26“ (<https://sketchfab.com/3d-models/e5ca6cecdc42449283f4bed27360f2a7>),
+    „Mercedes W17“ (<https://sketchfab.com/3d-models/b806f1e70aa343219e7158169549b97b>),
+    „McLaren MCL40“ (<https://sketchfab.com/3d-models/96214ad5624f42a0861f77008f8d29e7>),
+    „Aston Martin AMR26“ (<https://sketchfab.com/3d-models/a50d1c7bc086455c9412470d93fc3fc7>),
+    „Audi R26“ (<https://sketchfab.com/3d-models/32bf228264b047669b100b0f1b8769ac>),
+    „Cadillac MAC-26“ (<https://sketchfab.com/3d-models/95bcd37aa7c649779efc33b90b6c023e>).
+    Úpravy (`tools/formule-2026.mjs`): zjednodušeno z asi 270 tisíc na 61 tisíc trojúhelníků, vynechané díly, které nejsou vidět, obrázky poskládané do dvou, hladké pneumatiky ze hry.
   - **loga sponzorů** (`tools/loga.json`): [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0), [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0),
     Custom Brand Icons a Web3 Icons Branded (MIT, z balíčků `@iconify-json`), `kapow-stickers` (MIT, KA-POW! contributors: býci a štít) a `car-brand-logos` (MIT); ostatní značky jsou složené z písem Google Fonts (OFL). Názvy a loga patří svým majitelům, hra s nimi není nijak spojená.
     Upraveno: zjednodušená síť, jedna společná textura, nápravy posunuté na místa ve hře (`tools/formule-tymy.mjs`);
