@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'myd470cj';
+window.__BUILD = 'myd4hwj0';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -3798,7 +3798,7 @@ vKapP = position; vKapN = normal;`),sh.fragmentShader=sh.fragmentShader.replace(
           normal = normalize(mix(normal, normalize(Nn + (viewMatrix * vec4(w.x, 0.0, w.y, 0.0)).xyz), ryW));
           float fr = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0); totalEmissiveRadiance += uRyO * ryW * (0.05 + 0.8 * fr * fr * fr); }   /* obloha v hladině */ } }`)},mat.customProgramCacheKey=()=>"ryhy1"+(st.road==="tarmac"?"a":"")+(klic?klic.call(mat):""),mat.needsUpdate=!0}function ryhAsfalt(sh){sh.vertexShader=`varying vec2 vRy;
 `+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-  vRy = uv;`),sh.fragmentShader=`varying vec2 vRy; uniform sampler2D uRy; uniform vec4 uRyK; uniform float uRyV; uniform float uRyT; uniform vec4 uRyB; uniform vec3 uRyO; vec3 ryS; float ryF; float ryW;
+  vRy = uv;`),sh.fragmentShader=`varying vec2 vRy; uniform sampler2D uRy; uniform vec4 uRyK; uniform float uRyV; uniform float uRyT; uniform vec4 uRyB; uniform vec3 uRyO; vec3 ryS; float ryF; float ryW; float ryL;
     float ryR(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float rySum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ryR(i), ryR(i + vec2(1.0, 0.0)), f.x), mix(ryR(i + vec2(0.0, 1.0)), ryR(i + 1.0), f.x), f.y); }
     uint ryH(ivec2 c) { int h = c.x * 374761393 + c.y * 668265263; uint u = uint(h); u = (u ^ (u >> 13u)) * 1274126177u; return u ^ (u >> 16u); }
@@ -3807,14 +3807,14 @@ vKapP = position; vKapN = normal;`),sh.fragmentShader=sh.fragmentShader.replace(
     float rySit(vec2 p) { vec2 n = floor(p), f = fract(p); float a = 8.0, b = 8.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)); vec2 r = g + 0.5 + 0.42 * sin(6.2831 * vec2(ryR(n + g), ryR(n + g + 31.7))) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
     // x = hloubka díry 0–1, y = praskliny, z = vylámaný okraj
     vec3 ryStav(vec2 p) { float op = ryOp(p), m = rySum(p * vec2(0.9, 0.35)); vec3 v = vec3(0.0); if (op < 0.02) return v; vec2 w = p + (vec2(rySum(p * 3.1), rySum(p * 3.1 + 17.0)) - 0.5) * 0.35;
-      v.y = (1.0 - smoothstep(0.015, 0.05, rySit(w * 2.3))) * smoothstep(0.0, 0.25, op * 1.25 + m - 0.95) * (1.0 - smoothstep(10.0, 30.0, length(vViewPosition)));
+      v.y = (1.0 - smoothstep(0.015, 0.05, rySit(w * 2.3))) * smoothstep(0.0, 0.25, op * 1.25 + m - 0.95) * ryL;
       ivec2 c = ivec2(floor(p / vec2(1.9, 5.0))); uint h = ryH(c); if ((h & 255u) < 34u) { uint q = ryH(c + ivec2(977, 0)); vec2 s = (vec2(c) + vec2(0.28 + float(q & 255u) / 255.0 * 0.44, 0.2 + float((q >> 8u) & 255u) / 255.0 * 0.6)) * vec2(1.9, 5.0);
         float k = clamp((ryOp(s) - (0.16 + float((h >> 8u) & 255u) / 255.0 * 0.5)) / 0.16, 0.0, 1.0), r = (0.2 + float((q >> 16u) & 255u) / 255.0 * 0.22) * (0.55 + 0.45 * k), d = length((p - s) * vec2(1.0, 0.8)) + (rySum(p * 7.0) - 0.5) * 0.2 + (rySum(p * 19.0) - 0.5) * 0.05;
         v.x = (1.0 - smoothstep(r - 0.05, r, d)) * step(0.001, k); v.z = (1.0 - smoothstep(r, r + 0.34, d)) * k; v.y = max(v.y, (1.0 - smoothstep(0.02, 0.07, rySit(w * 4.6))) * v.z); }
       return v; }
     float ryVys(vec2 p) { vec3 v = ryStav(p); return -v.x * (0.055 + 0.02 * rySum(p * 26.0)) - v.y * 0.006; }
     `+sh.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-    vec2 ryP = vec2(vRy.x * uRyK.z, (vRy.y * uRyK.x + uRyK.y) * uRyK.w); ryF = 1.0 - smoothstep(30.0, 75.0, length(vViewPosition)); ryS = ryF > 0.0 ? ryStav(ryP) * ryF : vec3(0.0); ryW = 0.0;
+    vec2 ryP = vec2(vRy.x * uRyK.z, (vRy.y * uRyK.x + uRyK.y) * uRyK.w); ryF = 1.0 - smoothstep(30.0, 75.0, length(vViewPosition)); ryL = 1.0 - smoothstep(10.0, 30.0, length(vViewPosition)); ryS = ryF > 0.0 ? ryStav(ryP) * ryF : vec3(0.0); ryW = 0.0;
     { float op = ryOp(ryP); diffuseColor.rgb *= 1.0 - 0.14 * op; diffuseColor.rgb *= 1.0 - 0.62 * ryS.y * (1.0 - ryS.x); diffuseColor.rgb *= 1.0 + 0.12 * ryS.z * (1.0 - ryS.x);
       float kam = rySum(ryP * 31.0) * 0.6 + rySum(ryP * 67.0) * 0.4; diffuseColor.rgb = mix(diffuseColor.rgb, uRyB.rgb * (0.45 + 1.25 * kam), ryS.x * uRyB.a);
       ryW = ryS.x * smoothstep(0.35, 0.6, uRyV); diffuseColor.rgb = mix(diffuseColor.rgb, uRyB.rgb * 0.4, ryW * 0.8); }`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
