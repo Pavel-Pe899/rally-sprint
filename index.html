@@ -16,7 +16,7 @@
 // kontrola nové verze: hra přidaná na plochu (a mezipaměť GitHub Pages) by jinak mohla dlouho běžet ve staré verzi.
 // Při spuštění a při návratu do aplikace se stáhne version.txt (bez mezipaměti); je-li jiná, stránka se načte znovu
 // (jen mimo závod a nejvýš jednou za minutu).
-window.__BUILD = 'mycd0dm3';
+window.__BUILD = 'mycs2ilt';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage({ uloz: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (x) { return x.indexOf('/data/') > 0; }) }); }).catch(function () {}); }, 3000); });   // hra uložená v zařízení (sw.js)
 (function () {
   function check() {
@@ -2367,6 +2367,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <p class="label">Grafika</p>
     <div class="toggles">
         <button class="tog" id="tQuality">Grafika: <b id="tQualityVal"></b></button>
+        <button class="tog touch-only" id="tVerze">Verze hry: <b id="tVerzeVal"></b></button>
         <button class="tog" id="tStromy">Stromy: <b id="tStromyVal"></b></button>
         <button class="tog" id="tTrava"><i></i>Tráva všude, i v dálce</button>
         <button class="tog" id="tAutoQ"><i></i>Automatické snižování grafiky</button>
@@ -5151,8 +5152,8 @@ try {
   return;
 }
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-// telefon (kratší strana displeje pod 500 bodů): prohlížeč má na stránku o hodně méně paměti než na tabletu a hru by zavřel
-const IS_TEL = IS_TOUCH && Math.min(screen.width || 999, screen.height || 999, Math.max(window.innerWidth, 1), Math.max(window.innerHeight, 1)) < 500;
+// Malá verze hry (menší data aut a textur, úspornější obraz): telefon i tablet, pokud si hráč v nastavení nevybere plnou. Počítač má vždy plnou.
+const IS_TEL = IS_TOUCH && saved.verze !== 'plna';
 // Pojistka proti pádům z nedostatku paměti: dokud je hra vidět, nechává si značku; při normálním odchodu ji smaže. Když ji po spuštění
 // najde čerstvou, prohlížeč hru zavřel sám, a na dotykovém zařízení se spustí úsporněji (1 = menší textury a stíny, 2 = i nižší rozlišení).
 const PADY = { stupen: 0, novy: false };
@@ -5242,8 +5243,8 @@ vec4 rsClean( vec4 c ) {
     '\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogC, max(fogFactor, haze) );');
 }
 const QUALITY = {
-  ultra: { name: 'Ultra (nadupaná)', pr: IS_TEL ? 1.75 : 2, shadow: IS_TEL ? 2048 : IS_TOUCH ? 3072 : 4096, shadowR: 90, atlas: 2048, grass: 1, trees: 1, dust: 1, lod: 520, ttex: true, post: { samples: IS_TOUCH ? 2 : 8, blur: true } },   // telefon a tablet: na jemném displeji je rozdíl 2× a 4× nepoznatelný, karta ušetří polovinu paměti obrazu
-  high: { name: 'Vysoká', pr: 1.75, shadow: IS_TOUCH ? 2048 : 4096, shadowR: 60, atlas: 2048, grass: 1, trees: 1, dust: 1, lod: 330, ttex: true, post: { samples: IS_TOUCH ? 2 : 4, blur: true } },
+  ultra: { name: 'Ultra (nadupaná)', pr: IS_TEL ? 1.5 : 2, shadow: IS_TEL ? 2048 : IS_TOUCH ? 3072 : 4096, shadowR: 90, atlas: 2048, grass: 1, trees: 1, dust: 1, lod: 520, ttex: true, post: { samples: IS_TOUCH ? 2 : 8, blur: true, bloomDiv: IS_TEL ? 4 : 2 } },   // telefon a tablet: na jemném displeji je rozdíl 2× a 4× nepoznatelný, karta ušetří polovinu paměti obrazu
+  high: { name: 'Vysoká', pr: IS_TEL ? 1.5 : 1.75, shadow: IS_TOUCH ? 2048 : 4096, shadowR: 60, atlas: 2048, grass: 1, trees: 1, dust: 1, lod: 330, ttex: true, post: { samples: IS_TOUCH ? 2 : 4, blur: true, bloomDiv: IS_TEL ? 4 : 2 } },
   mid: { name: 'Střední', pr: 1.5, shadow: 1024, grass: 0.55, trees: 0.8, dust: 0.65, lod: IS_TOUCH ? 150 : 200,   /* telefon: podrobné stromy jen do 150 m */ ttex: true, post: { samples: 4, blur: false, bloomDiv: 4 } },
   low: { name: 'Nízká', pr: 1, shadow: 0, grass: 0, trees: 0.55, dust: 0.4, lod: 120, post: null },
   verylow: { name: 'Ultra nízká', pr: 0.75, shadow: 0, grass: 0, trees: 0.35, dust: 0.25, lod: 80, post: null },
@@ -5258,7 +5259,7 @@ const qLowish = () => ['low', 'verylow', 'potato'].includes(saved.quality), qHig
 if (!QUALITY[saved.quality]) saved.quality = IS_TOUCH ? 'mid' : GPU.kind === 'soft' ? 'low' : GPU.kind === 'igpu' ? 'mid' : 'high';   // počítač: s integrovanou grafikou střední
 const Q = () => QUALITY[saved.quality];
 // rozlišení, které si hra na tomhle zařízení vyzkoušela v minulých závodech (platí 3 dny a jen pro stejnou kvalitu): závod nezačíná trháním
-const prNauc = () => { const n = saved.prNauc, full = Math.min(window.devicePixelRatio || 1, Q().pr); return n && n.q === saved.quality && Date.now() - n.t < 2.6e8 ? full * Math.min(1, Math.max(0.62, n.k)) : full; };
+const prNauc = () => { const n = saved.prNauc, full = Math.min(window.devicePixelRatio || 1, Q().pr); return n && n.q === saved.quality && n.p === Q().pr && Date.now() - n.t < 2.6e8 ? full * Math.min(1, Math.max(0.62, n.k)) : full; };
 let pixelRatio = Math.min(window.devicePixelRatio || 1, Q().pr), prDrops = 0, prDropAt = -1e9, autoQLow = 0;
 renderer.setPixelRatio(pixelRatio);
 renderer.shadowMap.enabled = Q().shadow > 0;
@@ -6407,9 +6408,10 @@ function lesGeo(P, U, C, N, I) {
 // Síť z assets/stromy-vin.json (výška 1, barvy ve vrcholech, W = přesnost souřadnic textury).
 let stromyData = null;
 const stromyVse = () => stromyData || (stromyData = hlidej('s', () => STROMY_SRC, STROMY_OK));
-const bajty = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer, LIN = Float32Array.from({ length: 256 }, (_, i) => ((i /= 255) < 0.04045 ? i / 12.92 : Math.pow((i + 0.055) / 1.055, 2.4)));
+const bajtyPole = Uint8Array.fromBase64 ? (s) => Uint8Array.fromBase64(s) : (s) => { const b = atob(s), n = b.length, a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = b.charCodeAt(i); return a; };   // velká data: převod po znacích přes Uint8Array.from byl desetkrát pomalejší a sekal lobby
+const bajty = (s) => bajtyPole(s).buffer, LIN = Float32Array.from({ length: 256 }, (_, i) => ((i /= 255) < 0.04045 ? i / 12.92 : Math.pow((i + 0.055) / 1.055, 2.4)));
 function vinGeo(d, W, mer = 1) {
-  if (!d) return null; const g = new T.BufferGeometry(), F = (s, n, f) => new T.BufferAttribute(Float32Array.from(s, f), n);
+  if (!d) return null; const g = new T.BufferGeometry(), F = (s, n, f) => { const a = new Float32Array(s.length); for (let i = 0; i < a.length; i++) a[i] = f(s[i]); return new T.BufferAttribute(a, n); };
   g.setAttribute('position', F(new Int16Array(bajty(d.p)), 3, (v) => v / 16000 * mer)); g.setAttribute('normal', F(new Int8Array(bajty(d.n)), 3, (v) => v / 127)); g.setAttribute('color', F(new Uint8Array(bajty(d.c)), 3, (v) => LIN[v])); g.setAttribute('uv', F(new Int16Array(bajty(d.u)), 2, (v) => v / W)); g.setIndex(new T.BufferAttribute(new Uint16Array(bajty(d.i)), 1)); return g;
 }
 
@@ -12287,17 +12289,19 @@ function mokroKolo(w, grp, cx, cy, tw) {
 }
 
 // ---- kouř z pneumatik: měkké obláčky s vlastní strukturou, světlem shora a pomalým točením; čtyři tvary v jedné textuře
-let kourTexC = null;
-function kourTex() {
-  if (kourTexC) return kourTexC; const r = mulberry32(4711);
-  kourTexC = canvasTex(512, 512, (g) => {
-    const im = g.createImageData(512, 512), D = im.data, N = []; for (let k = 0; k < 4; k++) { const m = new Float32Array(33 * 33); for (let i = 0; i < m.length; i++) m[i] = r(); N.push(m); }
-    const sum = (m, x, y, f) => { x *= f; y *= f; const i = Math.floor(x), j = Math.floor(y), a = smooth(0, 1, x - i), b = smooth(0, 1, y - j), q = (u, v) => m[(v & 31) * 33 + (u & 31)]; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
-    for (let k = 0; k < 4; k++) { const m = N[k], ch = []; for (let q = 0; q < 9; q++) { const a = r() * 6.28, l = r() * 0.2; ch.push([0.5 + Math.cos(a) * l, 0.5 + Math.sin(a) * l, 0.13 + r() * 0.12]); }
-      const hu = (x, y) => { let s = 0; const kx = (sum(m, x, y, 7) - 0.5) * 0.12, ky = (sum(m, y + 3, x, 7) - 0.5) * 0.12; for (const [cx, cy, R] of ch) s += Math.max(0, 1 - ((x + kx - cx) ** 2 + (y + ky - cy) ** 2) / (R * R * 1.9)) ** 2; const f = sum(m, x, y, 6) * 0.5 + sum(m, x, y, 13) * 0.3 + sum(m, x, y, 27) * 0.2; return s * (0.35 + 1.1 * f); };
-      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const u = x / 256, v = y / 256, h = hu(u, v), kraj = smooth(0.5, 0.33, Math.hypot(u - 0.5, v - 0.5)), a = clamp(1 - Math.exp(-h * 1.15), 0, 1) * kraj, gx = hu(u + 0.02, v) - h, gy = hu(u, v + 0.02) - h, o = (((k >> 1) * 256 + y) * 512 + (k & 1) * 256 + x) * 4; D[o] = clamp(128 - gx * 300, 0, 255); D[o + 1] = clamp(128 - gy * 300, 0, 255); D[o + 2] = 255; D[o + 3] = a * 255; } }
-    g.putImageData(im, 0, 0);
-  }); kourTexC.colorSpace = T.NoColorSpace; kourTexC.userData.sdil = true; kourTexC.generateMipmaps = true; return kourTexC;
+let kourTexC = null, kourGen = null;
+function kourTex() { if (!kourTexC) { kourGen = kourGen || kourKrok(); while (!kourGen.next().done); } return kourTexC; }
+// výpočet po řádcích: při stavbě mapy v lobby se dělá po kouskách (kourPredem), ať se nic nezasekne
+function* kourPredem() { if (kourTexC) return; kourGen = kourGen || kourKrok(); while (!kourTexC && !kourGen.next().done) yield; }
+function* kourKrok() {
+  const r = mulberry32(4711), N = [], O = 5, M = 256 + O, D = new Uint8ClampedArray(512 * 512 * 4); for (let k = 0; k < 4; k++) { const m = new Float32Array(33 * 33); for (let i = 0; i < m.length; i++) m[i] = r(); N.push(m); }
+  const sum = (m, x, y, f) => { x *= f; y *= f; const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); const u0 = i & 31, u1 = (i + 1) & 31, v0 = (j & 31) * 33, v1 = ((j + 1) & 31) * 33, p = m[v0 + u0], q = m[v1 + u0]; return (p + (m[v0 + u1] - p) * a) * (1 - b) + (q + (m[v1 + u1] - q) * a) * b; };
+  for (let k = 0; k < 4; k++) { const m = N[k], ch = [], H = new Float32Array(M * M); for (let q = 0; q < 9; q++) { const a = r() * 6.28, l = r() * 0.2; ch.push([0.5 + Math.cos(a) * l, 0.5 + Math.sin(a) * l, 0.13 + r() * 0.12]); }
+    const hu = (x, y) => { let s = 0; const kx = (sum(m, x, y, 7) - 0.5) * 0.12, ky = (sum(m, y + 3, x, 7) - 0.5) * 0.12; for (const [cx, cy, R] of ch) { const z = 1 - ((x + kx - cx) ** 2 + (y + ky - cy) ** 2) / (R * R * 1.9); if (z > 0) s += z * z; } if (!s) return 0; const f = sum(m, x, y, 6) * 0.5 + sum(m, x, y, 13) * 0.3 + sum(m, x, y, 27) * 0.2; return s * (0.35 + 1.1 * f); };
+    for (let y = 0; y < M; y++) { for (let x = 0; x < M; x++) H[y * M + x] = hu(x / 256, y / 256); if (y % 16 === 15) yield; }
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const u = x / 256, v = y / 256, i = y * M + x, h = H[i], kraj = smooth(0.5, 0.33, Math.hypot(u - 0.5, v - 0.5)), a = clamp(1 - Math.exp(-h * 1.15), 0, 1) * kraj, gx = H[i + O] - h, gy = H[i + O * M] - h, o = (((k >> 1) * 256 + y) * 512 + (k & 1) * 256 + x) * 4; D[o] = clamp(128 - gx * 300, 0, 255); D[o + 1] = clamp(128 - gy * 300, 0, 255); D[o + 2] = 255; D[o + 3] = a * 255; }
+    yield; }
+  kourTexC = canvasTex(512, 512, (g) => g.putImageData(new ImageData(D, 512, 512), 0, 0)); kourTexC.colorSpace = T.NoColorSpace; kourTexC.userData.sdil = true; kourTexC.generateMipmaps = true;
 }
 const KOUR_VERT = `
 attribute float aSize; attribute float aAlpha; uniform float uScale; varying float vA; varying vec3 vR;
@@ -19618,7 +19622,7 @@ function trataPotrebuje(st) {
   const d = dataTrati(st); if (d) p.push(d);
   return p.length ? Promise.all(p) : null;
 }
-const mestoBajty = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const mestoBajty = (s) => bajtyPole(s);
 function mestoNacti() {
   return MESTO.zkus || (MESTO.zkus = dataNacti(MESTO_SRC).then(async (S) => {
     if (!S || !S.z) throw new Error('město chybí');
@@ -19847,6 +19851,11 @@ function kulTick(w, dt) {
 }
 
 // jako renderer.compileAsync, ale snese, když se materiál mezitím uklidí (rychlé přepínání aut)
+// scéna po hrstkách věcí: překlad všech shaderů naráz by lobby na okamžik zastavil (renderer.compile potřebuje jen traverse)
+function kusyShaderu(root, po = 4) {
+  const vid = new Set(), l = [], k = []; root.traverse((o) => { if (o.material) { const kl = [].concat(o.material).map((m) => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : '') + (o.instanceColor ? 'c' : ''); if (!vid.has(kl)) { vid.add(kl); l.push(o); } } });
+  for (let i = 0; i < l.length; i += po) { const c = l.slice(i, i + po); k.push({ traverse: (f) => c.forEach(f), traverseVisible: () => {} }); } return k;
+}
 function prelozNaPozadi(root, cam, sc) {
   const M = renderer.compile(root, cam, sc);
   return new Promise((ok) => { const t = () => { for (const m of M) { const p = renderer.properties.get(m).currentProgram; if (!p || p.isReady()) M.delete(m); } if (M.size) setTimeout(t, 10); else ok(root); }; if (renderer.extensions.get('KHR_parallel_shader_compile')) t(); else setTimeout(t, 10); });
@@ -19961,7 +19970,7 @@ let loadTok = 0;
 const svetJe = (idx) => !!W && W.cacheIdx === idx && !STAVBA;
 function stageReady(idx) { return svetJe(idx) && (G.loadIdx == null || G.loadIdx === idx); }
 const WCACHE = new Map();   // index mapy -> postavený svět (nejstarší první)
-const wCacheMax = () => (IS_TOUCH ? ((navigator.deviceMemory || 0) >= 6 ? 1 : 0) : 2);
+const wCacheMax = () => (IS_TEL ? 0 : IS_TOUCH ? ((navigator.deviceMemory || 0) >= 6 ? 1 : 0) : 2);
 function wCacheClear() { for (const w of WCACHE.values()) disposeGroup(w.group); WCACHE.clear(); }
 // STAVBA = rozdělaná mapa { idx, src, kv, gen, naraz, W }. Generátor pripravMapu ji postaví, přeloží shadery a nahraje do grafiky;
 // lobby ho posouvá po pár milisekundách, loadStage ho dokončí najednou (i rozdělaný z lobby, takže start je rychlejší).
@@ -19973,6 +19982,11 @@ function stavbaPryc() {   // rozdělaná mapa se zahodí
 const stavbaPlati = (idx) => !!STAVBA && STAVBA.idx === idx && STAVBA.src === tracks[idx] && STAVBA.kv === saved.quality + texRezim();
 // jeden krok; true = mapa je hotová
 function stavbaKrok() { const S = STAVBA, q = S.gen.next(); if (q.value && q.value.isObject3D) S.group = q.value; S.cekej = q.value === 'cekej'; if (q.done && STAVBA === S) STAVBA = null; return q.done; }
+// telefon a tablet: normály a barvy velkých nehybných kusů mapy čte jen grafická karta. Jakmile je má, druhá kopie v paměti hry se zahodí (Monako −53 MB).
+function zahodKopii() { this.array = new this.array.constructor(0); }
+function lehkaKopie(g) {
+  g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.isBatchedMesh || o.isSkinnedMesh || o.userData.sdil || !o.geometry) return; for (const k of ['normal', 'color']) { const a = o.geometry.attributes[k]; if (a && a.isBufferAttribute && !a.isInstancedBufferAttribute && a.count > 2000 && a.usage === T.StaticDrawUsage && a.version === 0) a.onUpload(zahodKopii); } });
+}
 function* pripravMapu(S) {
     const idx = S.idx;
     if (W && WX.cfg) wxEnd();
@@ -19990,8 +20004,10 @@ function* pripravMapu(S) {
     lesZacatek();
     W.cacheIdx = idx; W.fromCache = !!(cached && W === cached); treeLodAt = null; lt.push(performance.now());
     scene.add(W.group);
+    if (IS_TEL) lehkaKopie(W.group);
     W.group.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.transparent && m.side === T.DoubleSide && !m.depthWrite) m.forceSinglePass = true; });   // jinak three.js v každém snímku dvakrát přepíná materiál
     G.sel = idx; yield;
+    if (!S.naraz) { for (const u of Object.values((W.sky && W.sky.material.uniforms) || {})) { const t = u && u.value; if (t && t.isTexture && t.image) { try { renderer.initTexture(t); } catch (e) { /* nahraje se při kreslení */ } yield; } } yield* kourPredem(); }   // obloha a kouř po jednom kuse, jinak by se vše nahrálo najednou
     applyStage(W.td); yield;
     mapInfo = buildMinimap(W.td);
     hud.map.setAttribute('d', mapInfo.d);
@@ -20005,7 +20021,7 @@ function* pripravMapu(S) {
     // ne až za jízdy, kdy by překlad hru na chvíli zastavil.
     lt.push(performance.now());
     if (W.rline) W.rline.mesh.visible = true; // i čára ideální stopy (jinak by se shader překládal až za jízdy)
-    yield; if (S.naraz) precompile(scene); else { let ok = false; renderer.setRenderTarget(post ? post.composer.readBuffer : null); try { prelozNaPozadi(scene, camera, scene).then(() => { ok = true; }); } catch (e) { ok = true; } renderer.setRenderTarget(null); const t0 = performance.now(); while (!ok && !S.naraz && performance.now() - t0 < 20000) yield 'cekej'; }   // v lobby shadery překládá ovladač na pozadí
+    yield; if (S.naraz) precompile(scene); else { let ok = false, cek = 1; const hot = () => { if (!--cek) ok = true; }; for (const k of kusyShaderu(scene)) { renderer.setRenderTarget(post ? post.composer.readBuffer : null); try { cek++; prelozNaPozadi(k, camera, scene).then(hot, hot); } catch (e) { hot(); } renderer.setRenderTarget(null); yield; } hot(); const t0 = performance.now(); while (!ok && !S.naraz && performance.now() - t0 < 20000) yield 'cekej'; }   // v lobby shadery překládá ovladač na pozadí
     if (W.rline) W.rline.mesh.visible = false; lt.push(performance.now());
     { const postupne = !W.fromCache && !W.td.st.free && !W.td.st.mega; if (S.naraz) { if (postupne) dohraj(); else warmUp(scene); } else { yield* warmUpPo(S); if (S.naraz) { if (postupne) dohraj(); else warmUp(scene); } } }   // lobby: vše se nahraje po kouscích pod fotkou, živá jízda pak naskočí bez zaseknutí lt.push(performance.now());
     // velké světy (Megarampa, Ostrov): stín se kreslí jen kolem auta a three.js má pro stín jeden sdílený materiál,
@@ -20078,7 +20094,7 @@ function lobbyJizda(on, nech = false) {   // nech = jen se mění mapa v lobby: 
   if (on === bylo && (on || nech || !LOBBY.pr)) return;
   if (on !== bylo) { if (!on) document.body.classList.remove('jede'); LOBBY.jede = on ? G.sel : -1; }
   // za sklem nabídky stačí menší rozlišení; do závodu se vrátí původní
-  if (on) { LOBBY.ft = 16; LOBBY.t = LOBBY.n = 0; LOBBY.puls = false; if (!LOBBY.pr) { LOBBY.pr = pixelRatio; if (IS_TOUCH && !(PARTA.on && PARTA.sit)) LOBBY.puls = true; if (pixelRatio > 1.25) prPending = !PARTA.on ? 1.25 : IS_TOUCH ? Math.min(pixelRatio, 1.4) : pixelRatio; } } else if (LOBBY.pr && !nech) { prPending = prNauc(); prDrops = 0; LOBBY.pr = 0; }   // do závodu vždy plné rozlišení zvolené kvality (dřív se vracelo to, které platilo před změnou kvality v lobby)
+  if (on) { LOBBY.ft = 16; LOBBY.t = LOBBY.n = 0; LOBBY.puls = false; if (!LOBBY.pr) { LOBBY.pr = pixelRatio; if (pixelRatio > 1.25) prPending = !PARTA.on ? 1.25 : IS_TOUCH ? Math.min(pixelRatio, 1.4) : pixelRatio; } } else if (LOBBY.pr && !nech) { prPending = prNauc(); prDrops = 0; LOBBY.pr = 0; }   // do závodu vždy plné rozlišení zvolené kvality (dřív se vracelo to, které platilo před změnou kvality v lobby)
 }
 // auto uprostřed volného místa: vedle nabídky (na šířku), nebo nad ní (telefon na výšku)
 function lobbyZaber(on) {
@@ -28601,7 +28617,7 @@ function rxgScene(badge = 'RX') {
   const sh = add(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.9 }), 0, SAL_Y, 0, 0, turn); sh.renderOrder = 1; RXG.shadow = sh;
   RXG.turnZ = null; if (zrcadli) { RXG.turnZ = new T.Group(); RXG.turnZ.scale.y = -1; sc.add(RXG.turnZ); }
   const cam = new T.PerspectiveCamera(30, 2, 0.1, 420);
-  salEnv(sc);
+  if (RXG.klid) sc.environment = studioEnv(); else salEnv(sc);   // příprava v lobby: odlesky se vyfotí, až budou obrázky v grafice (salonPostav)
   RXG.scene = sc; RXG.cam = cam;
 }
 // ---- 3D město za okny: ulice s křižovatkou, chodníky, lampy, stromy, jedoucí auta a domy až po mrakodrapy v centru
@@ -32812,15 +32828,15 @@ $('f1Shop').onclick = () => openGarage('f1');
 // natočí k dílu, který se změnil (kola z boku, spoiler zezadu…).
 const GAR = { tab: 'tune', id: null, orb: null, place: null };
 const GAR_FOCUS = { wheels: 1.5, brakes: 1.5, tyres: 1.5, susp: 1.7, aero: 2.55, exhaust: 2.9, front: 0.5, lights: 0.35, engine: 0.65, rwing: 2.55, fwing: 0.45, floor: 1.6 };
-function salonPostav() {
+function salonPostav(klid = false) {
   if (RXG.scene && RXG.znak !== 'RS') rxgZbourej(); if (RXG.scene) return;
-  rxgScene('RS'); RXG.znak = 'RS'; const sc = RXG.scene; RXG.ceka = sc; pripravAuto(sc, RXG.cam, sc, () => RXG.scene === sc, false).then(() => (RXG.scene === sc ? rozkresli(sc, sc, RXG.cam, () => RXG.scene === sc, false) : 0)).then(() => { if (RXG.ceka === sc) RXG.ceka = null; });
+  RXG.klid = klid; try { rxgScene('RS'); } finally { RXG.klid = false; } RXG.znak = 'RS'; const sc = RXG.scene; RXG.ceka = sc; pripravAuto(sc, RXG.cam, sc, () => RXG.scene === sc, false).then(() => { if (klid && RXG.scene === sc && !RXG.env) salEnv(sc); return rxgPauza(); }).then(() => (RXG.scene === sc ? rozkresli(sc, sc, RXG.cam, () => RXG.scene === sc, false) : 0)).then(() => { if (RXG.ceka === sc) RXG.ceka = null; });
   const id = CAR_TYPES[saved.car] ? saved.car : 'hatch'; lehkaNacti(id).then(() => { const l = RXG.scene === sc && lehkeAuto(id); if (l) prelozNaPozadi(l.root, RXG.cam, sc); });   // shadery lehkých aut předem
 }
 // Salon s vybraným autem se připraví už v lobby ve chvíli, kdy je ještě vidět fotka, takže se pak otevře hned. Slabá zařízení ho staví až při otevření (šetří paměť).
 function salonPredem() {
   if (RXG.on || RXG.scene || qLowish() || (navigator.deviceMemory || 4) < 4 || window.__rallySvet) return;
-  try { salonPostav(); const sc = RXG.scene, id = CAR_TYPES[saved.car] ? saved.car : 'hatch'; rxgPriprav(id, () => RXG.scene === sc && !RXG.on).catch(() => {}).then(() => lehkeVse(id)); } catch (e) { console.error('salon', e); }
+  try { salonPostav(true); const sc = RXG.scene, id = CAR_TYPES[saved.car] ? saved.car : 'hatch'; rxgPriprav(id, () => RXG.scene === sc && !RXG.on).catch(() => {}).then(() => lehkeVse(id)); } catch (e) { console.error('salon', e); }
 }
 // zpet = 'rx': dílna otevřená z rallycrossu, šipka zpět a výběr auta se vrací tam
 function openGarage(id, zpet = null) {
@@ -33236,7 +33252,7 @@ function renderMenu() {
   tg('tFog', !!saved.rallyFog); tg('tTornado', saved.tornado !== false); tg('tAval', saved.avalanche !== false); tg('tUfo', saved.ufo !== false); tg('tQuake', saved.quake !== false); tg('tABS', !!saved.asABS); tg('tDmg', saved.damage !== false); tg('tESP', !!saved.asESP); tg('tLineC', !!saved.rlineCorners); tg('tRumble', saved.rumble !== false);
   tg('tVoice', saved.voice); tg('tSound', saved.sound); tg('tAuto', saved.autoGas); tg('tBrake', saved.autoBrake); tg('tGhost', saved.ghost); tg('tLine', saved.rline !== false); tg('tTilt', saved.tilt);
   renderVoiceInfo();
-  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false && !saved.qRucne); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = LES_NAZVY[lesRezim()]; tg('tTrava', travaMax());
+  $('tQualityVal').textContent = Q().name; tg('tAutoQ', saved.autoQ !== false && !saved.qRucne); tg('tUiSnd', saved.uiSound !== false); $('tStromyVal').textContent = LES_NAZVY[lesRezim()]; tg('tTrava', travaMax()); $('tVerzeVal').textContent = IS_TEL ? 'malá (nepadá)' : 'plná';
   $('tHandlingVal').textContent = HP().name;
   $('tTiltSensVal').textContent = (TILT_SENS[saved.tiltSens] || TILT_SENS.mid).n; $('tTiltDzVal').textContent = (TILT_DZ[saved.tiltDz] || TILT_DZ.mid).n; $('tMirrorVal').textContent = saved.mirror === false ? 'vypnuté' : 'zapnuté'; $('tPerfVal').textContent = PERF.on ? 'zapnutý (F8)' : 'vypnutý (F8)';
   $('tScaleVal').textContent = saved.paceScale === 'mild1' ? '1 rychlá · 6 ostrá (McRae)' : '1 ostrá · 6 rychlá';
@@ -33251,6 +33267,7 @@ $('tStromy').onclick = () => {
   saved.stromy = LES_REZIMY[(LES_REZIMY.indexOf(lesRezim()) + 1) % LES_REZIMY.length]; delete saved.lesV; lesZacatek(); persist(); treeLodAt = null; renderMenu();
   toast({ ctyri: 'Stromy: 4 verze podle vzdálenosti, plynule se prolínají (nejplynulejší hra s hezkými stromy)', detail: 'Stromy: detailní zblízka a u silnice, v dálce jednodušší', vsude: 'Stromy: všude detailní, i z dálky (jen pro silná zařízení)', jednoduse: 'Stromy: jednoduché, detailní se vůbec nenačítají (nejrychlejší)' }[saved.stromy], 2.6);
 };
+$('tVerze').onclick = () => { saved.verze = IS_TEL ? 'plna' : 'mala'; if (saved.verze === 'mala') { try { localStorage.removeItem('rsUspora'); } catch (e) { /* bez úložiště */ } } persist(); toast(IS_TEL ? 'Zapínám plnou verzi, na slabším zařízení může padat' : 'Zapínám malou verzi', 2); setTimeout(() => location.reload(), 900); };   // jiná data: stránka se načte znovu
 $('tTrava').onclick = () => {
   saved.travaMax = !travaMax(); persist(); wCacheClear(); if (W) W.cacheIdx = null; renderMenu();   // tráva se staví s tratí: příští načtení ji postaví znovu
   toast(saved.travaMax ? 'Tráva: vždy na maximum, i v dálce' : 'Tráva: jen kolem auta podle nastavené grafiky (rychlejší)', 2.6);
@@ -37836,7 +37853,8 @@ function setupPost() {
     // kapky na kameře: jen v dešti, jinak se průchod přeskočí
     const lens = new P.ShaderPass({ uniforms: { tDiffuse: { value: null }, uM: { value: 0 }, uT: { value: 0 }, uAsp: { value: 1.6 }, uLv: { value: kapkyLv() }, uVitr: { value: new T.Vector2() } }, vertexShader: GRADE_SHADER.vertexShader, fragmentShader: LENS_FS }); lens.enabled = false; composer.addPass(lens);
     post = { composer, bloom, grade, lens, blur: cfg.blur };
-    resize();
+    // composer dostal cíl už v bodech obrazu a velikost by při přidání průchodů vynásobil poměrem bodů ještě jednou (záře pak brala trojnásobek paměti)
+    resize(); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(window.innerWidth, window.innerHeight);
     if (W) applyGrade(W.td.st);
   } catch (e) { post = null; }
 }
@@ -38410,7 +38428,7 @@ function tickUpdate(dt) {
 let prTry = null;   // poslední zmenšení rozlišení čeká na ověření, jestli pomohlo
 function perfCheck(dt, now) {
   perfT += dt; perfN++;
-  if (perfT > 1.5) {
+  if (perfT > (IS_TOUCH && !prDrops ? 0.8 : 1.5)) {   // telefon a tablet: první úprava hned, ať se hra neseká celé první kolo
     const fps = perfN / perfT; lastFps = fps;
     // Pořadí ústupků od neviditelných: 1. stromy v dálce o něco hrubší (rozdíl do dvou bodů obrazovky), 2. rozlišení po krocích −5 až −18 % podle toho, kolik snímků
     // chybí, 3. stupeň kvality (jen se zapnutým automatickým snižováním). S vypnutým automatickým snižováním se rozlišení sníží nejvýš na 80 %, a to jen pod 40 snímků.
@@ -38422,9 +38440,9 @@ function perfCheck(dt, now) {
       else if (fps < 52) { if (!LS.fps) LS.fps = fps; LS.v = Math.max(dno, LS.v * (fps < 35 ? 0.5 : 0.7)); saved.lesV = LS.v; W.les.znovu(); stromy = true; }
     }
     if (jede && !prPending && !stromy) {
-      if (prTry && now - prDropAt > 1700) { if (fps < prTry.fps * 1.03) { prPending = prTry.pr; prDrops = 99; prDropAt = now; } else { saved.prNauc = { q: saved.quality, k: pixelRatio / full, t: Date.now() }; persist(); } prTry = null; }
+      if (prTry && now - prDropAt > 1700) { if (fps < prTry.fps * 1.03) { prPending = prTry.pr; prDrops = 99; prDropAt = now; } else { saved.prNauc = { q: saved.quality, p: Q().pr, k: pixelRatio / full, t: Date.now() }; persist(); } prTry = null; }
       else if (!prTry && prDrops < 6 && fps < chce && now - prDropAt > 1700 && pixelRatio > full * (dolu + 0.005)) {
-        prTry = { fps, pr: pixelRatio }; prPending = Math.max(full * dolu, pixelRatio * clamp(Math.sqrt(fps / 60), 0.82, 0.95)); prDrops++; prDropAt = now;
+        prTry = { fps, pr: pixelRatio }; prPending = Math.max(full * dolu, pixelRatio * clamp(Math.sqrt(fps / 60), IS_TOUCH ? 0.7 : 0.82, 0.95)); prDrops++; prDropAt = now;
       }
     }
     // automatická grafika: když ani nižší rozlišení nestačí (dlouho pod 26 snímků), sníží se kvalita o stupeň
