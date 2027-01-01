@@ -65,6 +65,7 @@ repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
   Ribbed Concrete Wall, Yellow Bricks (`tools/fasady.mjs`); Tool Cart, Metal Tool Chest, Korean Fire Extinguisher 01, Industrial Storage Cart, Plastic Jerrycan, Worn Metal Rack, Plastic Crate 02, Metal Toolbox (`tools/boxy-vybava.mjs`).
 - **Rally Brutal, stromy, listí, větvičky a kůra z [EZ-Tree](https://github.com/dgreenheck/ez-tree)** (Copyright (c) 2024 Daniel Greenheck, licence MIT, úplné znění v `web/assets/EZ-TREE-LICENSE.txt`):
   duby, jasan, osika, bříza, smrky, borovice, topol, vrba a keř; kůra Poly Haven a TextureCan. Skládá je `tools/eztree.mjs`, z téhož projektu je i třepotání větviček ve větru.
+- **Povrchy rally tratí, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Dry Mud Field 001, Dirt, Red Laterite Soil Stones, Sandy Gravel 02, Snow 02. Koleje, otisky pneumatik a díry v asfaltu počítá `web/ryhy.js`, zvuk šotoliny a bláta skládá `web/zem-zvuk.js`.
 - **Rally Brutal, [Poly Haven](https://polyhaven.com) (vše CC0 1.0):** Jacaranda Tree, Island Tree 01 až 03, Celandine 01, Flower Gazania a Ursinia (kopretina a chrpa jsou jejich přebarvené květy), Fern 02, Nettle Plant,
   Grass Medium 01, Weed Plant 02, Dandelion 01, Anthurium Botany 01 (Rob Tuytel, Rico Cilliers); Tree Small 02, Shrub 02–04, Grass Medium 02 (Rico Cilliers);
   Searsia Burchellii a Lucida, Wild Rooibos Bush (James Ray Cock, Jenelle van Heerden); Othonna Cerarioides, Quiver Tree 01 (James Ray Cock); Quiver Tree 02 (Dario Barresi);
