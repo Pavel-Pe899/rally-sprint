@@ -10,7 +10,7 @@ Hra je v `index.html`, modely aut, textury a mapy se stahují ze složky `data/`
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 
 ## Autoři použitých děl
-- **Písma nálepek ve druhé verzi (Rally Sprint 2, `web/zmena/`):** Exo 2, Russo One, Racing Sans One, Playfair Display, Kaushan Script, Baloo 2, Noto Emoji a Inter – vše SIL Open Font License 1.1.
+- **Písma nálepek ve druhé verzi (Rally Sprint, `web/zmena/`):** Exo 2, Russo One, Racing Sans One, Playfair Display, Kaushan Script, Baloo 2, Noto Emoji a Inter – vše SIL Open Font License 1.1.
 - **Zvuk formulí (skutečné nahrávky z okruhů, [Freesound](https://freesound.org)):** [Formula F1 Racing.wav](https://freesound.org/people/monkeyman535/sounds/400130/) – monkeyman535 (Montreal),
   [F1 Single Car Pass.wav](https://freesound.org/people/WebbFilmsUK/sounds/200810/) – WebbFilmsUK (Silverstone 2012), [BCR F1 Car 17.wav](https://freesound.org/people/LG/sounds/77917/) – LG (Alonsův Renault v Rotterdamu 2009),
   vše [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravené (`tools/zvuk-formule.py`): krátké výřezy srovnané na stálou výšku, odšuměné a spojené do smyček.
