@@ -9,6 +9,10 @@ Hra pro dva: v menu „Proti sobě“ → jeden ťukne na „Založit hru“ a �
 Hra je v `index.html`, modely aut, textury a mapy se stahují ze složky `data/`, až když jsou potřeba. Zdrojový kód je v soukromém
 repozitáři autora, sem se nahrává jen hotová stránka. Hra je nekomerční.
 
+## Práva
+
+© 2026–2027 Rally Sprint. Kód hry a její původní obsah: všechna práva vyhrazena. Kopírovat, upravovat a nahrávat hru jinam je bez svolení autora zakázané. / All rights reserved. Díla jiných autorů (README.md, autori.txt) mají vlastní licence.
+
 ## Autoři použitých děl
 - **Písma nálepek ve druhé verzi (Rally Sprint, `web/zmena/`):** Exo 2, Russo One, Racing Sans One, Playfair Display, Kaushan Script, Baloo 2, Noto Emoji a Inter – vše SIL Open Font License 1.1.
 - **Zvuk formulí (skutečné nahrávky z okruhů, [Freesound](https://freesound.org)):** [Formula F1 Racing.wav](https://freesound.org/people/monkeyman535/sounds/400130/) – monkeyman535 (Montreal),
